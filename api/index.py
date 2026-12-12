@@ -23,3 +23,8 @@ def forecast(trail:int):
     t=routes[trail-1]
     try:return weather(t['x'],t['y'],int(time()//900))
     except (httpx.HTTPError,ValueError,KeyError):raise HTTPException(503,'Weather unavailable')
+
+@app.get("/", include_in_schema=False)
+def welcome():
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse("/docs")

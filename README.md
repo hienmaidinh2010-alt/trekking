@@ -25,3 +25,7 @@ Chưa mua dịch vụ. Mục tiêu 0 đồng với hạn mức miễn phí, khô
 ## GitHub Pages
 
 Website https://hienmaidinh2010-alt.github.io/trekking/ triển khai từ main qua pages.yml. Cấu hình Actions Variables gồm SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY và API_ORIGIN khi có máy chủ. Sau khi thay đổi, chạy lại Publish Trek and Tales. Daily trekking data cũng lưu snapshot.json vào Artifacts trong 30 ngày. Không đưa khóa đặc quyền vào Variables.
+
+## Máy chủ đang sử dụng
+
+FastAPI chạy trên Vercel Hobby tại https://trek-tales-api.vercel.app/docs với thư mục gốc api, preset FastAPI. Render chưa được sử dụng. Đặt API_ORIGIN trong GitHub Actions Variables bằng https://trek-tales-api.vercel.app không có dấu / cuối. Khi thay đổi danh mục, sao chép trails.json sang api/trails.json trước khi commit và chạy python test_api.py. Nếu API chậm hoặc gián đoạn, website lấy bản ghi gần nhất trong Supabase và hiển thị thời gian ghi nhận.

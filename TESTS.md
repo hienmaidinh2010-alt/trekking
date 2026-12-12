@@ -26,3 +26,7 @@ GitHub Actions lần 1 không tìm thấy artifact. Đã tách hai job và lần
 Trong giao dịch kết thúc bằng ROLLBACK, PostgreSQL đã chặn số sao 6 và mục yêu thích trùng. Tài khoản thứ hai đọc được bình luận, không xóa được bài của người khác. Khi mô phỏng app_metadata.role = admin ở tầng SQL, lệnh xóa chỉ tác động bình luận công khai của người thử, giữ nguyên nhật ký và yêu thích. Chưa thử giao diện với tài khoản quản trị thật.
 
 Render hiển thị gói 0 USD nhưng yêu cầu xác minh thẻ với khoản tạm giữ 1 USD. Chưa triển khai API trên Render.
+
+## Vercel Hobby
+
+Đã phát hành FastAPI tại https://trek-tales-api.vercel.app. Kiểm tra HTTP từ bên ngoài với Origin của GitHub Pages cho kết quả /trails, /docs và /weather/1 trả 200, /weather/11 trả 404 đúng dự kiến. Header CORS khớp https://hienmaidinh2010-alt.github.io. Kiểm thử cục bộ cũng xác nhận không cấp CORS cho https://example.org.

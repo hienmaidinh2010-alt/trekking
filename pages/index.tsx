@@ -75,7 +75,7 @@ export default function Home() {
     if (!db) return;
     const { data } = db.auth.onAuthStateChange((_, s) => {
       U(s?.user || null);
-      V(v=>v+1);
+      V((v) => v + 1);
       R([]);
       S([]);
     });
@@ -121,6 +121,7 @@ export default function Home() {
         "&current=temperature_2m,wind_speed_10m&timezone=Asia%2FHo_Chi_Minh";
     async function load() {
       let c;
+      let cached = false;
       try {
         const res = await fetch(url, { signal: AbortSignal.timeout(9000) });
         if (res.ok) {
@@ -135,6 +136,7 @@ export default function Home() {
           .order("day", { ascending: false })
           .limit(1);
         c = data?.[0]?.payload.weather[t.id];
+        cached = !!c;
       }
       if (live)
         W(
@@ -143,7 +145,8 @@ export default function Home() {
                 " °C · Gió " +
                 c.wind_speed_10m +
                 " km/h · " +
-                c.time.replace("T", " ")
+                c.time.replace("T", " ") +
+                (cached ? " (bản lưu)" : "")
             : "Chưa có dữ liệu thời tiết.",
         );
     }
@@ -209,6 +212,17 @@ export default function Home() {
       : ["comment", "review"].includes(e.kind) &&
         (panel === "admin" || e.trail === t.id),
   );
+  function score(id: number) {
+    const reviews = rows.filter((e) => e.kind === "review" && e.trail === id);
+    if (!reviews.length) return null;
+    const mean = reviews.reduce((sum, e) => sum + e.stars, 0) / reviews.length;
+    return (
+      <span>
+        ★ {mean.toLocaleString("vi-VN", { maximumFractionDigits: 1 })}/5 ·{" "}
+        {reviews.length} đánh giá
+      </span>
+    );
+  }
   const history = offers
     .filter((a) => a.trail === t.id)
     .sort((a, b) => b.day.localeCompare(a.day));
@@ -333,7 +347,15 @@ export default function Home() {
                   open("detail");
                 }}
               >
-                <img src={(process.env.NEXT_PUBLIC_BASE_PATH || "") + "/" + a.img + ".webp"} alt="" />
+                <img
+                  src={
+                    (process.env.NEXT_PUBLIC_BASE_PATH || "") +
+                    "/" +
+                    a.img +
+                    ".webp"
+                  }
+                  alt=""
+                />
                 <div className="p-5">
                   <h3>
                     {a.name}
@@ -345,6 +367,7 @@ export default function Home() {
                     <MountainSnow />
                     {a.h.toLocaleString("vi-VN")} m
                   </span>
+                  {score(a.id)}
                 </div>
               </button>
               {cardFav(a.id)}
@@ -401,9 +424,16 @@ export default function Home() {
                   );
                 }}
               >
-                <input name="email" autoComplete="email" required type="email" placeholder="Email" />
                 <input
-                  name="password" autoComplete="current-password"
+                  name="email"
+                  autoComplete="email"
+                  required
+                  type="email"
+                  placeholder="Email"
+                />
+                <input
+                  name="password"
+                  autoComplete="current-password"
                   required
                   type="password"
                   minLength={8}
@@ -432,6 +462,7 @@ export default function Home() {
         {panel === "detail" && (
           <>
             <h2>{t.name}</h2>
+            {score(t.id)}
             <p>
               {t.area} · {t.h} m ·{" "}
               <a href="https://52hz.vn/top-10-dinh-nui-cao-nhat-viet-nam/">
@@ -473,6 +504,20 @@ export default function Home() {
                 <summary>
                   {o.tour} · từ {o.price.toLocaleString("vi-VN")} ₫
                 </summary>
+                {history.filter((b) => b.tour === o.tour).length < 2 ? (
+                  <p>Mới có một lần ghi nhận, chưa thể tính biến động.</p>
+                ) : (
+                  <p>
+                    Chênh lệch so với lần trước:{" "}
+                    {(
+                      o.price -
+                      history.filter((b) => b.tour === o.tour)[1].price
+                    ).toLocaleString("vi-VN", {
+                      signDisplay: "exceptZero",
+                    })}{" "}
+                    ₫
+                  </p>
+                )}
                 Ghi nhận theo ngày
                 {history
                   .filter((b) => b.tour === o.tour)
@@ -513,19 +558,17 @@ export default function Home() {
                     const form = e.currentTarget,
                       f = new FormData(form),
                       stars = Number(f.get("stars"));
-                    const { error } = await db!
-                      .from("entries")
-                      .insert({
-                        trail: t.id,
-                        kind:
-                          panel === "diary"
-                            ? "diary"
-                            : stars
-                              ? "review"
-                              : "comment",
-                        stars: stars || null,
-                        body: String(f.get("body")).trim(),
-                      });
+                    const { error } = await db!.from("entries").insert({
+                      trail: t.id,
+                      kind:
+                        panel === "diary"
+                          ? "diary"
+                          : stars
+                            ? "review"
+                            : "comment",
+                      stars: stars || null,
+                      body: String(f.get("body")).trim(),
+                    });
                     M(
                       error
                         ? "Không thể lưu. Mỗi tài khoản chỉ đánh giá một lần mỗi cung."

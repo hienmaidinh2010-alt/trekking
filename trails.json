@@ -1,0 +1,102 @@
+[
+  {
+    "id": 1,
+    "name": "Fansipan",
+    "area": "Sa Pa",
+    "h": 3143,
+    "x": 22.33556,
+    "y": 103.84194,
+    "img": 3,
+    "source": "https://en.wikipedia.org/wiki/Sa_Pa"
+  },
+  {
+    "id": 2,
+    "name": "Pusilung",
+    "area": "Mường Tè",
+    "h": 3083,
+    "x": 22.53694,
+    "y": 102.60944,
+    "img": 4,
+    "source": "https://en.wikipedia.org/wiki/Mường_Tè"
+  },
+  {
+    "id": 3,
+    "name": "Putaleng",
+    "area": "Tam Đường",
+    "h": 3049,
+    "x": 22.329,
+    "y": 103.623,
+    "img": 1,
+    "source": "https://vi.wikipedia.org/wiki/Tam_Đường"
+  },
+  {
+    "id": 4,
+    "name": "Ky Quan San",
+    "area": "Bát Xát",
+    "h": 3046,
+    "x": 22.5,
+    "y": 103.75,
+    "img": 5,
+    "source": "https://en.wikipedia.org/wiki/Bát_Xát_district"
+  },
+  {
+    "id": 5,
+    "name": "Khang Su Văn",
+    "area": "Phong Thổ",
+    "h": 3012,
+    "x": 22.5,
+    "y": 103.417,
+    "img": 0,
+    "source": "https://en.wikipedia.org/wiki/Phong_Thổ_district"
+  },
+  {
+    "id": 6,
+    "name": "Tả Liên Sơn",
+    "area": "Tam Đường",
+    "h": 2996,
+    "x": 22.329,
+    "y": 103.623,
+    "img": 2,
+    "source": "https://vi.wikipedia.org/wiki/Tam_Đường"
+  },
+  {
+    "id": 7,
+    "name": "Tà Chì Nhù",
+    "area": "Trạm Tấu",
+    "h": 2979,
+    "x": 21.5,
+    "y": 104.417,
+    "img": 3,
+    "source": "https://en.wikipedia.org/wiki/Trạm_Tấu_district"
+  },
+  {
+    "id": 8,
+    "name": "Pờ Ma Lung",
+    "area": "Phong Thổ",
+    "h": 2967,
+    "x": 22.5,
+    "y": 103.417,
+    "img": 1,
+    "source": "https://en.wikipedia.org/wiki/Phong_Thổ_district"
+  },
+  {
+    "id": 9,
+    "name": "Nhìu Cồ San",
+    "area": "Bát Xát",
+    "h": 2965,
+    "x": 22.5,
+    "y": 103.75,
+    "img": 4,
+    "source": "https://en.wikipedia.org/wiki/Bát_Xát_district"
+  },
+  {
+    "id": 10,
+    "name": "Chung Nhía Vũ",
+    "area": "Phong Thổ",
+    "h": 2918,
+    "x": 22.5,
+    "y": 103.417,
+    "img": 5,
+    "source": "https://en.wikipedia.org/wiki/Phong_Thổ_district"
+  }
+]

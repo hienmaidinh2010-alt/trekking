@@ -1,0 +1,595 @@
+import Head from "next/head";
+import { useState, useEffect, useRef } from "react";
+import {
+  MountainSnow,
+  Search,
+  Heart,
+  MapPin,
+  ArrowUpRight,
+  BookOpen,
+  UserRound,
+  X,
+  SlidersHorizontal,
+  Map as MapIcon,
+  Compass,
+  ArrowRight,
+} from "lucide-react";
+import { createClient, User } from "@supabase/supabase-js";
+import trails from "../trails.json";
+import prices from "../prices.json";
+const db = process.env.NEXT_PUBLIC_SUPABASE_URL
+  ? createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL,
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    )
+  : null;
+const norm = (x: string) =>
+  x
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replaceAll("đ", "d");
+const areas = Array.from(new Set(trails.map((t) => t.area)));
+type Entry = {
+  id: string;
+  trail: number;
+  author: string;
+  kind: string;
+  body: string;
+  stars: number;
+  created: string;
+};
+export default function Home() {
+  const [q, Q] = useState(""),
+    [area, A] = useState(""),
+    [high, H] = useState(""),
+    [saved, S] = useState<number[]>([]),
+    [only, O] = useState(false),
+    [panel, P] = useState(""),
+    [idx, I] = useState(0),
+    [msg, M] = useState(""),
+    [user, U] = useState<User | null>(null),
+    [rows, R] = useState<Entry[]>([]),
+    [offers, F] = useState(prices),
+    [weather, W] = useState(""),
+    [rev, V] = useState(0);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const t = trails[idx],
+    admin = user?.app_metadata.role === "admin";
+  function open(name: string) {
+    M("");
+    P(name);
+    dialog.current?.showModal();
+    dialog.current?.scrollTo(0, 0);
+  }
+  function list() {
+    document.getElementById("list")?.scrollIntoView();
+  }
+  function clear() {
+    Q("");
+    A("");
+    H("");
+    O(false);
+  }
+  useEffect(() => {
+    if (!db) return;
+    const { data } = db.auth.onAuthStateChange((_, s) => {
+      U(s?.user || null);
+      R([]);
+      S([]);
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+  useEffect(() => {
+    let live = true;
+    if (!user) S(JSON.parse(localStorage.getItem("saved") || "[]"));
+    db?.from("entries")
+      .select("*")
+      .order("created", { ascending: false })
+      .then(({ data, error }) => {
+        if (!live) return;
+        if (error) M("Không tải được bài viết.");
+        if (data) {
+          R(data);
+          if (user)
+            S(data.filter((e) => e.kind === "favorite").map((e) => e.trail));
+        }
+      });
+    db?.from("snapshots")
+      .select("payload")
+      .order("day", { ascending: false })
+      .limit(365)
+      .then(({ data }) => {
+        if (live && data)
+          F([...data.flatMap((d) => d.payload.offers), ...prices]);
+      });
+    return () => {
+      live = false;
+    };
+  }, [user, rev]);
+  useEffect(() => {
+    if (panel !== "detail") return;
+    let live = true;
+    W("Đang tải thời tiết…");
+    const url = process.env.NEXT_PUBLIC_API
+      ? process.env.NEXT_PUBLIC_API + "/weather/" + t.id
+      : "https://api.open-meteo.com/v1/forecast?latitude=" +
+        t.x +
+        "&longitude=" +
+        t.y +
+        "&current=temperature_2m,wind_speed_10m&timezone=Asia%2FHo_Chi_Minh";
+    async function load() {
+      let c;
+      try {
+        const res = await fetch(url, { signal: AbortSignal.timeout(9000) });
+        if (res.ok) {
+          const j = await res.json();
+          c = j.current || j;
+        }
+      } catch {}
+      if (!c && db) {
+        const { data } = await db
+          .from("snapshots")
+          .select("payload")
+          .order("day", { ascending: false })
+          .limit(1);
+        c = data?.[0]?.payload.weather[t.id];
+      }
+      if (live)
+        W(
+          c
+            ? c.temperature_2m +
+                " °C · Gió " +
+                c.wind_speed_10m +
+                " km/h · " +
+                c.time.replace("T", " ")
+            : "Chưa có dữ liệu thời tiết.",
+        );
+    }
+    load();
+    return () => {
+      live = false;
+    };
+  }, [t, panel]);
+  async function save(id: number) {
+    const exists = saved.includes(id),
+      next = exists ? saved.filter((i) => i !== id) : [...saved, id];
+    if (!user || !db) {
+      localStorage.setItem("saved", JSON.stringify(next));
+      S(next);
+      return;
+    }
+    const { error } = await (exists
+      ? db
+          .from("entries")
+          .delete()
+          .eq("kind", "favorite")
+          .eq("trail", id)
+          .eq("author", user.id)
+      : db.from("entries").insert({ kind: "favorite", trail: id }));
+    if (error) alert("Không thể lưu. Vui lòng thử lại.");
+    else S(next);
+  }
+  const visible = trails.filter(
+    (a) =>
+      (!only || saved.includes(a.id)) &&
+      (!area || a.area === area) &&
+      (!high || (high === "up") === a.h >= 3000) &&
+      norm(
+        a.name + " " + a.area + (a.id === 4 ? " Bạch Mộc Lương Tử" : ""),
+      ).includes(norm(q.trim())),
+  );
+  const cardFav = (id: number) => (
+    <button
+      className="fav"
+      aria-label={"Yêu thích " + trails[id - 1].name}
+      aria-pressed={saved.includes(id)}
+      onClick={() => save(id)}
+    >
+      <Heart fill={saved.includes(id) ? "currentColor" : "none"} />
+    </button>
+  );
+  const selectTrail = (
+    <select
+      aria-label="Cung trekking"
+      value={idx}
+      onChange={(e) => I(+e.target.value)}
+    >
+      {trails.map((a, i) => (
+        <option key={i} value={i}>
+          {a.name}
+        </option>
+      ))}
+    </select>
+  );
+  const items = rows.filter((e) =>
+    panel === "diary"
+      ? e.kind === "diary"
+      : ["comment", "review"].includes(e.kind) &&
+        (panel === "admin" || e.trail === t.id),
+  );
+  const history = offers
+    .filter((a) => a.trail === t.id)
+    .sort((a, b) => b.day.localeCompare(a.day));
+  const latest = history
+    .filter((a, i) => history.findIndex((b) => b.tour === a.tour) === i)
+    .sort((a, b) => a.price - b.price);
+  return (
+    <>
+      <Head>
+        <title>Trek & Tales · Khám phá Tây Bắc</title>
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+      </Head>
+      <header>
+        <nav>
+          <strong>
+            <MountainSnow size={35} />
+            Trek & Tales
+          </strong>
+          <button
+            onClick={() => {
+              clear();
+              list();
+            }}
+          >
+            <Compass />
+            Khám phá
+          </button>
+          <button onClick={() => open("map")}>
+            <MapIcon />
+            Bản đồ
+          </button>
+          <button onClick={() => open("diary")}>
+            <BookOpen />
+            Nhật ký
+          </button>
+          <button
+            onClick={() => {
+              clear();
+              O(true);
+              list();
+            }}
+          >
+            <Heart />
+            Yêu thích {saved.length || ""}
+          </button>
+          <button className="green" onClick={() => open("auth")}>
+            <UserRound />
+            {user ? "Tài khoản" : "Đăng nhập"}
+          </button>
+        </nav>
+      </header>
+      <section>
+        <div className="wrap">
+          <small>━━　VIỆT NAM　 /　 TÂY BẮC</small>
+          <h1>
+            Đi giữa núi rừng.
+            <br />
+            <em>Viết nên câu chuyện.</em>
+          </h1>
+          <form
+            className="search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              O(false);
+              list();
+            }}
+          >
+            <Search />
+            <input
+              aria-label="Tìm cung"
+              placeholder="Bạn muốn chinh phục đỉnh nào?"
+              value={q}
+              onChange={(e) => Q(e.target.value)}
+            />
+            <button className="green">
+              Tìm kiếm <ArrowRight />
+            </button>
+          </form>
+        </div>
+      </section>
+      <main id="list" className="wrap">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <h2>
+            {only ? "Yêu thích" : "Khám phá cung trekking"}{" "}
+            <sup>{visible.length}</sup>
+          </h2>
+          <div className="flex gap-2 items-center">
+            <SlidersHorizontal size={17} />
+            <select
+              aria-label="Khu vực"
+              value={area}
+              onChange={(e) => A(e.target.value)}
+            >
+              <option value="">Khu vực</option>
+              {areas.map((a) => (
+                <option key={a}>{a}</option>
+              ))}
+            </select>
+            <select
+              aria-label="Độ cao"
+              value={high}
+              onChange={(e) => H(e.target.value)}
+            >
+              <option value="">Độ cao</option>
+              <option value="up">Từ 3.000 m</option>
+              <option value="down">Dưới 3.000 m</option>
+            </select>
+          </div>
+        </div>
+        {!visible.length && (
+          <p>
+            Chưa có cung phù hợp. <button onClick={clear}>Xem tất cả</button>
+          </p>
+        )}
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {visible.map((a) => (
+            <article key={a.id}>
+              <button
+                className="block w-full text-left"
+                onClick={() => {
+                  I(a.id - 1);
+                  open("detail");
+                }}
+              >
+                <img src={(process.env.NEXT_PUBLIC_BASE_PATH || "") + "/" + a.img + ".webp"} alt="" />
+                <div className="p-5">
+                  <h3>
+                    {a.name}
+                    <ArrowUpRight />
+                  </h3>
+                  <span>
+                    <MapPin />
+                    {a.area}　·　
+                    <MountainSnow />
+                    {a.h.toLocaleString("vi-VN")} m
+                  </span>
+                </div>
+              </button>
+              {cardFav(a.id)}
+            </article>
+          ))}
+        </div>
+        <footer>
+          Ảnh minh họa từ Unsplash · Địa danh và độ cao theo{" "}
+          <a href="https://52hz.vn/top-10-dinh-nui-cao-nhat-viet-nam/">52Hz</a>{" "}
+          · Yêu thích khi chưa đăng nhập được lưu trên thiết bị.
+        </footer>
+      </main>
+      <dialog ref={dialog} onClose={() => P("")}>
+        <button
+          aria-label="Đóng"
+          className="close"
+          onClick={() => dialog.current?.close()}
+        >
+          <X />
+        </button>
+        {panel === "auth" && (
+          <>
+            <h2>Tài khoản</h2>
+            {user ? (
+              <>
+                <p>{user.email}</p>
+                {admin && (
+                  <button className="green" onClick={() => open("admin")}>
+                    Quản trị
+                  </button>
+                )}
+                <button onClick={() => db?.auth.signOut()}>Đăng xuất</button>
+              </>
+            ) : db ? (
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const f = new FormData(e.currentTarget),
+                    reg =
+                      (e.nativeEvent as SubmitEvent).submitter?.id === "reg",
+                    args = {
+                      email: String(f.get("email")),
+                      password: String(f.get("password")),
+                    };
+                  const { error } = await (reg
+                    ? db.auth.signUp(args)
+                    : db.auth.signInWithPassword(args));
+                  M(
+                    error
+                      ? "Kiểm tra email và mật khẩu hoặc thử lại sau."
+                      : reg
+                        ? "Kiểm tra email để xác nhận."
+                        : "",
+                  );
+                }}
+              >
+                <input name="email" required type="email" placeholder="Email" />
+                <input
+                  name="password"
+                  required
+                  type="password"
+                  minLength={8}
+                  placeholder="Mật khẩu từ 8 ký tự"
+                />
+                <button className="green">Đăng nhập</button>
+                <button id="reg">Đăng ký</button>
+              </form>
+            ) : (
+              <p>
+                Đăng nhập và đồng bộ đang chờ kết nối Supabase. Bạn vẫn có thể
+                lưu cung yêu thích trên thiết bị.
+              </p>
+            )}
+          </>
+        )}
+        {panel === "map" && (
+          <>
+            <h2>Bản đồ khu vực</h2>
+            {selectTrail}
+            <button className="green" onClick={() => open("detail")}>
+              Chi tiết cung
+            </button>
+          </>
+        )}
+        {panel === "detail" && (
+          <>
+            <h2>{t.name}</h2>
+            <p>
+              {t.area} · {t.h} m ·{" "}
+              <a href="https://52hz.vn/top-10-dinh-nui-cao-nhat-viet-nam/">
+                Nguồn 52Hz
+              </a>
+            </p>
+            <p>
+              {weather} · <a href="https://open-meteo.com/">Open-Meteo</a>
+            </p>
+          </>
+        )}
+        {["map", "detail"].includes(panel) && (
+          <>
+            <iframe
+              title="Bản đồ khu vực"
+              width="100%"
+              height="250"
+              src={
+                "https://www.openstreetmap.org/export/embed.html?bbox=" +
+                [t.y - 0.3, t.x - 0.18, t.y + 0.3, t.x + 0.18].join(",") +
+                "&layer=mapnik&marker=" +
+                t.x +
+                "," +
+                t.y
+              }
+            />
+            <p>
+              Bản đồ và thời tiết theo <a href={t.source}>khu vực {t.area}</a>.
+              Điểm đánh dấu chỉ để tham khảo, không dùng dẫn đường.
+            </p>
+          </>
+        )}
+        {panel === "detail" && (
+          <>
+            <h3>So sánh giá tour</h3>
+            {!latest.length && <p>Chưa có báo giá có nguồn.</p>}
+            {latest.map((o) => (
+              <details key={o.tour}>
+                <summary>
+                  {o.tour} · từ {o.price.toLocaleString("vi-VN")} ₫
+                </summary>
+                Ghi nhận theo ngày
+                {history
+                  .filter((b) => b.tour === o.tour)
+                  .map((b, i) => (
+                    <p key={i}>
+                      {b.day} · {b.price.toLocaleString("vi-VN")} ₫ ·{" "}
+                      <a href={b.url}>Nguồn giá</a>
+                    </p>
+                  ))}
+              </details>
+            ))}
+            {latest.length > 0 && (
+              <p>
+                Giá tham khảo khi tra cứu. Mở từng gói để xem lịch sử và kiểm
+                tra giá với nhà tour.
+              </p>
+            )}
+          </>
+        )}
+        {["detail", "diary", "admin"].includes(panel) && (
+          <>
+            <h3>
+              {panel === "diary"
+                ? "Nhật ký riêng tư"
+                : panel === "admin"
+                  ? "Quản trị bài công khai"
+                  : "Đánh giá & bình luận"}
+            </h3>
+            {!user ? (
+              <button className="green" onClick={() => open("auth")}>
+                Đăng nhập để viết
+              </button>
+            ) : (
+              panel !== "admin" && (
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    const form = e.currentTarget,
+                      f = new FormData(form),
+                      stars = Number(f.get("stars"));
+                    const { error } = await db!
+                      .from("entries")
+                      .insert({
+                        trail: t.id,
+                        kind:
+                          panel === "diary"
+                            ? "diary"
+                            : stars
+                              ? "review"
+                              : "comment",
+                        stars: stars || null,
+                        body: String(f.get("body")).trim(),
+                      });
+                    M(
+                      error
+                        ? "Không thể lưu. Mỗi tài khoản chỉ đánh giá một lần mỗi cung."
+                        : "Đã lưu",
+                    );
+                    if (!error) {
+                      form.reset();
+                      V(rev + 1);
+                    }
+                  }}
+                >
+                  {panel === "diary" ? (
+                    selectTrail
+                  ) : (
+                    <select name="stars">
+                      <option value="">Bình luận</option>
+                      {[5, 4, 3, 2, 1].map((n) => (
+                        <option key={n} value={n}>
+                          {n} sao
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                  <textarea
+                    required
+                    name="body"
+                    maxLength={3000}
+                    placeholder={
+                      panel === "diary"
+                        ? "Ghi lại chuyến đi…"
+                        : "Viết chia sẻ công khai…"
+                    }
+                  />
+                  <button className="green">Lưu bài</button>
+                </form>
+              )
+            )}
+            {items.map((e) => (
+              <p key={e.id}>
+                {trails[e.trail - 1].name} · {e.created.slice(0, 10)}{" "}
+                {"★".repeat(e.stars || 0)}
+                <br />
+                {e.body}{" "}
+                {(user?.id === e.author || admin) && (
+                  <button
+                    onClick={async () => {
+                      if (confirm("Xóa bài này?")) {
+                        const { error } = await db!
+                          .from("entries")
+                          .delete()
+                          .eq("id", e.id);
+                        if (error) M("Không thể xóa");
+                        V(rev + 1);
+                      }
+                    }}
+                  >
+                    Xóa
+                  </button>
+                )}
+              </p>
+            ))}
+          </>
+        )}
+        <p role="status">{msg}</p>
+      </dialog>
+    </>
+  );
+}

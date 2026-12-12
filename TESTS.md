@@ -1,4 +1,12 @@
-# Kiểm thử 12/12/2026
+# Trek & Tales — kiểm thử ngày 12/12/2026
+
+## Kết quả mới nhất
+
+- Đã xác nhận một tài khoản chủ dự án được xác thực, cấp quyền admin và kiểm tra Tài khoản → Quản trị → Tải lại dữ liệu trên trang công khai. Chưa có bài công khai tại thời điểm thử. Không đăng đánh giá giả.
+- GitHub Actions lần 3 của Daily trekking data và lần 12 của Publish Trek and Tales thành công. Đã chạy hàm nhập Supabase và đối chiếu hàng ngày 12/12 có 12 báo giá thuộc 10 cung. Putaleng chỉ hiện một mốc, không tính biến động giả. Tà Chì Nhù tách giá Trạm Tấu và Nậm Nghiệp.
+- Chưa quan sát lượt tự chạy lúc 06:00 hoặc dữ liệu nhiều ngày. Chưa thử thao tác đăng bài và nhật ký bằng tài khoản thật. Đăng ký bên ngoài nhóm vẫn cần SMTP riêng. Các kết quả bên dưới phản ánh từng giai đoạn trước đó.
+
+## Nhật ký kiểm thử
 
 | Hạng mục | Kết quả |
 |---|---|

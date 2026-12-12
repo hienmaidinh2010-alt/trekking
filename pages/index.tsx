@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { createClient, User } from "@supabase/supabase-js";
 import trails from "../trails.json";
+import catalog from "../catalog.json";
 import prices from "../prices.json";
 const db = process.env.NEXT_PUBLIC_SUPABASE_URL
   ? createClient(
@@ -97,7 +98,7 @@ export default function Home() {
   useEffect(() => {
     let live = true;
     if (!user) S(JSON.parse(localStorage.getItem("saved") || "[]"));
-    db?.from("entries")
+    const refresh = () => { if (!document.hidden) db?.from("entries")
       .select("*")
       .order("created", { ascending: false })
       .then(({ data, error }) => {
@@ -109,16 +110,22 @@ export default function Home() {
             S(data.filter((e) => e.kind === "favorite").map((e) => e.trail));
         }
       });
+    };
+    refresh();
+    const timer = window.setInterval(refresh,60000);
+    document.addEventListener("visibilitychange", refresh);
     db?.from("snapshots")
-      .select("day,payload")
+      .select("day,offers:payload->offers")
       .order("day", { ascending: false })
       .limit(365)
       .then(({ data }) => {
         if (live && data?.length) setSnapshotDay(data[0].day);
         if (live && data)
-          F([...data.flatMap((d) => d.payload.offers), ...prices]);
+          F([...data.flatMap((d) => d.offers), ...prices]);
       });
     return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange",refresh);
       live = false;
     };
   }, [user, rev]);
@@ -237,8 +244,9 @@ export default function Home() {
       </span>
     );
   }
+  const story = catalog.stories[idx];
   const history = offers
-    .filter((a) => a.trail === t.id)
+    .filter((a) => a?.trail === t.id && /^https:\/\//.test(a.url))
     .filter(
       (a, i, all) =>
         all.findIndex((b) => b.day === a.day && b.tour === a.tour) === i,
@@ -395,7 +403,7 @@ export default function Home() {
         <footer>
           Ảnh minh họa từ Unsplash · Địa danh và độ cao theo{" "}
           <a href="https://52hz.vn/top-10-dinh-nui-cao-nhat-viet-nam/">52Hz</a>{" "}
-          · Yêu thích khi chưa đăng nhập được lưu trên thiết bị.
+          · UpTrail · Viettrekking · Yêu thích khi chưa đăng nhập được lưu trên thiết bị.
         </footer>
       </main>
       <dialog ref={dialog} onClose={() => P("")}>
@@ -451,11 +459,11 @@ export default function Home() {
         {panel === "detail" && (
           <>
             <h2>{t.name}</h2>
-            {score(t.id)}
+            {score(t.id) || <p>Chưa có đánh giá của thành viên.</p>}
             <p>
               {t.area} · {t.h} m ·{" "}
-              <a href="https://52hz.vn/top-10-dinh-nui-cao-nhat-viet-nam/">
-                Nguồn 52Hz
+              <a href={t.id <= 10 ? "https://52hz.vn/top-10-dinh-nui-cao-nhat-viet-nam/" : t.id<=13 ? "https://uptrail.vn/tours/" : "https://viettrekking.vn/tour-category/tour-trekking"}>
+                Nguồn độ cao
               </a>
             </p>
             <p>
@@ -486,7 +494,10 @@ export default function Home() {
         )}
         {panel === "detail" && (
           <>
-            <h3>So sánh giá tour</h3>
+            <h3>Góc trải nghiệm</h3>
+            <p><a href={story.url} target="_blank" rel="noopener noreferrer">{story.title} ↗</a><br/>
+            <small>Nguồn ngoài · {new URL(story.url).hostname} · Không tính vào điểm thành viên</small></p>
+            <h3>So sánh giá tour ({latest.length})</h3>
             {!latest.length && <p>Chưa có báo giá có nguồn.</p>}
             {latest.map((o) => (
               <details key={o.tour}>
@@ -494,6 +505,14 @@ export default function Home() {
                   {o.tour} · {o.tour.startsWith("Fansipan") ? "từ " : ""}
                   {o.price.toLocaleString("vi-VN")} ₫ · {o.day}
                 </summary>
+                {catalog.packages.filter(p=>p.tour_url===o.url || (p.destination_id===1 && p.notes?.startsWith("FSPVN") && o.tour.endsWith(p.notes.slice(0,8)))).map(p=>
+                  <div key={p.id}>
+                    <p>{[p.departure && "Từ "+p.departure,p.days && p.days+" ngày",p.nights ? p.nights+" đêm":null,p.km && p.km+" km",p.difficulty && "Độ khó "+p.difficulty,p.schedule].filter(Boolean).join(" · ")}</p>
+                    {p.tags && <p>{p.tags}</p>}
+                    {p.notes && <p>{p.notes}</p>}
+                    {p.promo && <p>Ưu đãi ghi nhận 12/12/2026 · {p.promo} · {p.price_vnd.toLocaleString("vi-VN")} ₫/người. Hỏi nhà tour về hiệu lực.</p>}
+                    <p><a href={p.tour_url} target="_blank" rel="noopener noreferrer">Xem tour ↗</a> · <a href={catalog.sources[p.source_id-1].url}>Bảng giá nguồn</a></p>
+                  </div>)}
                 {history.filter((b) => b.tour === o.tour).length < 2 ? (
                   <p>Mới có một lần ghi nhận, chưa thể tính biến động.</p>
                 ) : (

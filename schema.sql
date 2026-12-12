@@ -1,6 +1,6 @@
 create table entries(
  id uuid primary key default gen_random_uuid(), author uuid not null default auth.uid() references auth.users on delete cascade,
- trail int not null check(trail between 1 and 10), kind text not null check(kind in ('review','comment','diary','favorite')),
+ trail int not null check(trail between 1 and 16), kind text not null check(kind in ('review','comment','diary','favorite')),
  body text not null default '' check(length(body)<=3000 and (kind='favorite' or length(trim(body))>0)),
  stars int check(stars between 1 and 5), check((kind='review')=(stars is not null)),
  created timestamptz default now() not null

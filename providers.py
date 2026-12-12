@@ -29,42 +29,53 @@ def offer(trail,tour,price,url,day):
         raise ValueError("Invalid VND price")
     return dict(trail=trail,tour=tour,price=price,url=url,day=day)
 
+from pathlib import Path
+BASE=json.loads(Path(__file__).with_name('prices.json').read_text())
+
 def uptrail(source,day):
-    match = re.search(r'id="uptrailSharedBookingData"[^>]*>(.*?)</script>',source,re.S)
-    if not match:
-        raise ValueError("Missing prices")
+    match=re.search(r'id="uptrailSharedBookingData"[^>]*>(.*?)</script>',source,re.S)
+    if not match: raise ValueError("Missing prices")
     data=json.loads(match[1])
     result=[]
-    for slug,trail in SLUGS.items():
-        row=data[slug]
-        days=row["durationDays"]
-        if row['id']!=slug or type(days) is not int or not 1<=days<=15:
-            raise ValueError("Unexpected tour")
-        route={"ta-chi-nhu-tram-tau":" · Trạm Tấu","ta-chi-nhu-nam-nghiep":" · Nậm Nghiệp"}.get(slug,"")
-        dest="ta-chi-nhu" if slug=="ta-chi-nhu-tram-tau" else slug
-        url="https://uptrail.vn/tour/"+dest+"/"
-        if url not in source:
-            raise ValueError("Unverified source link")
-        result.append(offer(trail,f"UpTrail · {days} ngày{route} · giá gốc",row["basePrice"],url,day))
+    for item in BASE:
+        url=item["url"]
+        if not url.startswith("https://uptrail.vn/tour/") or url not in source: continue
+        slug=url.split("/")[-2]
+        if slug=="ta-chi-nhu" and "ta-chi-nhu-tram-tau" in data: slug+="-"+"tram-tau"
+        row=data.get(slug,{})
+        if row.get("id")!=slug or f"{row.get('durationDays')} ngày" not in item["tour"]: continue
+        result.append(offer(item["trail"],item["tour"],row["basePrice"],url,day))
     return result
 
 def fansipan(source,day):
     text=html.unescape(re.sub('<[^>]*>',' ',source))
     parts=re.split(r'\b(FSPVN\d{3})\b',text)
+    if len(parts)<3: raise ValueError("Missing prices")
     result=[]
-    for code,label in [('FSPVN000','Ghép 2N1Đ'),('FSPVN002','2N1Đ')]:
+    for item in BASE:
+        code=item["tour"][-8:]
+        if not code.startswith("FSPVN") or code not in parts: continue
         part=parts[parts.index(code)+1]
-        prices=re.findall(r'([0-9]{1,3}(?:,[0-9]{3})+)\s*[đ₫]',part)
-        if not prices or not re.search(r'2\s*ngày\s*1\s*đêm',part,re.I):
-            raise ValueError("Unexpected package")
-        result.append(offer(1,f"Fansipan Vietnam · {label} · {code}",int(prices[0].replace(',','')),FAN,day))
+        price=re.search(r'([0-9]{1,3}(?:,[0-9]{3})+)\s*[đ₫]',part)
+        if price: result.append(offer(1,item["tour"],int(price[1].replace(',','')),item["url"],day))
     return result
+
+def mam(source):
+    text=" ".join(html.unescape(re.sub('<[^>]*>',' ',source)).split())
+    m=re.search(r'Giá tour trọn gói\s*:?\s*(\d{1,3}(?:\.\d{3})+)\s*(?:VNĐ|đ|₫)',text,re.I)
+    if not m: raise ValueError("Unrecognized package")
+    return int(m[1].replace('.',''))
 
 def collect_prices(day):
     rows=[]
     for url,parse in [(UP,uptrail),(FAN,fansipan)]:
-        try:
-            rows.extend(parse(fetch(url),day))
-        except (httpx.HTTPError,ValueError,KeyError,IndexError,TypeError) as error:
-            print(f"::warning::Skipped {urlsplit(url).hostname} ({type(error).__name__})")
+        try: rows.extend(parse(fetch(url),day))
+        except (httpx.HTTPError,ValueError,KeyError,IndexError,TypeError):
+            print("::warning::Skipped "+url)
+    for item in BASE:
+        if item["url"].startswith("https://mamtravel.vn/tour/"):
+            try:
+                rows.append(offer(item["trail"],item["tour"],mam(fetch(item["url"])),item["url"],day))
+            except (httpx.HTTPError,ValueError):
+                print("::warning::Skipped "+item["url"])
     return rows

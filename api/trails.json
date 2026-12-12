@@ -98,5 +98,65 @@
     "y": 103.417,
     "img": 5,
     "source": "https://en.wikipedia.org/wiki/Phong_Thổ_district"
+  },
+  {
+    "id": 11,
+    "name": "Phu Sa Phìn",
+    "area": "Trạm Tấu",
+    "h": 2868,
+    "x": 21.5,
+    "y": 104.417,
+    "img": 0,
+    "source": "https://en.wikipedia.org/wiki/Trạm_Tấu_district"
+  },
+  {
+    "id": 12,
+    "name": "Lùng Cúng",
+    "area": "Mù Cang Chải",
+    "h": 2913,
+    "x": 21.84694,
+    "y": 104.09167,
+    "img": 1,
+    "source": "https://en.wikipedia.org/wiki/M%C3%B9_Cang_Ch%E1%BA%A3i"
+  },
+  {
+    "id": 13,
+    "name": "Lảo Thẩn",
+    "area": "Bát Xát",
+    "h": 2860,
+    "x": 22.5,
+    "y": 103.75,
+    "img": 2,
+    "source": "https://en.wikipedia.org/wiki/Bát_Xát_district"
+  },
+  {
+    "id": 14,
+    "name": "Đỉnh Sa Mu",
+    "area": "Bắc Yên",
+    "h": 2756,
+    "x": 21.24611,
+    "y": 104.43417,
+    "img": 3,
+    "source": "https://en.wikipedia.org/wiki/B%E1%BA%AFc_Y%C3%AAn"
+  },
+  {
+    "id": 15,
+    "name": "Ngũ Chỉ Sơn",
+    "area": "Tam Đường",
+    "h": 2858,
+    "x": 22.329,
+    "y": 103.623,
+    "img": 4,
+    "source": "https://vi.wikipedia.org/wiki/Tam_Đường"
+  },
+  {
+    "id": 16,
+    "name": "Nam Kang Ho Tao",
+    "area": "Văn Bàn",
+    "h": 2881,
+    "x": 22.09778,
+    "y": 104.35913,
+    "img": 0,
+    "source": "https://en.wikipedia.org/wiki/V%C4%83n_B%C3%A0n"
   }
 ]

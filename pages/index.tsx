@@ -121,7 +121,11 @@ export default function Home() {
       .then(({ data }) => {
         if (live && data?.length) setSnapshotDay(data[0].day);
         if (live && data)
-          F([...data.flatMap((d) => d.offers), ...prices]);
+          F([...data.flatMap((d) => Array.isArray(d.offers) ? d.offers.filter((item): item is typeof prices[number] =>
+            !!item && typeof item === "object" && !Array.isArray(item) &&
+            typeof item.trail === "number" && typeof item.price === "number" &&
+            typeof item.tour === "string" && typeof item.day === "string" &&
+            typeof item.url === "string" && item.url.startsWith("https://")) : []), ...prices]);
       });
     return () => {
       clearInterval(timer);

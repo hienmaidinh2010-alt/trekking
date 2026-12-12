@@ -30,3 +30,7 @@ Render hiển thị gói 0 USD nhưng yêu cầu xác minh thẻ với khoản t
 ## Vercel Hobby
 
 Đã phát hành FastAPI tại https://trek-tales-api.vercel.app. Kiểm tra HTTP từ bên ngoài với Origin của GitHub Pages cho kết quả /trails, /docs và /weather/1 trả 200, /weather/11 trả 404 đúng dự kiến. Header CORS khớp https://hienmaidinh2010-alt.github.io. Kiểm thử cục bộ cũng xác nhận không cấp CORS cho https://example.org.
+
+## Kiểm tra API và độ rộng giao diện
+
+Cả 10 yêu cầu /weather/1 đến /weather/10 trả 200 với các trường thời gian, nhiệt độ, tốc độ gió. Dữ liệu /trails trùng danh mục nguồn. Trình duyệt phát hiện bộ lọc tràn ngang ở khung 320 px và tiêu đề thẻ bị đẩy khỏi vùng xem do quy tắc flex. Đã chuyển thẻ sang xếp dọc và cho phép co bộ lọc.

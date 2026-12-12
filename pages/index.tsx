@@ -1,3 +1,4 @@
+import Globe from "../components/Globe";
 import {Cover,Photo,Atlas,Compare,TourPicker} from "../components/Explore";
 import {ChartNoAxesColumn,LayoutGrid} from "lucide-react";
 import {Outlook} from "../components/Outlook";
@@ -457,7 +458,7 @@ export default function Home() {
           <button onClick={clear}>Xóa bộ lọc</button>
         </div>
         <div className="switchTT">{[LayoutGrid,MapIcon,ChartNoAxesColumn].map((Icon,i)=><button key={i} aria-pressed={view===i} onClick={()=>VW(i)}><Icon/>{["Danh sách","Bản đồ","Biểu đồ"][i]}</button>)}</div>
-        {visible.length>0&&view===1&&<Atlas list={visible} visit={visit}/>}
+        {visible.length>0&&view===1&&<Globe list={visible} packs={matched} visit={visit}/>}
         {visible.length>0&&view===2&&<Compare list={visible} packs={matched} visit={visit}/>}
         {!visible.length && (
           <p>

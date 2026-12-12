@@ -468,3 +468,48 @@ dialog.detailTT[open]{display:grid;grid-template-columns:38% minmax(0,1fr);grid-
  .switchTT button,.locationsTT button{font-size:12px;padding:8px;gap:4px}
  .switchTT button svg{width:14px}
 }
+
+.earthTT{background:#fff;border:1px solid #d7e0da;border-radius:24px;padding:16px;overflow:hidden}
+.earthTools,.earthLegend,.earthLegend div,.earthPlay,.earthLoc{display:flex;align-items:center;gap:10px}
+.earthTools{margin-bottom:14px;flex-wrap:wrap}
+.earthTools button{border-radius:20px;background:#ecf1ed;font-weight:600;font-size:14px;padding:9px 15px}
+.earthTools [aria-pressed=true]{background:#153f33;color:white}
+.earthGrid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px}
+.earthSide select{font-size:14px;width:100%;margin-bottom:10px}
+.earthSide>div{position:relative;overflow:auto;max-height:551px;scrollbar-width:thin}
+.earthSide button{width:100%;text-align:left;font-weight:600;padding:11px;border-radius:12px;line-height:1.65}
+.earthSide button div div,.earthCard div div,.earthTT p{font-size:13px;color:#526960;font-weight:400}
+.earthSide [aria-pressed=true]{background:#e2eee6}
+.earthTT i{display:block;width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.earthMain{background:#091e2b;color:#f3faf5;border-radius:18px;overflow:hidden}
+.earthSky{position:relative;background:radial-gradient(ellipse at center,#193e4a,#071927)}
+.earthSky canvas{width:100%;height:clamp(350px,36vw,470px);display:block;cursor:grab;touch-action:none}
+.earthSky canvas:active{cursor:grabbing}
+.earthZoom,.earthLoc{position:absolute;top:14px}
+.earthZoom{right:14px;display:grid;gap:5px}
+.earthLoc{left:14px;gap:5px}
+.earthSky button,.earthPlay button{padding:7px 10px;background:#0b2536dd;border:1px solid #ffffff40;border-radius:10px;font-size:13px}
+.earthLegend{justify-content:center;flex-wrap:wrap;font-size:12px;padding:9px;gap:14px;color:#d7e7e5}
+.earthLegend div{gap:5px}
+.earthPlay{padding:10px 15px;font-size:13px;border-top:1px solid #ffffff24}
+.earthPlay input{flex:1;min-width:0;accent-color:#fdc98f}
+.earthCard{width:100%;background:#edf3ef;color:#173d34;text-align:left;padding:12px;gap:15px}
+.earthCard b{font:600 22px 'Lora Variable',serif}
+.earthCard img{width:76px;height:56px;object-fit:cover;border-radius:10px}
+.earthCard svg{margin-left:auto}
+.earthTT p{margin:12px 4px 0}
+@media(max-width:820px){
+.earthGrid{display:flex;flex-direction:column;gap:8px}
+.earthSide>div{display:flex;gap:5px}
+.earthSide button{width:auto;white-space:nowrap;padding:8px;font-size:13px}
+.earthSide select{width:auto;padding:6px 12px}
+.earthTT{padding:8px}
+.earthTools button{padding:8px;font-size:12px}
+.earthPlay,.earthLegend{gap:5px;padding:8px 4px;font-size:11px}
+.earthPlay button{padding:5px;gap:3px}
+.earthLegend b{display:none}
+.earthCard img{width:50px;height:50px}
+.earthCard{padding:9px;gap:8px}
+.earthCard b{font-size:18px}
+.earthCard div div{font-size:11px}
+}

@@ -14,3 +14,9 @@ Trước phát hành công khai, chạy thử bằng hai tài khoản và một 
 ## Bổ sung kiểm thử bản công khai 12/12/2026
 
 GitHub Actions lần 1 không tìm thấy artifact. Đã tách hai job và lần 2 thành công. Mở https://hienmaidinh2010-alt.github.io/trekking/ xác nhận 10 ảnh tải được, trang Fansipan hiển thị hai giá, khung OpenStreetMap và số liệu Open-Meteo. Trình duyệt lấy thời tiết trực tiếp. FastAPI chưa có máy chủ riêng.
+
+## Nghiệm thu kết nối Supabase ngày 12/12/2026
+
+- PostgreSQL thật đã tạo bảng và bật RLS. Hai UUID thử trong giao dịch rollback. Người dùng thứ hai và khách không thấy nhật ký hoặc yêu thích, khách không có quyền ghi snapshots. Sau thử nghiệm còn 0 tài khoản và 0 bài.
+- GitHub Actions Daily trekking data lần 2 thành công, tạo data/latest.json. Đã thực thi thủ công hàm nhập thật từ GitHub vào Supabase. Ngày 2026-12-12 có 10 mục thời tiết, 0 giá tự động. Lịch đã cấu hình, chưa quan sát lần chạy tự động lúc 06 giờ.
+- Publish Trek and Tales lần 4 thành công, biểu mẫu đăng ký đã hiện trên GitHub Pages. Chưa kiểm thử email xác nhận, phiên đăng nhập thật, thao tác quản trị và điện thoại vật lý.

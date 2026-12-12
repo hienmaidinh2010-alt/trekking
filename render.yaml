@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: trek-tales-api
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn api.index:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /trails
+    envVars:
+      - key: FRONTEND_ORIGIN
+        value: https://hienmaidinh2010-alt.github.io

@@ -10,3 +10,7 @@ with patch('api.index.weather',return_value={'temperature_2m':20}),patch.dict(os
     assert c.get('/weather/1').json()['temperature_2m']==20
     assert len(collect()['payload']['weather'])==10
 print('API and dry run OK')
+from pathlib import Path
+assert Path('api/trails.json').read_bytes()==Path('trails.json').read_bytes()
+assert c.get('/trails', headers={'Origin':'https://hienmaidinh2010-alt.github.io'}).headers['access-control-allow-origin']=='https://hienmaidinh2010-alt.github.io'
+assert 'access-control-allow-origin' not in c.get('/trails',headers={'Origin':'https://example.org'}).headers

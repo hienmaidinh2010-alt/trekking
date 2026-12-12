@@ -4,10 +4,10 @@ from fastapi import FastAPI,HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from functools import lru_cache
 from time import time
-root=Path(__file__).resolve().parent.parent
+root=Path(__file__).resolve().parent
 routes=json.loads((root/'trails.json').read_text())
 app=FastAPI()
-app.add_middleware(CORSMiddleware,allow_origins=[os.getenv('FRONTEND_ORIGIN','http://localhost:3000')],allow_methods=['GET'])
+app.add_middleware(CORSMiddleware,allow_origins=[os.getenv('FRONTEND_ORIGIN','https://hienmaidinh2010-alt.github.io'),'http://localhost:3000'],allow_methods=['GET'])
 @app.get('/trails')
 def trails():
     return routes

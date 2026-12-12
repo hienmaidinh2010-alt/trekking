@@ -10,3 +10,7 @@
 | Chưa nghiệm thu | Thiết bị di động thật, đăng ký và xác nhận email, RLS Supabase thật, quyền quản trị, tải bản đồ và thời tiết trên miền triển khai, lưu lịch sử nhiều ngày, nguồn giá tự động, GitHub Actions trên máy chủ và tải đồng thời |
 
 Trước phát hành công khai, chạy thử bằng hai tài khoản và một quản trị viên, xác minh các quyền ở trên, kiểm tra mạng chậm trên điện thoại và đối chiếu hai lần chạy khác ngày trong snapshots.
+
+## Bổ sung kiểm thử bản công khai 12/12/2026
+
+GitHub Actions lần 1 không tìm thấy artifact. Đã tách hai job và lần 2 thành công. Mở https://hienmaidinh2010-alt.github.io/trekking/ xác nhận 10 ảnh tải được, trang Fansipan hiển thị hai giá, khung OpenStreetMap và số liệu Open-Meteo. Trình duyệt lấy thời tiết trực tiếp. FastAPI chưa có máy chủ riêng.

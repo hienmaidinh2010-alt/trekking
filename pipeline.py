@@ -21,5 +21,10 @@ def collect():
     return dict(day=day,payload=report)
 if __name__=='__main__':
     row=collect()
+    import json
+    with open("snapshot.json","w") as f:json.dump(row,f,ensure_ascii=False)
+    if not os.getenv("SUPABASE_URL") and not os.getenv("SUPABASE_SERVICE_ROLE_KEY"):
+        print("Archive only: Supabase not configured")
+        raise SystemExit(0)
     key=os.environ['SUPABASE_SERVICE_ROLE_KEY']
     httpx.post(os.environ['SUPABASE_URL']+'/rest/v1/snapshots',json=row,headers={'apikey':key,'Authorization':'Bearer '+key,'Prefer':'resolution=merge-duplicates'},timeout=20).raise_for_status()

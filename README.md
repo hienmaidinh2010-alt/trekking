@@ -21,3 +21,7 @@ Chọn Tài khoản → Quản trị để kiểm duyệt, xem và xóa bài cô
 ## Chi phí
 
 Chưa mua dịch vụ. Mục tiêu 0 đồng với hạn mức miễn phí, không cam kết cho lưu lượng thực. Kiểm tra hạn mức Supabase, phút GitHub Actions, hosting API và điều kiện dữ liệu trước phát hành. Chưa có tên miền riêng.
+
+## GitHub Pages
+
+Website https://hienmaidinh2010-alt.github.io/trekking/ triển khai từ main qua pages.yml. Cấu hình Actions Variables gồm SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY và API_ORIGIN khi có máy chủ. Sau khi thay đổi, chạy lại Publish Trek and Tales. Khi chưa có cả hai secrets Supabase, Daily trekking data chỉ lưu snapshot.json vào Artifacts trong 30 ngày. Không đưa khóa đặc quyền vào Variables.

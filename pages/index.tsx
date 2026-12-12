@@ -1,3 +1,4 @@
+import {Dates,Outlook} from "../components/Outlook";
 import {Trips,packages} from "../components/Trips";
 import {CalendarDays,MessagesSquare} from "lucide-react";
 import Access from "../components/Access";
@@ -55,7 +56,7 @@ export default function Home() {
     [user, U] = useState<User | null>(null),
     [rows, R] = useState<Entry[]>([]),
     [offers, F] = useState(prices),
-    [weather, W] = useState(""),
+    [chosenDay, chooseDay] = useState(""),
     [snapshotDay, setSnapshotDay] = useState(""),
     [rev, V] = useState(0);
   const [recovery, setRecovery] = useState(false);
@@ -66,6 +67,7 @@ export default function Home() {
   const t = trails[idx],
     admin = user?.app_metadata.role === "admin";
   function open(name: string) {
+    if(name!=="plan")chooseDay("");
     M("");
     if (name === "auth" && user && db) {
       db.auth.refreshSession().then(({ error }) => {
@@ -139,53 +141,6 @@ export default function Home() {
       live = false;
     };
   }, [user, rev]);
-  useEffect(() => {
-    if (panel !== "detail") return;
-    let live = true;
-    W("Đang tải thời tiết…");
-    const url = process.env.NEXT_PUBLIC_API
-      ? process.env.NEXT_PUBLIC_API + "/weather/" + t.id
-      : "https://api.open-meteo.com/v1/forecast?latitude=" +
-        t.x +
-        "&longitude=" +
-        t.y +
-        "&current=temperature_2m,wind_speed_10m&timezone=Asia%2FHo_Chi_Minh";
-    async function load() {
-      let c;
-      let cached = false;
-      try {
-        const res = await fetch(url, { signal: AbortSignal.timeout(9000) });
-        if (res.ok) {
-          const j = await res.json();
-          c = j.current || j;
-        }
-      } catch {}
-      if (!c && db) {
-        const { data } = await db
-          .from("snapshots")
-          .select("payload")
-          .order("day", { ascending: false })
-          .limit(1);
-        c = data?.[0]?.payload.weather[t.id];
-        cached = !!c;
-      }
-      if (live)
-        W(
-          c
-            ? c.temperature_2m +
-                " °C · Gió " +
-                c.wind_speed_10m +
-                " km/h · " +
-                c.time.replace("T", " ") +
-                (cached ? " (bản lưu)" : "")
-            : "Chưa có dữ liệu thời tiết.",
-        );
-    }
-    load();
-    return () => {
-      live = false;
-    };
-  }, [t, panel]);
   async function save(id: number) {
     const exists = saved.includes(id),
       next = exists ? saved.filter((i) => i !== id) : [...saved, id];
@@ -438,7 +393,7 @@ export default function Home() {
         >
           <X />
         </button>
-        {["feed","passport","plan"].includes(panel) && <Trips key={panel+(user?.id||"guest")} scope={user?.id||"guest"} mode={panel} initial={initial} packs={packs} posts={rows} visit={id=>{I(id-1);open("detail")}}/>}
+        {["feed","passport","plan"].includes(panel) && <Trips chosenDay={chosenDay} key={panel+(user?.id||"guest")} scope={user?.id||"guest"} mode={panel} initial={initial} packs={packs} posts={rows} visit={id=>{I(id-1);open("detail")}}/>}
         {panel === "auth" && (
           <>
             {user && !recovery ? (
@@ -492,9 +447,11 @@ export default function Home() {
                 Nguồn độ cao
               </a>
             </p>
-            <p>
-              {weather} · <a href="https://open-meteo.com/">Open-Meteo</a>
-            </p>
+            <Outlook id={t.id} key={t.id} cached={async()=>{
+              if(!db)return;
+              const {data}=await db.from("snapshots").select("payload").order("day",{ascending:false}).limit(1);
+              return data?.[0]?.payload.weather[t.id];
+            }}/>
           </>
         )}
         {["map", "detail"].includes(panel) && (
@@ -523,18 +480,20 @@ export default function Home() {
             <h3>Góc trải nghiệm</h3>
             <p><a href={story.url} target="_blank" rel="noopener noreferrer">{story.title} ↗</a><br/>
             <small>Nguồn ngoài · {new URL(story.url).hostname} · Không tính vào điểm thành viên</small></p>
-            <h3>So sánh giá tour ({latest.length})</h3>
+            <h3>Chọn tour & ngày đi ({latest.length})</h3>
+            <p>Mở từng tour để chọn ngày hoặc xem lịch sử giá.</p>
             {!latest.length && <p>Chưa có báo giá có nguồn.</p>}
             {latest.map((o) => (
               <details key={o.tour}>
                 <summary>
                   {o.tour} · {o.tour.startsWith("Fansipan") ? "từ " : ""}
-                  {o.price.toLocaleString("vi-VN")} ₫ · {o.day}
+                  {o.price.toLocaleString("vi-VN")} ₫<div className="hint">Xem ngày đi & dự toán</div>
                 </summary>
                 {catalog.packages.filter(p=>p.tour_url===o.url || (p.destination_id===1 && p.notes?.startsWith("FSPVN") && o.tour.endsWith(p.notes.slice(0,8)))).map(p=>
                   <div key={p.id}>
                     <p>{[p.departure && "Từ "+p.departure,p.days && p.days+" ngày",p.nights ? p.nights+" đêm":null,p.km && p.km+" km",p.difficulty && "Độ khó "+p.difficulty,p.schedule].filter(Boolean).join(" · ")}</p>
-                    <button className="green" onClick={()=>{plan(p.id);open("plan")}}>Dự toán tour này</button>
+                    <Dates key={p.id} id={p.id} pick={day=>{chooseDay(day);plan(p.id);open("plan")}}/>
+                    <button className="green" onClick={()=>{chooseDay("");plan(p.id);open("plan")}}>Chọn ngày khác & dự toán</button>
                     {p.tags && <p>{p.tags}</p>}
                     {p.notes && <p>{p.notes}</p>}
                     {p.promo && <p>Ưu đãi ghi nhận 12/12/2026 · {p.promo} · {p.price_vnd.toLocaleString("vi-VN")} ₫/người. Hỏi nhà tour về hiệu lực.</p>}
@@ -554,7 +513,7 @@ export default function Home() {
                     ₫
                   </p>
                 )}
-                Ghi nhận theo ngày
+                Giá ghi nhận ngày {o.day} · Lịch sử giá
                 {history
                   .filter((b) => b.tour === o.tour)
                   .map((b, i) => (

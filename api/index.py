@@ -13,10 +13,10 @@ def trails():
     return routes
 @lru_cache(maxsize=32)
 def weather(x,y,bucket):
-    r=httpx.get('https://api.open-meteo.com/v1/forecast',params=dict(latitude=x,longitude=y,current='temperature_2m,wind_speed_10m',timezone='Asia/Ho_Chi_Minh'),timeout=15)
+    r=httpx.get('https://api.open-meteo.com/v1/forecast',params=dict(latitude=x,longitude=y,current='temperature_2m,wind_speed_10m,relative_humidity_2m,weather_code,is_day',daily='weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max',forecast_days=7,timezone='Asia/Ho_Chi_Minh'),timeout=15)
     r.raise_for_status()
-    c=r.json()['current']
-    return {k:c[k] for k in ['temperature_2m','wind_speed_10m','time']}
+    data=r.json()
+    return {**data['current'],'daily':data['daily']}
 @app.get('/weather/{trail}')
 def forecast(trail:int):
     if not 1<=trail<=len(routes):raise HTTPException(404)

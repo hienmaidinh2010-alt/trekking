@@ -1,3 +1,4 @@
+import {Dates,Outlook,recurring} from "./Outlook";
 import {useEffect,useState} from "react";
 import catalog from "../catalog.json";
 import prices from "../prices.json";
@@ -26,14 +27,14 @@ function calendar(p:Trip,k:Pack){
   const text=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Trek Tales//VN","BEGIN:VEVENT","UID:"+p.id+"@trektales","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").split(".")[0]+"Z","DTSTART;VALUE=DATE:"+day(0),"DTEND;VALUE=DATE:"+day(k.days||1),"SUMMARY:Dự kiến đi "+k.peak_name,"URL:"+k.tour_url,"END:VEVENT","END:VCALENDAR",""].join("\r\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/calendar"}));a.download="TrekTales.ics";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 }
-export function Trips({mode,packs,posts,visit,initial,scope}:{mode:string,packs:Pack[],posts:Post[],visit:(id:number)=>void,initial:number,scope:string}){
+export function Trips({mode,packs,posts,visit,initial,scope,chosenDay}:{chosenDay:string,mode:string,packs:Pack[],posts:Post[],visit:(id:number)=>void,initial:number,scope:string}){
  const key="trek.plans.v1."+scope;
  const [plans,set]=useState<Trip[]>([]),[error,warn]=useState(""),[draft,edit]=useState<Trip|null>(null),[filter,choose]=useState(0);
  useEffect(()=>{try{set(JSON.parse(localStorage.getItem(key)||"[]"))}catch{warn("Không đọc được kế hoạch trên thiết bị.")}},[key]);
  function save(next:Trip[]){
    try{localStorage.setItem(key,JSON.stringify(next));set(next);edit(null);warn("")}catch{warn("Chưa lưu được. Hãy kiểm tra dung lượng trình duyệt.")}
  }
- function start(k:Pack){edit({id:crypto.randomUUID(),pack:k.id,date:today(),people:1,extra:0,porter:0,gear:0,items:[],price:k.quote.price,done:false})}
+ function start(k:Pack){edit({id:crypto.randomUUID(),pack:k.id,date:mode==="plan"?chosenDay:"",people:1,extra:0,porter:0,gear:0,items:[],price:k.quote.price,done:false})}
  useEffect(()=>{if(mode==="plan")start(packs.find(p=>p.id===initial) || packs[0])},[mode,initial]);
  const find=(p:Trip)=>packs.find(k=>k.id===p.pack)!;
  const done=plans.filter(p=>p.done), count=new Set(done.map(p=>find(p).destination_id)).size;
@@ -50,10 +51,12 @@ export function Trips({mode,packs,posts,visit,initial,scope}:{mode:string,packs:
    const d=draft,k=find(d);
    return <div className="tt"><h2>Lên kế hoạch</h2>
      <form onSubmit={e=>{e.preventDefault();save([d,...plans.filter(p=>p.id!==d.id)])}}>
-     <label>Chọn tour<select value={k.id} onChange={e=>{const n=packs.find(p=>p.id===+e.target.value)!;edit({...d,pack:n.id,price:n.quote.price,done:false})}}>
+     <label>Chọn tour<select value={k.id} onChange={e=>{const n=packs.find(p=>p.id===+e.target.value)!;edit({...d,pack:n.id,price:n.quote.price,done:false,date:""})}}>
      {packs.map(p=><option value={p.id} key={p.id}>{p.peak_name} · {p.quote.tour} · {money(p.quote.price)}</option>)}</select></label>
      <p>{[k.departure,k.days && k.days+" ngày",k.nights && k.nights+" đêm",k.schedule].filter(Boolean).join(" · ")}</p>
-     <label>Ngày dự kiến<input required type="date" min="2000-01-01" max="2099-12-31" value={d.date} onChange={e=>edit({...d,date:e.target.value,done:d.done&&e.target.value<=today()})}/></label>
+     <Dates key={k.id} id={k.id} value={d.date} pick={day=>edit({...d,date:day,done:false})}/>
+     <label>Ngày khởi hành dự kiến<input required type="date" min="2000-01-01" max="2099-12-31" value={d.date} onChange={e=>edit({...d,date:e.target.value,done:d.done&&e.target.value<=today()})}/></label>
+     {d.date && <Outlook key={k.destination_id} id={k.destination_id} date={d.date}/>}
      {(["people","extra","porter","gear"] as const).map((f,i)=><label key={f}>{["Số người","Đi lại và chi khác / người (₫)","Thuê porter cả nhóm (₫)","Thuê dụng cụ cả nhóm (₫)"][i]}<input required={i===0} type="number" step={1} min={i===0?1:0} max={i===0?100:100000000} value={d[f]||""} placeholder="0" onChange={e=>edit({...d,[f]:Number(e.target.value)})}/></label>)}
      <div className="trip" aria-live="polite">Giá dự tính {money(d.price)} × {d.people}<h3>{money(amount(d))}</h3>{d.people>0 && money(Math.round(amount(d)/d.people))+" / người"}
      {d.price!==k.quote.price && <button type="button" onClick={()=>edit({...d,price:k.quote.price})}>Dùng giá mới {money(k.quote.price)}</button>}</div>

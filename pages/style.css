@@ -372,3 +372,26 @@ textarea {
 .tt strong{font-size:22px}
 dialog small{letter-spacing:0}
 @media(max-width:600px){.tripbar,.tripfilters{gap:8px}.tripbar button{font-size:13px;padding:12px 8px}.tripfilters select{flex:1 1 44%;min-width:0;padding:10px 6px}.tripbar svg{display:none}}
+
+.rowtt,.nowtt{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rowtt{justify-content:space-between;font-size:14px}
+.depart{margin:16px 0;padding:14px;background:#eff5ed;border-radius:18px}
+.depart>.rowtt:first-child{justify-content:flex-start;font-weight:600}
+.dates,.weektt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+dialog .depart button,dialog .outlook button{margin:0;justify-content:center;font-size:13px}
+.depart button:disabled{opacity:.4;cursor:default}
+.dates button{background:white;border-radius:10px;padding:10px 1px;border:1px solid #d1dfd3}
+.dates button:is(:hover,[aria-pressed=true]){background:#185443;color:white}
+.hint{font-size:12px;line-height:1.6;margin-top:10px}
+.outlook{color:white;padding:18px;background:linear-gradient(145deg,#153a50,#1c5e71 65%,#277b81);border-radius:20px;margin-block:16px}
+.outlook span,.outlook .hint{color:#e0f4ff;font-size:12px;gap:4px}
+.nowtt{margin-block:16px;gap:16px}
+.nowtt b{font-size:30px;line-height:1.2}
+.weektt{grid-template-columns:repeat(7,minmax(0,1fr))}
+dialog .weektt button{background:#ffffff14;padding:9px 0;flex-direction:column;gap:3px;border-radius:12px;font-size:12px}
+.weektt button svg{width:auto}
+.weektt button span{gap:1px;color:#aee8ff;font-size:11px}
+.weektt button b{font-size:16px}
+.weektt button:is(:hover,[aria-pressed=true]){background:#ffffff30;outline:1px solid #bceeff}
+.notice{margin-top:10px;padding:10px;border-radius:10px;background:#091f3844;font-size:13px}
+@media(max-width:540px){.weektt{grid-template-columns:repeat(4,minmax(0,1fr))}.dates{grid-template-columns:repeat(2,minmax(0,1fr))}.outlook{padding:12px}}

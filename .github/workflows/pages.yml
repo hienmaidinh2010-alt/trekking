@@ -29,6 +29,26 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
           NEXT_PUBLIC_API: ${{ vars.API_ORIGIN }}
+      - name: Restore one previous frontend build
+        uses: actions/cache/restore@v4
+        with:
+          path: .previous-static
+          key: trek-static-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            trek-static-
+      - name: Keep previous hashed assets available to cached HTML
+        run: |
+          cp -R out/_next/static .current-static
+          if [ -d .previous-static ]; then
+            cp -Rn .previous-static/. out/_next/static/
+            mv .previous-static .older-static
+          fi
+          mv .current-static .previous-static
+      - name: Cache only the current assets for the next release
+        uses: actions/cache/save@v4
+        with:
+          path: .previous-static
+          key: trek-static-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out

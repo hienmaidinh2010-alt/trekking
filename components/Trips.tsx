@@ -40,12 +40,12 @@ export function Trips({mode,packs,posts,visit,initial,scope,chosenDay}:{chosenDa
  const done=plans.filter(p=>p.done), count=new Set(done.map(p=>find(p).destination_id)).size;
  if(mode==="feed"){
    const publicPosts=posts.filter(p=>["review","comment"].includes(p.kind)&&(!filter||p.trail===filter));
-   return <div className="tt"><h2>Chuyện trên đường</h2>
+   return <div className="tt feedTT"><h2>Chuyện trên đường</h2>
      <select aria-label="Lọc bài theo cung" value={filter} onChange={e=>choose(+e.target.value)}><option value={0}>Tất cả các cung</option>{trails.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select>
      <h3>Thành viên chia sẻ</h3>
      {!publicPosts.length && <p>Chưa có bài công khai ở đây. Mở một cung để viết đánh giá đầu tiên.</p>}
      {publicPosts.map(p=><div className="trip" key={p.id}><button onClick={()=>visit(p.trail)}>{trails[p.trail-1].name} ↗</button><p>{p.created.slice(0,10)} {p.stars ? " · "+p.stars+" ★":""}</p><p style={{whiteSpace:"pre-wrap"}}>{p.body}</p></div>)}
-     <h3>Bài đọc & video bên ngoài</h3>{catalog.stories.filter(s=>!filter||s.trail===filter).map(s=><div className="trip" key={s.url}><button onClick={()=>visit(s.trail)}>{trails[s.trail-1].name} →</button><a href={s.url} target="_blank" rel="noopener noreferrer">{s.title} ↗</a><p>{new URL(s.url).hostname}</p></div>)}</div>
+     <h3>Bài đọc & video bên ngoài</h3>{catalog.stories.filter(s=>!filter||s.trail===filter).map(s=><div className="trip" key={s.url}><img alt="" loading="lazy" src={(process.env.NEXT_PUBLIC_BASE_PATH||"")+"/"+trails[s.trail-1].img+".webp"}/><button onClick={()=>visit(s.trail)}>{trails[s.trail-1].name} →</button><a href={s.url} target="_blank" rel="noopener noreferrer">{s.title} ↗</a><p>{new URL(s.url).hostname}</p></div>)}</div>
  }
  if(draft){
    const d=draft,k=find(d);
@@ -59,6 +59,8 @@ export function Trips({mode,packs,posts,visit,initial,scope,chosenDay}:{chosenDa
      {d.date && <Outlook key={k.destination_id} id={k.destination_id} date={d.date}/>}
      {(["people","extra","porter","gear"] as const).map((f,i)=><label key={f}>{["Số người","Đi lại và chi khác / người (₫)","Thuê porter cả nhóm (₫)","Thuê dụng cụ cả nhóm (₫)"][i]}<input required={i===0} type="number" step={1} min={i===0?1:0} max={i===0?100:100000000} value={d[f]||""} placeholder="0" onChange={e=>edit({...d,[f]:Number(e.target.value)})}/></label>)}
      <div className="trip" aria-live="polite">Giá dự tính {money(d.price)} × {d.people}<h3>{money(amount(d))}</h3>{d.people>0 && money(Math.round(amount(d)/d.people))+" / người"}
+     {amount(d)>0&&<div className="budgetViz"><div>{[d.price*d.people,d.extra*d.people,d.porter,d.gear].map((v,i)=><i key={i} style={{width:100*v/amount(d)+"%"}}/>)}</div>
+     {["Tour","Đi lại & chi khác","Porter","Dụng cụ"].map((n,i)=><div key={n}><i/>{n}<b>{money([d.price*d.people,d.extra*d.people,d.porter,d.gear][i])}</b></div>)}</div>}
      {d.price!==k.quote.price && <button type="button" onClick={()=>edit({...d,price:k.quote.price})}>Dùng giá mới {money(k.quote.price)}</button>}</div>
      <p>Ước tính theo giá tour mỗi người. Kiểm tra ngày, dịch vụ đã gồm và giá thực tế với <a href={k.tour_url} target="_blank" rel="noreferrer">{k.operator} ↗</a>. Lưu kế hoạch chưa giữ chỗ.</p>
      <h3>Hành trang · {d.items.length}/{items.length}</h3>

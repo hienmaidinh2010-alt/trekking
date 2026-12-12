@@ -1,3 +1,4 @@
+import {Insights} from "../components/Insights";
 import Globe from "../components/Globe";
 import {Cover,Photo,Atlas,Compare,TourPicker} from "../components/Explore";
 import {ChartNoAxesColumn,LayoutGrid} from "lucide-react";
@@ -69,12 +70,26 @@ export default function Home() {
   const matched=packs.filter(p=>(!days || p.days===+days) && (!budget || p.quote.price<=+budget) && (!level || p.difficulty===level) && (!tag || p.tags?.includes(tag)));
   const t = trails[idx],
     admin = user?.app_metadata.role === "admin";
-  const [view,VW]=useState(0),[tab,T]=useState(0);
+  const sections=[["home","Trang chủ"],["explore","Khám phá"],["atlas","Atlas"],["compare","So sánh"],["plan","Lên lịch"],["community","Cộng đồng"],["journey","Của tôi"]];
+  const [page,setPage]=useState(0),[tab,T]=useState(0);
+  function go(n:number){
+    if(n===0)clear();
+    if(location.hash!=="#"+sections[n][0])window.history.pushState(null,"","#"+sections[n][0]);
+    setPage(n);window.scrollTo(0,0);
+  }
+  useEffect(()=>{
+    function route(){
+      const n=sections.findIndex(([s])=>location.hash==="#"+s);
+      if(n<0&&location.hash)return;
+      dialog.current?.close();setPage(Math.max(0,n));window.scrollTo(0,0)
+    }
+    route();window.addEventListener("hashchange",route);return()=>window.removeEventListener("hashchange",route)
+  },[]);
   function switchTab(i:number){T(i);dialog.current?.scrollTo(0,0)}
   function visit(id:number){I(id-1);open("detail")}
   function open(name: string) {
     if(name==="detail")T(0);
-    if(name==="map"){VW(1);list();return}
+    
     if(name!=="plan")chooseDay("");
     M("");
     if (name === "auth" && user && db) {
@@ -86,11 +101,9 @@ export default function Home() {
     dialog.current?.showModal();
     dialog.current?.scrollTo(0, 0);
   }
-  function list() {
-    document.getElementById("list")?.scrollIntoView();
-  }
+
   function clear() {
-    VW(0);setDays("");setBudget("");setLevel("");setTag("");
+    setDays("");setBudget("");setLevel("");setTag("");
     Q("");
     A("");
     H("");
@@ -346,48 +359,15 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>Trek & Tales · Khám phá Tây Bắc</title>
+        <title>{sections[page][1]} · Trek & Tales</title>
         <meta name="viewport" content="width=device-width,initial-scale=1" />
       </Head>
-      <header>
-        <nav>
-          <strong>
-            <MountainSnow size={35} />
-            Trek & Tales
-          </strong>
-          <button
-            onClick={() => {
-              clear();
-              list();
-            }}
-          >
-            <Compass />
-            Khám phá
-          </button>
-          <button onClick={() => open("map")}>
-            <MapIcon />
-            Bản đồ
-          </button>
-          <button onClick={() => open("diary")}>
-            <BookOpen />
-            Nhật ký
-          </button>
-          <button
-            onClick={() => {
-              clear();
-              O(true);
-              list();
-            }}
-          >
-            <Heart />
-            Yêu thích {saved.length || ""}
-          </button>
-          <button className="green" onClick={() => open("auth")}>
-            <UserRound />
-            {user ? "Tài khoản" : "Đăng nhập"}
-          </button>
-        </nav>
-      </header>
+<header className="siteTop"><nav aria-label="Điều hướng chính">
+<button className="brand" onClick={()=>go(0)}><MountainSnow/>Trek & Tales</button>
+<div>{sections.map(([slug,name],n)=><a key={slug} href={"#"+slug} aria-current={page===n?"page":undefined} onClick={e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();go(n)}}}>{name}</a>)}</div>
+<button className="green" onClick={()=>open("auth")}><UserRound/>{user?"Tài khoản":"Đăng nhập"}</button>
+</nav></header>
+{page===0&&<>
       <section>
         <div className="wrap">
           <small>VIỆT NAM / TÂY BẮC</small>
@@ -401,7 +381,7 @@ export default function Home() {
             onSubmit={(e) => {
               e.preventDefault();
               O(false);
-              list();
+              go(1);
             }}
           >
             <Search />
@@ -417,16 +397,22 @@ export default function Home() {
           </form>
         </div>
       </section>
-      <main id="list" className="wrap">
-        <div className="tripbar">
-          <button onClick={()=>open("passport")}><CalendarDays/> Hộ chiếu & lịch đi</button>
-          <button onClick={()=>open("feed")}><MessagesSquare/> Chuyện trên đường</button>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-          <h2>
-            {only ? "Yêu thích" : "Khám phá cung trekking"}{" "}
-            <sup>{visible.length}</sup>
-          </h2>
+</>}
+<main id="list" className="wrap">
+{page===0&&<>
+ <div className="startTT">{[[1,"Tìm cung phù hợp","Lọc theo số ngày, giá và độ khó"],[2,"Khám phá Atlas","Xem các đỉnh trên bản đồ"],[3,"Đặt hai tour cạnh nhau","Đối chiếu giá và lịch trình"]].map(([n,title,sub],i)=><button key={i} onClick={()=>go(+n)}><small>0{i+1} ↗</small><b>{title}</b>{sub}</button>)}</div>
+ <div className="storyHead"><small>TÂY BẮC / {trails.length} CUNG · {packs.length} GÓI TOUR</small><h2>Ba điểm dừng đầu tiên</h2></div>
+ <div className="featureTT">{[1,13,7].map(id=>{const a=trails[id-1];return <button key={id} onClick={()=>visit(id)}><Photo trail={a}/><div><b>{a.name}</b>{a.area} · {a.h} m<ArrowUpRight/></div></button>})}</div>
+ <button className="green moreTT" onClick={()=>go(1)}>Xem tất cả cung <ArrowRight/></button>
+</>}
+{page>=1&&page<=3&&<>
+<div className="storyHead"><small>TREK & TALES / {sections[page][1].toUpperCase()}</small>
+<h2>{["","Bạn muốn đi đâu?","Khám phá Tây Bắc trên bản đồ","So sánh hành trình"][page]}</h2>
+<p>{visible.length} cung · {matched.filter(p=>visible.some(v=>v.id===p.destination_id)).length} gói phù hợp</p></div>
+<div className="filterTT">
+<div className="flex flex-wrap items-center justify-between gap-4">
+<input aria-label="Tìm tên cung hoặc khu vực" placeholder="Tên cung hoặc khu vực…" value={q} onChange={e=>Q(e.target.value)}/>
+<button aria-pressed={only} onClick={()=>O(!only)}><Heart fill={only?"currentColor":"none"}/> Yêu thích ({saved.length})</button>
           <div className="flex gap-2 items-center">
             <SlidersHorizontal size={17} />
             <select
@@ -457,15 +443,15 @@ export default function Home() {
           <select aria-label="Trải nghiệm" value={tag} onChange={e=>setTag(e.target.value)}><option value="">Trải nghiệm</option>{["Săn mây","Ngắm hoa","Khám phá","Thử thách","Chinh phục","Mạo hiểm","Thong dong","Chữa lành"].map(x=><option key={x}>{x}</option>)}</select>
           <button onClick={clear}>Xóa bộ lọc</button>
         </div>
-        <div className="switchTT">{[LayoutGrid,MapIcon,ChartNoAxesColumn].map((Icon,i)=><button key={i} aria-pressed={view===i} onClick={()=>VW(i)}><Icon/>{["Danh sách","Bản đồ","Biểu đồ"][i]}</button>)}</div>
-        {visible.length>0&&view===1&&<Globe list={visible} packs={matched} visit={visit}/>}
-        {visible.length>0&&view===2&&<Compare list={visible} packs={matched} visit={visit}/>}
+</div>
+{page===2&&visible.length>0&&<><Globe list={visible} packs={matched} visit={visit}/><button className="green moreTT" onClick={()=>go(3)}>So sánh các cung đang lọc <ArrowRight/></button></>}
+{page===3&&visible.length>0&&<Insights list={visible} packs={matched} visit={visit}/>}
         {!visible.length && (
           <p>
             Chưa có cung phù hợp. <button onClick={clear}>Xem tất cả</button>
           </p>
         )}
-        {view===0&&<div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {page===1&&<div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((a) => (
             <article key={a.id}>
               <button
@@ -497,6 +483,11 @@ export default function Home() {
             </article>
           ))}
         </div>}
+</>}
+{page>=4&&<div className={"workspaceTT p"+page}>
+{page===6&&<div className="tripbar"><button onClick={()=>open("diary")}><BookOpen/>Nhật ký riêng</button><button onClick={()=>{clear();O(true);go(1)}}><Heart/>Cung đã lưu ({saved.length})</button></div>}
+<Trips key={page+(user?.id||"guest")} chosenDay="" scope={user?.id||"guest"} initial={matched[0]?.id||packs[0].id} mode={page===4?"plan":page===5?"feed":"passport"} packs={packs} posts={rows} visit={visit}/>
+</div>}
         <footer>
           Ảnh minh họa từ Unsplash · Địa danh và độ cao theo{" "}
           <a href="https://52hz.vn/top-10-dinh-nui-cao-nhat-viet-nam/">52Hz</a>{" "}

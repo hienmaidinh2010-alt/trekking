@@ -513,3 +513,92 @@ dialog.detailTT[open]{display:grid;grid-template-columns:38% minmax(0,1fr);grid-
 .earthCard b{font-size:18px}
 .earthCard div div{font-size:11px}
 }
+
+.siteTop{background:#fffef8;border-bottom:1px solid #e1e7db}
+.siteTop nav{width:min(94%,1320px);gap:14px;height:78px;font-size:14px}
+.siteTop nav:before{display:none}
+.siteTop .brand{font:700 24px "Lora Variable",serif;letter-spacing:-.8px;white-space:nowrap}
+.brand svg{width:30px;height:30px}
+.siteTop nav>div{display:flex;gap:clamp(13px,1.65vw,27px);overflow:auto;scrollbar-width:thin}
+.siteTop a{white-space:nowrap;text-decoration:none;color:#50685e;padding:12px 0;border-bottom:2px solid transparent}
+.siteTop a:hover,.siteTop a[aria-current]{color:#a44924;border-color:#c56a3a}
+.siteTop .green{padding:10px 15px;order:0}
+.startTT,.featureTT,.pair,.feedTT{display:grid;gap:20px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.startTT button{display:grid;text-align:left;background:#e9efe5;border-radius:18px;padding:22px;color:#50675c;font-size:14px}
+.startTT b,.featureTT b{font:600 23px "Lora Variable",serif;color:#133e32}
+.startTT button:nth-child(2){background:#143e37;color:#d6eadc}
+.startTT button:nth-child(2) b,.featureTT b{color:white}
+.startTT small,.storyHead small{color:#a4512b;letter-spacing:2px}
+.startTT button:nth-child(2) small{color:#f7c294}
+.storyHead{margin-bottom:22px}
+.storyHead:not(:first-child){margin-top:44px}
+.storyHead h2{margin:9px 0}
+.storyHead p,.filterTT,.pair p,.workspaceTT p,.plotBox{font-size:14px;color:#52665d;line-height:1.7}
+.featureTT button{position:relative;overflow:hidden;border-radius:18px;background:#133c31;text-align:left}
+.featureTT img{width:100%;height:285px;object-fit:cover;transition:transform .4s}
+.featureTT button:hover img{transform:scale(1.05)}
+.featureTT div{position:absolute;bottom:0;width:100%;color:white;padding:68px 20px 24px;background:linear-gradient(transparent,#082c28ee)}
+.featureTT b{display:block;margin-bottom:4px;font-size:28px}
+.featureTT svg{position:absolute;right:22px;bottom:28px}
+.moreTT{margin:24px auto}
+.filterTT,.plotBox,.workspaceTT,.pair>div{background:white;border:1px solid #dde5da;border-radius:20px;padding:22px}
+.filterTT{margin-bottom:24px}
+.filterTT input,.workspaceTT input:not([type=checkbox]){padding:11px 16px;border:1px solid #d6ded6;border-radius:16px;min-width:0;flex:1}
+.filterTT button[aria-pressed=true]{color:#b7552c}
+.filterTT .tripfilters{margin:12px 0 0}
+.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pair>p,.feedTT>h2,.feedTT>h3,.feedTT>p,.feedTT>select{grid-column:1/-1}
+.pair select,.plotBox select,.workspaceTT select{max-width:100%;width:100%;text-overflow:ellipsis}
+.pairPhoto{display:block;position:relative;width:100%;border-radius:14px;overflow:hidden;margin:16px 0}
+.pairPhoto img{width:100%;height:175px;object-fit:cover}
+.pairPhoto b{position:absolute;bottom:0;left:0;display:flex;align-items:center;justify-content:space-between;width:100%;color:white;font:600 26px "Lora Variable",serif;padding:38px 16px 14px;background:linear-gradient(transparent,#082b26ed)}
+.pair dl>div,.axis,.pointInfo{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 0;font-size:14px}
+.pair dl>div{border-bottom:1px solid #e9eee6}
+.pair dd,.pointInfo{font-weight:600;color:#164b37;text-align:right}
+.pair a{display:inline-block;margin-top:18px;font-size:13px}
+.plot{position:relative;height:310px;margin:30px 16px 0 40px;border-left:1px solid #b1c5bb;background:linear-gradient(0deg,#f0f6ee,transparent)}
+.plot div{position:absolute;width:100%;border-bottom:1px dashed #c0d1c6}
+.plot label{position:absolute;right:calc(100% + 9px);transform:translateY(-50%)}
+.plot button{position:absolute;transform:translate(-50%,50%);width:16px;height:16px;display:block;background:#217864cc;border:2px solid white;border-radius:50%;box-shadow:0 0 0 1px #23796166}
+.plot button:hover,.plot button[aria-pressed=true]{background:#c85e2a;box-shadow:0 0 0 6px #c85e2a33;z-index:1}
+.axis{margin:0 8px 15px 24px}
+.pointInfo{margin-top:8px;text-align:left}
+.workspaceTT{max-width:790px;margin:auto;padding:clamp(16px,4vw,42px)}
+.workspaceTT.p5{max-width:none}
+.workspaceTT h2{margin-bottom:20px}
+.workspaceTT p,.workspaceTT button,.workspaceTT h3{margin:12px 0}
+.workspaceTT input:not([type=checkbox]){width:100%;display:block;margin-top:6px}
+.workspaceTT .feedTT .trip{margin:0;overflow-wrap:anywhere}
+.feedTT img{width:100%;height:160px;object-fit:cover;border-radius:12px}
+.feedTT select{max-width:320px}
+.budgetViz>div{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:6px}
+.budgetViz>div:first-child{gap:0;height:12px;border-radius:8px;overflow:hidden;margin:16px 0}
+.budgetViz i{width:10px;height:10px;background:#22644d;border-radius:50%}
+.budgetViz>div:first-child i{height:100%;border-radius:0}
+.budgetViz>div:nth-child(3) i,.budgetViz>div:first-child i:nth-child(2){background:#d58149}
+.budgetViz>div:nth-child(4) i,.budgetViz>div:first-child i:nth-child(3){background:#719cb8}
+.budgetViz>div:nth-child(5) i,.budgetViz>div:first-child i:nth-child(4){background:#ac8bce}
+.budgetViz b{margin-left:auto}
+.earthTools select{margin-left:auto;max-width:100%}
+@media(max-width:1100px){
+.siteTop nav{flex-wrap:wrap;height:auto;padding:12px 0 0;gap:5px}
+.siteTop nav>div{order:3;width:100%;gap:24px;font-size:13px}
+.siteTop nav .brand{font-size:21px}
+.siteTop .brand svg{display:block}
+}
+@media(max-width:760px){
+.wrap{width:92%}
+.startTT,.featureTT,.feedTT{grid-template-columns:1fr;gap:12px}
+.startTT button{padding:16px;gap:4px}
+.featureTT img{height:208px}
+.filterTT,.plotBox,.pair>div{padding:12px}
+.filterTT>div:first-child>div{width:100%}
+.filterTT select{min-width:0;flex:1}
+.pair{gap:8px}
+.pair dl>div{display:block;font-size:12px;min-height:65px}
+.pair dd{text-align:left}
+.pairPhoto img{height:128px}
+.pairPhoto b{font-size:17px;padding:25px 6px 6px}
+.pair select{padding:8px 3px;font-size:12px}
+.earthTools select{margin-left:0}
+}

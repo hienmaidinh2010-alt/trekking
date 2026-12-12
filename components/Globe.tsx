@@ -16,8 +16,11 @@ const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(v,b));
 const color=(h:number)=>h>=3000?"#ffac6e":h>=2900?"#f5da76":"#6fe3ca";
 export default function Globe({list,packs,visit}:{list:Trail[],packs:ReturnType<typeof packages>,visit:(n:number)=>void}){
  const [id,set]=useState(list[0].id),[local,L]=useState(false),[playing,P]=useState(false),[zoom,Z]=useState(1),[sort,S]=useState("height"),[failed,F]=useState(false);
+ const [layer,layerSet]=useState("height");
  const canvas=useRef<HTMLCanvasElement>(null),side=useRef<HTMLDivElement>(null);
  const price=(t:Trail)=>packs.find(p=>p.destination_id===t.id)!.quote.price;
+ const metric=(a:Trail)=>layer==="price"?price(a):layer==="count"?packs.filter(p=>p.destination_id===a.id).length:a.h;
+ const shade=(v:number)=>layer==="height"?color(v):color(layer==="price"?(v<3000000?2800:v<4000000?2900:3000):(v===1?2800:v===2?2900:3000));
  const rows=[...list].sort((a,b)=>sort==="price"?price(a)-price(b):b.h-a.h);
  const pos=Math.max(0,rows.findIndex(t=>t.id===id)),t=rows[pos];
  const [center,C]=useState([104,18]);
@@ -61,7 +64,7 @@ export default function Globe({list,packs,visit}:{list:Trail[],packs:ReturnType<
  const active=t.area===a.area;
  const [x,y]=proj([a.y,a.x]);
  if(d.geoDistance(center,[a.y,a.x])>Math.PI/2||x<0||x>w||y<0||y>h)continue;
- const tone=color(active?t.h:Math.max(...rows.filter(b=>b.area===a.area).map(b=>b.h)));
+ const group=rows.filter(b=>b.area===a.area).map(metric);const tone=shade(active?metric(t):layer==="price"?Math.min(...group):Math.max(...group));
  ctx.fillStyle=tone;ctx.strokeStyle="#092a31";ctx.lineWidth=1.5;
  ctx.beginPath();ctx.arc(x,y,active?6:4,0,Math.PI*2);ctx.fill();ctx.stroke();
  if(active){ctx.beginPath();ctx.arc(x,y,11,0,Math.PI*2);ctx.strokeStyle=tone;ctx.stroke()}
@@ -80,14 +83,14 @@ export default function Globe({list,packs,visit}:{list:Trail[],packs:ReturnType<
  observer=new ResizeObserver(draw);observer.observe(cv);draw()
  }).catch(()=>{if(live)F(true)});
  return()=>{live=false;observer?.disconnect()}
- },[center,zoom,t.id,local,failed,rows.map(a=>a.id).join(",")]);
+ },[center,zoom,t.id,local,failed,layer,rows.map(a=>a.id+":"+metric(a)).join(",")]);
  const zoomBy=(factor:number)=>{P(false);Z(clamp(zoom*factor,1,360))};
  const toggle=()=>{if(!playing){select(pos,false)}P(!playing)};
  return <div className="earthTT">
- <div className="earthTools"><button aria-pressed={!local} onClick={()=>L(false)}><Globe2/>Địa cầu</button><button aria-pressed={local} onClick={()=>{L(true);P(false)}}><Road/>Bản đồ đường phố</button></div>
+ <div className="earthTools"><button aria-pressed={!local} onClick={()=>L(false)}><Globe2/>Địa cầu</button><button aria-pressed={local} onClick={()=>{L(true);P(false)}}><Road/>Bản đồ đường phố</button>{!local&&!failed&&<select aria-label="Lớp bản đồ" value={layer} onChange={e=>{layerSet(e.target.value);P(false);C([103.7,22]);Z(95)}}><option value="height">Độ cao đỉnh</option><option value="price">Giá thấp nhất</option><option value="count">Số gói tour</option></select>}</div>
  {local||failed?<>{failed&&<p>Địa cầu chưa tải được. Đang dùng bản đồ khu vực.</p>}<Atlas key={t.id} list={[t,...rows.filter(x=>x!==t)]} visit={visit}/></>:<div className="earthGrid">
  <div className="earthSide"><select aria-label="Sắp xếp cung" value={sort} onChange={e=>S(e.target.value)}><option value="height">Đỉnh cao nhất trước</option><option value="price">Giá thấp nhất trước</option></select>
- <div ref={side}>{rows.map((a,i)=><button key={a.id} onClick={()=>select(i)} aria-pressed={a.id===t.id}><i style={{background:color(a.h)}}/><div>{a.name}<div>{a.area} · {a.h} m</div></div></button>)}</div></div>
+ <div ref={side}>{rows.map((a,i)=><button key={a.id} onClick={()=>select(i)} aria-pressed={a.id===t.id}><i style={{background:shade(metric(a))}}/><div>{a.name}<div>{a.area} · {a.h} m</div></div></button>)}</div></div>
  <div className="earthMain">
  <div className="earthSky">
  <canvas aria-label="Địa cầu tương tác, kéo để xoay hoặc chọn cung từ danh sách" ref={canvas}
@@ -99,13 +102,13 @@ export default function Globe({list,packs,visit}:{list:Trail[],packs:ReturnType<
  <div className="earthZoom"><button aria-label="Phóng to" onClick={()=>zoomBy(2)}><Plus/></button><button aria-label="Thu nhỏ" onClick={()=>zoomBy(.5)}><Minus/></button><button aria-label="Toàn cầu" onClick={()=>{P(false);C([104,18]);Z(1)}}><RotateCcw/></button></div>
  <div className="earthLoc"><button onClick={()=>{P(false);C([106,16]);Z(5)}}>Việt Nam</button><button onClick={()=>{P(false);C([103.7,22]);Z(95)}}>Tây Bắc</button></div>
  </div>
- <div className="earthLegend"><b>Độ cao</b>{["< 2.900 m","2.900–2.999 m","≥ 3.000 m"].map((v,i)=><div key={v}><i style={{background:color(2800+i*100)}}/>{v}</div>)}</div>
+ <div className="earthLegend"><b>{layer==="price"?"Giá từ":layer==="count"?"Số gói":"Độ cao"}</b>{(layer==="price"?["< 3 triệu","3 đến dưới 4 triệu","≥ 4 triệu"]:layer==="count"?["1 gói","2 gói","≥ 3 gói"]:["< 2.900 m","2.900–2.999 m","≥ 3.000 m"]).map((v,i)=><div key={v}><i style={{background:color(2800+i*100)}}/>{v}</div>)}</div>
  <div className="earthPlay"><button aria-label="Cung trước" onClick={()=>select(pos-1)}><ChevronLeft/></button>
  <button disabled={rows.length<2} onClick={toggle}>{playing?<Pause/>:<Play/>}{playing?"Dừng":"Phát"}</button>
  <input aria-label="Chọn cung theo thứ tự" type="range" min="0" max={rows.length-1} value={pos} onChange={e=>select(+e.target.value)}/>
  {pos+1}/{rows.length}<button aria-label="Cung sau" onClick={()=>select(pos+1)}><ChevronRight/></button></div>
  <button className="earthCard" onClick={()=>visit(t.id)}><Photo key={t.id} trail={t}/><div><b>{t.name}</b><div>{t.area} · {t.h} m · Từ {price(t).toLocaleString("vi-VN")} ₫</div></div><ChevronRight/></button>
  </div></div>}
- <p>Kéo để xoay, chọn Tây Bắc để xem các khu vực. Mỗi điểm đại diện một khu vực, có thể gồm nhiều cung. Nền địa lý khái quát từ <a href="https://github.com/johan/world.geo.json">Natural Earth</a>. Không dùng để dẫn đường.</p>
+ <p>Kéo để xoay, chọn Tây Bắc để xem các khu vực. Điểm đang chọn thể hiện cung hiện tại. Các điểm khác hiển thị đỉnh cao nhất, giá thấp nhất hoặc số gói nhiều nhất của một cung trong khu vực. Nền địa lý khái quát từ <a href="https://github.com/johan/world.geo.json">Natural Earth</a>. Không dùng để dẫn đường.</p>
  </div>
 }

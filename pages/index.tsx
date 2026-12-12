@@ -52,12 +52,18 @@ export default function Home() {
     [rows, R] = useState<Entry[]>([]),
     [offers, F] = useState(prices),
     [weather, W] = useState(""),
+    [snapshotDay, setSnapshotDay] = useState(""),
     [rev, V] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const t = trails[idx],
     admin = user?.app_metadata.role === "admin";
   function open(name: string) {
     M("");
+    if (name === "auth" && user && db) {
+      db.auth.refreshSession().then(({ error }) => {
+        if (error) M("Chưa cập nhật được quyền. Hãy thử đăng nhập lại.");
+      });
+    }
     P(name);
     dialog.current?.showModal();
     dialog.current?.scrollTo(0, 0);
@@ -97,10 +103,11 @@ export default function Home() {
         }
       });
     db?.from("snapshots")
-      .select("payload")
+      .select("day,payload")
       .order("day", { ascending: false })
       .limit(365)
       .then(({ data }) => {
+        if (live && data?.length) setSnapshotDay(data[0].day);
         if (live && data)
           F([...data.flatMap((d) => d.payload.offers), ...prices]);
       });
@@ -441,6 +448,10 @@ export default function Home() {
                 />
                 <button className="green">Đăng nhập</button>
                 <button id="reg">Đăng ký</button>
+                <p>
+                  Trong giai đoạn thử nghiệm, chỉ email thuộc nhóm dự án nhận
+                  được thư xác nhận.
+                </p>
               </form>
             ) : (
               <p>
@@ -546,6 +557,30 @@ export default function Home() {
                   ? "Quản trị bài công khai"
                   : "Đánh giá & bình luận"}
             </h3>
+            {panel === "admin" && admin && (
+              <div className="admin-summary">
+                <p>
+                  <strong>
+                    {items.filter((i) => i.kind === "review").length}
+                  </strong>{" "}
+                  đánh giá ·{" "}
+                  <strong>
+                    {items.filter((i) => i.kind === "comment").length}
+                  </strong>{" "}
+                  bình luận
+                </p>
+                <p>
+                  Thời tiết cập nhật gần nhất ·{" "}
+                  {snapshotDay || "Chưa có dữ liệu"}
+                </p>
+                <button className="green" onClick={() => V((v) => v + 1)}>
+                  Tải lại dữ liệu
+                </button>
+                {items.length === 0 && (
+                  <p>Chưa có bài công khai để kiểm duyệt.</p>
+                )}
+              </div>
+            )}
             {!user ? (
               <button className="green" onClick={() => open("auth")}>
                 Đăng nhập để viết

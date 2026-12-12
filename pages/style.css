@@ -252,16 +252,40 @@ article h3 {
     width: 100%;
     min-width: 0;
   }
-  main .gap-2 > svg {display: none}
+  main .gap-2 > svg {
+    display: none;
+  }
   main select {
     flex: 1;
     min-width: 0;
     font-size: 13px;
     padding: 10px 5px;
   }
-  dialog select {max-width:100%}
-  nav {gap: 8px}
-  nav strong {font-size: 18px;gap:4px}
-  nav .green {padding: 7px 9px}
-  nav .green svg {display:none}
+  dialog select {
+    max-width: 100%;
+  }
+  nav {
+    gap: 8px;
+  }
+  nav strong {
+    font-size: 18px;
+    gap: 4px;
+  }
+  nav .green {
+    padding: 7px 9px;
+  }
+  nav .green svg {
+    display: none;
+  }
+}
+.admin-summary {
+  background: #edf3e9;
+  border-radius: 16px;
+  padding: 8px 18px;
+  margin-block: 16px;
+}
+.admin-summary strong {
+  display: inline;
+  font: bold 18px Arial;
+  color: #154a39;
 }

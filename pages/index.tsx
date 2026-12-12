@@ -1,4 +1,6 @@
-import {Dates,Outlook} from "../components/Outlook";
+import {Cover,Photo,Atlas,Compare,TourPicker} from "../components/Explore";
+import {ChartNoAxesColumn,LayoutGrid} from "lucide-react";
+import {Outlook} from "../components/Outlook";
 import {Trips,packages} from "../components/Trips";
 import {CalendarDays,MessagesSquare} from "lucide-react";
 import Access from "../components/Access";
@@ -66,7 +68,12 @@ export default function Home() {
   const matched=packs.filter(p=>(!days || p.days===+days) && (!budget || p.quote.price<=+budget) && (!level || p.difficulty===level) && (!tag || p.tags?.includes(tag)));
   const t = trails[idx],
     admin = user?.app_metadata.role === "admin";
+  const [view,VW]=useState(0),[tab,T]=useState(0);
+  function switchTab(i:number){T(i);dialog.current?.scrollTo(0,0)}
+  function visit(id:number){I(id-1);open("detail")}
   function open(name: string) {
+    if(name==="detail")T(0);
+    if(name==="map"){VW(1);list();return}
     if(name!=="plan")chooseDay("");
     M("");
     if (name === "auth" && user && db) {
@@ -82,7 +89,7 @@ export default function Home() {
     document.getElementById("list")?.scrollIntoView();
   }
   function clear() {
-    setDays("");setBudget("");setLevel("");setTag("");
+    VW(0);setDays("");setBudget("");setLevel("");setTag("");
     Q("");
     A("");
     H("");
@@ -217,323 +224,8 @@ export default function Home() {
         all.findIndex((b) => b.day === a.day && b.tour === a.tour) === i,
     )
     .sort((a, b) => b.day.localeCompare(a.day));
-  const latest = history
-    .filter((a, i) => history.findIndex((b) => b.tour === a.tour) === i)
-    .sort((a, b) => a.price - b.price);
-  return (
-    <>
-      <Head>
-        <title>Trek & Tales · Khám phá Tây Bắc</title>
-        <meta name="viewport" content="width=device-width,initial-scale=1" />
-      </Head>
-      <header>
-        <nav>
-          <strong>
-            <MountainSnow size={35} />
-            Trek & Tales
-          </strong>
-          <button
-            onClick={() => {
-              clear();
-              list();
-            }}
-          >
-            <Compass />
-            Khám phá
-          </button>
-          <button onClick={() => open("map")}>
-            <MapIcon />
-            Bản đồ
-          </button>
-          <button onClick={() => open("diary")}>
-            <BookOpen />
-            Nhật ký
-          </button>
-          <button
-            onClick={() => {
-              clear();
-              O(true);
-              list();
-            }}
-          >
-            <Heart />
-            Yêu thích {saved.length || ""}
-          </button>
-          <button className="green" onClick={() => open("auth")}>
-            <UserRound />
-            {user ? "Tài khoản" : "Đăng nhập"}
-          </button>
-        </nav>
-      </header>
-      <section>
-        <div className="wrap">
-          <small>VIỆT NAM / TÂY BẮC</small>
-          <h1>
-            Đi giữa núi rừng.
-            <br />
-            <em>Viết nên câu chuyện.</em>
-          </h1>
-          <form
-            className="search"
-            onSubmit={(e) => {
-              e.preventDefault();
-              O(false);
-              list();
-            }}
-          >
-            <Search />
-            <input
-              aria-label="Tìm cung"
-              placeholder="Bạn muốn chinh phục đỉnh nào?"
-              value={q}
-              onChange={(e) => Q(e.target.value)}
-            />
-            <button className="green">
-              Tìm kiếm <ArrowRight />
-            </button>
-          </form>
-        </div>
-      </section>
-      <main id="list" className="wrap">
-        <div className="tripbar">
-          <button onClick={()=>open("passport")}><CalendarDays/> Hộ chiếu & lịch đi</button>
-          <button onClick={()=>open("feed")}><MessagesSquare/> Chuyện trên đường</button>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-          <h2>
-            {only ? "Yêu thích" : "Khám phá cung trekking"}{" "}
-            <sup>{visible.length}</sup>
-          </h2>
-          <div className="flex gap-2 items-center">
-            <SlidersHorizontal size={17} />
-            <select
-              aria-label="Khu vực"
-              value={area}
-              onChange={(e) => A(e.target.value)}
-            >
-              <option value="">Khu vực</option>
-              {areas.map((a) => (
-                <option key={a}>{a}</option>
-              ))}
-            </select>
-            <select
-              aria-label="Độ cao"
-              value={high}
-              onChange={(e) => H(e.target.value)}
-            >
-              <option value="">Độ cao</option>
-              <option value="up">Từ 3.000 m</option>
-              <option value="down">Dưới 3.000 m</option>
-            </select>
-          </div>
-        </div>
-        <div className="tripfilters">
-          <select aria-label="Thời lượng" value={days} onChange={e=>setDays(e.target.value)}><option value="">Số ngày</option>{[1,2,3,4].map(d=><option key={d} value={d}>{d} ngày</option>)}</select>
-          <select aria-label="Ngân sách" value={budget} onChange={e=>setBudget(e.target.value)}><option value="">Giá mỗi người</option>{[2,3,4,5].map(n=><option key={n} value={n*1000000}>Đến {n} triệu</option>)}</select>
-          <select aria-label="Độ khó" value={level} onChange={e=>setLevel(e.target.value)}><option value="">Độ khó</option>{Array.from(new Set(packs.map(p=>p.difficulty).filter(Boolean))).map(l=><option key={l} value={l!}>{l}</option>)}</select>
-          <select aria-label="Trải nghiệm" value={tag} onChange={e=>setTag(e.target.value)}><option value="">Trải nghiệm</option>{["Săn mây","Ngắm hoa","Khám phá","Thử thách","Chinh phục","Mạo hiểm","Thong dong","Chữa lành"].map(x=><option key={x}>{x}</option>)}</select>
-          <button onClick={clear}>Xóa bộ lọc</button>
-        </div>
-        {!visible.length && (
-          <p>
-            Chưa có cung phù hợp. <button onClick={clear}>Xem tất cả</button>
-          </p>
-        )}
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((a) => (
-            <article key={a.id}>
-              <button
-                className="block w-full text-left"
-                onClick={() => {
-                  I(a.id - 1);
-                  open("detail");
-                }}
-              >
-                <img
-                  src={
-                    (process.env.NEXT_PUBLIC_BASE_PATH || "") +
-                    "/" +
-                    a.img +
-                    ".webp"
-                  }
-                  alt=""
-                />
-                <div className="p-5">
-                  <h3>
-                    {a.name}
-                    <ArrowUpRight />
-                  </h3>
-                  <span>
-                    <MapPin />
-                    {a.area} ·
-                    <MountainSnow />
-                    {a.h.toLocaleString("vi-VN")} m
-                  </span>
-                  {matched.filter(p=>p.destination_id===a.id).slice(0,1).map(p=><div className="quote" key={p.id}>
-                  <div>{[p.days && p.days+" ngày",p.difficulty && "Độ khó "+p.difficulty,p.tags?.split(" · ")[0]].filter(Boolean).join(" · ")}</div>
-                  <b>Từ {p.quote.price.toLocaleString("vi-VN")} ₫</b></div>)}
-                  {score(a.id)}
-                </div>
-              </button>
-              {cardFav(a.id)}
-            </article>
-          ))}
-        </div>
-        <footer>
-          Ảnh minh họa từ Unsplash · Địa danh và độ cao theo{" "}
-          <a href="https://52hz.vn/top-10-dinh-nui-cao-nhat-viet-nam/">52Hz</a>{" "}
-          · UpTrail · Viettrekking · Yêu thích khi chưa đăng nhập được lưu trên thiết bị.
-        </footer>
-      </main>
-      <dialog ref={dialog} onClose={() => P("")}>
-        <button
-          aria-label="Đóng"
-          className="close"
-          onClick={() => dialog.current?.close()}
-        >
-          <X />
-        </button>
-        {["feed","passport","plan"].includes(panel) && <Trips chosenDay={chosenDay} key={panel+(user?.id||"guest")} scope={user?.id||"guest"} mode={panel} initial={initial} packs={packs} posts={rows} visit={id=>{I(id-1);open("detail")}}/>}
-        {panel === "auth" && (
-          <>
-            {user && !recovery ? (
-              <>
-                <h2>Tài khoản</h2>
-                <>
-                  <p>{user.email}</p>
-                  {admin && (
-                    <button className="green" onClick={() => open("admin")}>
-                      Quản trị
-                    </button>
-                  )}
-                  <button onClick={() => db?.auth.signOut()}>Đăng xuất</button>
-                </>
-              </>
-            ) : db ? (
-              <Access
-                db={db}
-                recovery={recovery}
-                key={String(recovery)}
-                done={(message) => {
-                  setRecovery(false);
-                  M(message);
-                }}
-              />
-            ) : (
-              <p>
-                Đăng nhập và đồng bộ đang chờ kết nối Supabase. Bạn vẫn có thể
-                lưu cung yêu thích trên thiết bị.
-              </p>
-            )}
-          </>
-        )}
-        {panel === "map" && (
-          <>
-            <h2>Bản đồ khu vực</h2>
-            {selectTrail}
-            <button className="green" onClick={() => open("detail")}>
-              Chi tiết cung
-            </button>
-          </>
-        )}
-        {panel === "detail" && (
-          <>
-            <h2>{t.name}</h2>
-            <button className="green" onClick={()=>{plan((matched.find(p=>p.destination_id===t.id)||packs.find(p=>p.destination_id===t.id))!.id);open("plan")}}><CalendarDays/>Lên kế hoạch</button>
-            {score(t.id) || <p>Chưa có đánh giá của thành viên.</p>}
-            <p>
-              {t.area} · {t.h} m ·{" "}
-              <a href={t.id <= 10 ? "https://52hz.vn/top-10-dinh-nui-cao-nhat-viet-nam/" : t.id<=13 ? "https://uptrail.vn/tours/" : "https://viettrekking.vn/tour-category/tour-trekking"}>
-                Nguồn độ cao
-              </a>
-            </p>
-            <Outlook id={t.id} key={t.id} cached={async()=>{
-              if(!db)return;
-              const {data}=await db.from("snapshots").select("payload").order("day",{ascending:false}).limit(1);
-              return data?.[0]?.payload.weather[t.id];
-            }}/>
-          </>
-        )}
-        {["map", "detail"].includes(panel) && (
-          <>
-            <iframe
-              title="Bản đồ khu vực"
-              width="100%"
-              height="250"
-              src={
-                "https://www.openstreetmap.org/export/embed.html?bbox=" +
-                [t.y - 0.3, t.x - 0.18, t.y + 0.3, t.x + 0.18].join(",") +
-                "&layer=mapnik&marker=" +
-                t.x +
-                "," +
-                t.y
-              }
-            />
-            <p>
-              Bản đồ và thời tiết theo <a href={t.source}>khu vực {t.area}</a>.
-              Điểm đánh dấu chỉ để tham khảo, không dùng dẫn đường.
-            </p>
-          </>
-        )}
-        {panel === "detail" && (
-          <>
-            <h3>Góc trải nghiệm</h3>
-            <p><a href={story.url} target="_blank" rel="noopener noreferrer">{story.title} ↗</a><br/>
-            <small>Nguồn ngoài · {new URL(story.url).hostname} · Không tính vào điểm thành viên</small></p>
-            <h3>Chọn tour & ngày đi ({latest.length})</h3>
-            <p>Mở từng tour để chọn ngày hoặc xem lịch sử giá.</p>
-            {!latest.length && <p>Chưa có báo giá có nguồn.</p>}
-            {latest.map((o) => (
-              <details key={o.tour}>
-                <summary>
-                  {o.tour} · {o.tour.startsWith("Fansipan") ? "từ " : ""}
-                  {o.price.toLocaleString("vi-VN")} ₫<div className="hint">Xem ngày đi & dự toán</div>
-                </summary>
-                {catalog.packages.filter(p=>p.tour_url===o.url || (p.destination_id===1 && p.notes?.startsWith("FSPVN") && o.tour.endsWith(p.notes.slice(0,8)))).map(p=>
-                  <div key={p.id}>
-                    <p>{[p.departure && "Từ "+p.departure,p.days && p.days+" ngày",p.nights ? p.nights+" đêm":null,p.km && p.km+" km",p.difficulty && "Độ khó "+p.difficulty,p.schedule].filter(Boolean).join(" · ")}</p>
-                    <Dates key={p.id} id={p.id} pick={day=>{chooseDay(day);plan(p.id);open("plan")}}/>
-                    <button className="green" onClick={()=>{chooseDay("");plan(p.id);open("plan")}}>Chọn ngày khác & dự toán</button>
-                    {p.tags && <p>{p.tags}</p>}
-                    {p.notes && <p>{p.notes}</p>}
-                    {p.promo && <p>Ưu đãi ghi nhận 12/12/2026 · {p.promo} · {p.price_vnd.toLocaleString("vi-VN")} ₫/người. Hỏi nhà tour về hiệu lực.</p>}
-                    <p><a href={p.tour_url} target="_blank" rel="noopener noreferrer">Xem tour ↗</a> · <a href={catalog.sources[p.source_id-1].url}>Bảng giá nguồn</a></p>
-                  </div>)}
-                {history.filter((b) => b.tour === o.tour).length < 2 ? (
-                  <p>Mới có một lần ghi nhận, chưa thể tính biến động.</p>
-                ) : (
-                  <p>
-                    Chênh lệch so với lần trước:{" "}
-                    {(
-                      o.price -
-                      history.filter((b) => b.tour === o.tour)[1].price
-                    ).toLocaleString("vi-VN", {
-                      signDisplay: "exceptZero",
-                    })}{" "}
-                    ₫
-                  </p>
-                )}
-                Giá ghi nhận ngày {o.day} · Lịch sử giá
-                {history
-                  .filter((b) => b.tour === o.tour)
-                  .map((b, i) => (
-                    <p key={i}>
-                      {b.day} · {b.price.toLocaleString("vi-VN")} ₫ ·{" "}
-                      <a href={b.url}>Nguồn giá</a>
-                    </p>
-                  ))}
-              </details>
-            ))}
-            {latest.length > 0 && (
-              <p>
-                Giá tham khảo khi tra cứu. Mở từng gói để xem lịch sử và kiểm
-                tra giá với nhà tour.
-              </p>
-            )}
-          </>
-        )}
-        {["detail", "diary", "admin"].includes(panel) && (
-          <>
+  const options=packs.filter(p=>p.destination_id===t.id).sort((a,b)=>Number(matched.includes(b))-Number(matched.includes(a)));
+  const community=(<>
             <h3>
               {panel === "diary"
                 ? "Nhật ký riêng tư"
@@ -649,9 +341,235 @@ export default function Home() {
                 )}
               </p>
             ))}
+          </>);
+  return (
+    <>
+      <Head>
+        <title>Trek & Tales · Khám phá Tây Bắc</title>
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+      </Head>
+      <header>
+        <nav>
+          <strong>
+            <MountainSnow size={35} />
+            Trek & Tales
+          </strong>
+          <button
+            onClick={() => {
+              clear();
+              list();
+            }}
+          >
+            <Compass />
+            Khám phá
+          </button>
+          <button onClick={() => open("map")}>
+            <MapIcon />
+            Bản đồ
+          </button>
+          <button onClick={() => open("diary")}>
+            <BookOpen />
+            Nhật ký
+          </button>
+          <button
+            onClick={() => {
+              clear();
+              O(true);
+              list();
+            }}
+          >
+            <Heart />
+            Yêu thích {saved.length || ""}
+          </button>
+          <button className="green" onClick={() => open("auth")}>
+            <UserRound />
+            {user ? "Tài khoản" : "Đăng nhập"}
+          </button>
+        </nav>
+      </header>
+      <section>
+        <div className="wrap">
+          <small>VIỆT NAM / TÂY BẮC</small>
+          <h1>
+            Đi giữa núi rừng.
+            <br />
+            <em>Viết nên câu chuyện.</em>
+          </h1>
+          <form
+            className="search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              O(false);
+              list();
+            }}
+          >
+            <Search />
+            <input
+              aria-label="Tìm cung"
+              placeholder="Bạn muốn chinh phục đỉnh nào?"
+              value={q}
+              onChange={(e) => Q(e.target.value)}
+            />
+            <button className="green">
+              Tìm kiếm <ArrowRight />
+            </button>
+          </form>
+        </div>
+      </section>
+      <main id="list" className="wrap">
+        <div className="tripbar">
+          <button onClick={()=>open("passport")}><CalendarDays/> Hộ chiếu & lịch đi</button>
+          <button onClick={()=>open("feed")}><MessagesSquare/> Chuyện trên đường</button>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <h2>
+            {only ? "Yêu thích" : "Khám phá cung trekking"}{" "}
+            <sup>{visible.length}</sup>
+          </h2>
+          <div className="flex gap-2 items-center">
+            <SlidersHorizontal size={17} />
+            <select
+              aria-label="Khu vực"
+              value={area}
+              onChange={(e) => A(e.target.value)}
+            >
+              <option value="">Khu vực</option>
+              {areas.map((a) => (
+                <option key={a}>{a}</option>
+              ))}
+            </select>
+            <select
+              aria-label="Độ cao"
+              value={high}
+              onChange={(e) => H(e.target.value)}
+            >
+              <option value="">Độ cao</option>
+              <option value="up">Từ 3.000 m</option>
+              <option value="down">Dưới 3.000 m</option>
+            </select>
+          </div>
+        </div>
+        <div className="tripfilters">
+          <select aria-label="Thời lượng" value={days} onChange={e=>setDays(e.target.value)}><option value="">Số ngày</option>{[1,2,3,4].map(d=><option key={d} value={d}>{d} ngày</option>)}</select>
+          <select aria-label="Ngân sách" value={budget} onChange={e=>setBudget(e.target.value)}><option value="">Giá mỗi người</option>{[2,3,4,5].map(n=><option key={n} value={n*1000000}>Đến {n} triệu</option>)}</select>
+          <select aria-label="Độ khó" value={level} onChange={e=>setLevel(e.target.value)}><option value="">Độ khó</option>{Array.from(new Set(packs.map(p=>p.difficulty).filter(Boolean))).map(l=><option key={l} value={l!}>{l}</option>)}</select>
+          <select aria-label="Trải nghiệm" value={tag} onChange={e=>setTag(e.target.value)}><option value="">Trải nghiệm</option>{["Săn mây","Ngắm hoa","Khám phá","Thử thách","Chinh phục","Mạo hiểm","Thong dong","Chữa lành"].map(x=><option key={x}>{x}</option>)}</select>
+          <button onClick={clear}>Xóa bộ lọc</button>
+        </div>
+        <div className="switchTT">{[LayoutGrid,MapIcon,ChartNoAxesColumn].map((Icon,i)=><button key={i} aria-pressed={view===i} onClick={()=>VW(i)}><Icon/>{["Danh sách","Bản đồ","Biểu đồ"][i]}</button>)}</div>
+        {visible.length>0&&view===1&&<Atlas list={visible} visit={visit}/>}
+        {visible.length>0&&view===2&&<Compare list={visible} packs={matched} visit={visit}/>}
+        {!visible.length && (
+          <p>
+            Chưa có cung phù hợp. <button onClick={clear}>Xem tất cả</button>
+          </p>
+        )}
+        {view===0&&<div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {visible.map((a) => (
+            <article key={a.id}>
+              <button
+                className="block w-full text-left"
+                onClick={() => {
+                  I(a.id - 1);
+                  open("detail");
+                }}
+              >
+                <Photo trail={a}/>
+                <div className="p-5">
+                  <h3>
+                    {a.name}
+                    <ArrowUpRight />
+                  </h3>
+                  <span>
+                    <MapPin />
+                    {a.area} ·
+                    <MountainSnow />
+                    {a.h.toLocaleString("vi-VN")} m
+                  </span>
+                  {matched.filter(p=>p.destination_id===a.id).slice(0,1).map(p=><div className="quote" key={p.id}>
+                  <div>{[p.days && p.days+" ngày",p.difficulty && "Độ khó "+p.difficulty,p.tags?.split(" · ")[0]].filter(Boolean).join(" · ")}</div>
+                  <b>Từ {p.quote.price.toLocaleString("vi-VN")} ₫</b></div>)}
+                  {score(a.id)}
+                </div>
+              </button>
+              {cardFav(a.id)}
+            </article>
+          ))}
+        </div>}
+        <footer>
+          Ảnh minh họa từ Unsplash · Địa danh và độ cao theo{" "}
+          <a href="https://52hz.vn/top-10-dinh-nui-cao-nhat-viet-nam/">52Hz</a>{" "}
+          · UpTrail · Viettrekking · Yêu thích khi chưa đăng nhập được lưu trên thiết bị.
+        </footer>
+      </main>
+      <dialog className={panel==="detail"?"detailTT":""} ref={dialog} onClose={() => P("")}>
+        <button
+          aria-label="Đóng"
+          className="close"
+          onClick={() => dialog.current?.close()}
+        >
+          <X />
+        </button>
+        {["feed","passport","plan"].includes(panel) && <Trips chosenDay={chosenDay} key={panel+(user?.id||"guest")} scope={user?.id||"guest"} mode={panel} initial={initial} packs={packs} posts={rows} visit={id=>{I(id-1);open("detail")}}/>}
+        {panel === "auth" && (
+          <>
+            {user && !recovery ? (
+              <>
+                <h2>Tài khoản</h2>
+                <>
+                  <p>{user.email}</p>
+                  {admin && (
+                    <button className="green" onClick={() => open("admin")}>
+                      Quản trị
+                    </button>
+                  )}
+                  <button onClick={() => db?.auth.signOut()}>Đăng xuất</button>
+                </>
+              </>
+            ) : db ? (
+              <Access
+                db={db}
+                recovery={recovery}
+                key={String(recovery)}
+                done={(message) => {
+                  setRecovery(false);
+                  M(message);
+                }}
+              />
+            ) : (
+              <p>
+                Đăng nhập và đồng bộ đang chờ kết nối Supabase. Bạn vẫn có thể
+                lưu cung yêu thích trên thiết bị.
+              </p>
+            )}
           </>
         )}
-        <p role="status">{msg}</p>
+        {panel==="detail"&&<>
+          <Cover t={t} key={t.id}/>
+          <div className="tabsTT">{["Tổng quan","Tour & lịch","Bản đồ","Đánh giá"].map((s,i)=><button key={i} aria-pressed={tab===i} onClick={()=>switchTab(i)}>{s}</button>)}</div>
+          <div className="contentTT" key={tab}>
+          {tab===0&&<>
+            <div className="statsTT"><div>Độ cao<b>{t.h.toLocaleString("vi-VN")} m</b></div><div>Giá từ<b>{Math.min(...options.map(p=>p.quote.price)).toLocaleString("vi-VN")} ₫</b></div><div>Gói tour<b>{options.length}</b></div></div>
+            <div className="introTT"><div>{options.find(p=>p.tags)?.tags||t.area}{score(t.id)}</div>
+            <button className="green" onClick={()=>switchTab(1)}>Xem lịch tour <ArrowRight/></button></div>
+            <Outlook id={t.id} key={t.id} cached={async()=>{
+              if(!db)return;
+              const {data}=await db.from("snapshots").select("payload").order("day",{ascending:false}).limit(1);
+              return data?.[0]?.payload.weather[t.id];
+            }}/>
+            <div className="introTT"><button onClick={()=>switchTab(2)}><MapPin/> Xem vị trí</button><a href={t.id<=10?"https://52hz.vn/top-10-dinh-nui-cao-nhat-viet-nam/":t.id<=13?"https://uptrail.vn/tours/":"https://viettrekking.vn/tour-category/tour-trekking"}>Nguồn độ cao</a></div>
+          </>}
+          {tab===1&&<TourPicker options={options} history={history} go={(id,day)=>{chooseDay(day);plan(id);open("plan")}}/>}
+          {tab===2&&<Atlas list={[t]}/>}
+          {tab===3&&<div className="storyTT"><h3>Góc trải nghiệm</h3>
+          <a href={story.url} target="_blank" rel="noreferrer">{story.title} ↗</a>
+          <p>Nguồn ngoài · {new URL(story.url).hostname}</p>{score(t.id)||"Chưa có đánh giá thành viên"}</div>}
+          {tab===3 && community}<p role="status">{msg}</p>
+          </div>
+        </>}
+        {panel==="plan"&&<button className="backTT" onClick={()=>{open("detail");switchTab(1)}}>← Chọn lại tour</button>}
+        {["diary","admin"].includes(panel)&&community}
+        {panel!=="detail"&&<p role="status">{msg}</p>}
       </dialog>
     </>
   );

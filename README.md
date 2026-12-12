@@ -29,3 +29,7 @@ Website https://hienmaidinh2010-alt.github.io/trekking/ triển khai từ main q
 ## Máy chủ đang sử dụng
 
 FastAPI chạy trên Vercel Hobby tại https://trek-tales-api.vercel.app/docs với thư mục gốc api, preset FastAPI. Render chưa được sử dụng. Đặt API_ORIGIN trong GitHub Actions Variables bằng https://trek-tales-api.vercel.app không có dấu / cuối. Khi thay đổi danh mục, sao chép trails.json sang api/trails.json trước khi commit và chạy python test_api.py. Nếu API chậm hoặc gián đoạn, website lấy bản ghi gần nhất trong Supabase và hiển thị thời gian ghi nhận.
+
+## Xác nhận tài khoản và quyền quản trị
+
+Supabase đang dùng email mặc định chỉ gửi đến địa chỉ thuộc nhóm dự án. Dùng địa chỉ của chủ dự án để tạo tài khoản đầu tiên và xác nhận qua email. Tài khoản đầu tiên không tự động được cấp quyền quản trị. Chỉ cấp quyền sau khi đối chiếu UUID và địa chỉ đã xác nhận. Để mở đăng ký bên ngoài, cần cấu hình dịch vụ gửi email tại Authentication → Emails → SMTP Settings, xác thực tên miền gửi và thử với hộp thư ngoài nhóm. Giữ thông tin SMTP trong Supabase, tuyệt đối không ghi vào kho GitHub. Xem https://supabase.com/docs/guides/auth/auth-smtp.

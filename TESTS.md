@@ -34,3 +34,9 @@ Render hiển thị gói 0 USD nhưng yêu cầu xác minh thẻ với khoản t
 ## Kiểm tra API và độ rộng giao diện
 
 Cả 10 yêu cầu /weather/1 đến /weather/10 trả 200 với các trường thời gian, nhiệt độ, tốc độ gió. Dữ liệu /trails trùng danh mục nguồn. Trình duyệt phát hiện bộ lọc tràn ngang ở khung 320 px và tiêu đề thẻ bị đẩy khỏi vùng xem do quy tắc flex. Đã chuyển thẻ sang xếp dọc và cho phép co bộ lọc.
+
+## Kiểm tra sau phát hành 7f8bf17
+
+GitHub Pages lần 9 thành công. Kiểm tra bản công khai với tham số phiên bản để tránh cache. Tại khung 390 và 320 px có thanh cuộn dọc, chiều rộng nội dung lần lượt 375 và 305 px, bằng chiều rộng khả dụng. Đủ 10 thẻ, tiêu đề thẻ đầu nằm dưới ảnh, mở được chi tiết Fansipan ở 320 px. Đây là kiểm tra trình duyệt thu hẹp, chưa thử điện thoại vật lý.
+
+Đã xác nhận bản dựng chứa URL FastAPI, website hiển thị nhiệt độ và gió khớp API, không dùng bản lưu khi thử. Lịch sử giá Fansipan hiển thị ngày ghi nhận và chưa tính thay đổi vì chỉ có một mốc giá. Supabase Auth chưa có người dùng tại thời điểm kiểm tra. Chưa nghiệm thu email công khai, đăng nhập và quản trị bằng tài khoản thật.

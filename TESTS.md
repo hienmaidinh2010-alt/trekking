@@ -20,3 +20,9 @@ GitHub Actions lần 1 không tìm thấy artifact. Đã tách hai job và lần
 - PostgreSQL thật đã tạo bảng và bật RLS. Hai UUID thử trong giao dịch rollback. Người dùng thứ hai và khách không thấy nhật ký hoặc yêu thích, khách không có quyền ghi snapshots. Sau thử nghiệm còn 0 tài khoản và 0 bài.
 - GitHub Actions Daily trekking data lần 2 thành công, tạo data/latest.json. Đã thực thi thủ công hàm nhập thật từ GitHub vào Supabase. Ngày 2026-12-12 có 10 mục thời tiết, 0 giá tự động. Lịch đã cấu hình, chưa quan sát lần chạy tự động lúc 06 giờ.
 - Publish Trek and Tales lần 4 thành công, biểu mẫu đăng ký đã hiện trên GitHub Pages. Chưa kiểm thử email xác nhận, phiên đăng nhập thật, thao tác quản trị và điện thoại vật lý.
+
+## Kiểm tra quyền trên Supabase thật, 12/12/2026
+
+Trong giao dịch kết thúc bằng ROLLBACK, PostgreSQL đã chặn số sao 6 và mục yêu thích trùng. Tài khoản thứ hai đọc được bình luận, không xóa được bài của người khác. Khi mô phỏng app_metadata.role = admin ở tầng SQL, lệnh xóa chỉ tác động bình luận công khai của người thử, giữ nguyên nhật ký và yêu thích. Chưa thử giao diện với tài khoản quản trị thật.
+
+Render hiển thị gói 0 USD nhưng yêu cầu xác minh thẻ với khoản tạm giữ 1 USD. Chưa triển khai API trên Render.

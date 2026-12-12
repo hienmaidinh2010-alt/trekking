@@ -75,6 +75,7 @@ export default function Home() {
     if (!db) return;
     const { data } = db.auth.onAuthStateChange((_, s) => {
       U(s?.user || null);
+      V(v=>v+1);
       R([]);
       S([]);
     });
@@ -400,9 +401,9 @@ export default function Home() {
                   );
                 }}
               >
-                <input name="email" required type="email" placeholder="Email" />
+                <input name="email" autoComplete="email" required type="email" placeholder="Email" />
                 <input
-                  name="password"
+                  name="password" autoComplete="current-password"
                   required
                   type="password"
                   minLength={8}

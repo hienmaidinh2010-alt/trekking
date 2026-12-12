@@ -7,6 +7,7 @@ create table entries(
 );
 create unique index once_only on entries(author,trail,kind) where kind in ('favorite','review');
 alter table entries enable row level security;
+revoke all on entries from anon,authenticated;
 grant select on entries to anon,authenticated;
 grant insert(trail,kind,body,stars),delete on entries to authenticated;
 revoke insert on entries from authenticated;
@@ -16,6 +17,7 @@ create policy write_own on entries for insert to authenticated with check(author
 create policy remove on entries for delete to authenticated using(author=auth.uid() or (kind in ('review','comment') and auth.jwt()->'app_metadata'->>'role'='admin'));
 create table snapshots(day date primary key, payload jsonb not null);
 alter table snapshots enable row level security;
+revoke all on snapshots from anon,authenticated;
 grant select on snapshots to anon, authenticated;
 grant all on snapshots to service_role;
 create policy published on snapshots for select using(true);

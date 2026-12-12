@@ -1,5 +1,8 @@
 name: Daily trekking data
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/daily.yml', 'pipeline.py']
   schedule:
     - cron: '0 23 * * *'
   workflow_dispatch:
@@ -20,8 +23,6 @@ jobs:
       - run: python test_api.py
       - run: python pipeline.py
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           PRICE_FEEDS: ${{ secrets.PRICE_FEEDS }}
       - uses: actions/upload-artifact@v4
         with:
@@ -29,3 +30,23 @@ jobs:
           path: snapshot.json
           retention-days: 30
           if-no-files-found: error
+
+  publish:
+    needs: update
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: trekking-data
+      - name: Publish verified public data only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          target="repos/$GITHUB_REPOSITORY/contents/data/latest.json"
+          sha=$(gh api "$target" --jq .sha 2>/dev/null || true)
+          args=()
+          if [ -n "$sha" ]; then args+=(-f "sha=$sha"); fi
+          gh api -X PUT "$target" -f branch=main -f message="Update trekking observations" -f content="$(base64 -w0 snapshot.json)" "${args[@]}" --silent

@@ -352,3 +352,23 @@ textarea {
     font-size: clamp(29px, 8.4vw, 35px);
   }
 }
+
+.tripbar,.tripfilters,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:24px}
+.tripbar button{background:#e4eee3;border-radius:14px;padding:14px 20px;font-weight:600;flex:1;justify-content:center}
+.tripbar button:hover{background:#d4e7d6;opacity:1}
+.tripbar svg{flex-shrink:0}
+.tripfilters select{flex:1;min-width:130px;background:white}
+.tripfilters button,.actions,.trip button{font-size:14px;font-weight:600;color:#24614a}
+.quote{border-top:1px solid #dae6db;margin-top:14px;padding-top:12px;font-size:13px;color:#526c61}
+.quote b{display:block;font-size:17px;color:#955022;margin-top:6px}
+.tt .trip{background:#f0f5ec;padding:16px 20px;margin:14px 0;border-radius:18px}
+.tt .trip p,.tt .trip button,.tt h3{margin:8px 0}
+.tt .actions{gap:8px 16px;margin:0}
+.tt select{display:block;width:100%;min-width:0;text-overflow:ellipsis}
+.tt label{display:block;margin:14px 0;font-weight:600;font-size:14px}
+.tt label.tick{display:flex;align-items:center;gap:9px;font-weight:400}
+.tt .tick input{width:18px;height:18px;margin:0;accent-color:#15573c}
+.tt progress{width:100%;accent-color:#15573c}
+.tt strong{font-size:22px}
+dialog small{letter-spacing:0}
+@media(max-width:600px){.tripbar,.tripfilters{gap:8px}.tripbar button{font-size:13px;padding:12px 8px}.tripfilters select{flex:1 1 44%;min-width:0;padding:10px 6px}.tripbar svg{display:none}}

@@ -1,3 +1,5 @@
+import {Trips,packages} from "../components/Trips";
+import {CalendarDays,MessagesSquare} from "lucide-react";
 import Access from "../components/Access";
 import Head from "next/head";
 import { useState, useEffect, useRef } from "react";
@@ -58,6 +60,9 @@ export default function Home() {
     [rev, V] = useState(0);
   const [recovery, setRecovery] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
+  const [days,setDays]=useState(""), [budget,setBudget]=useState(""), [level,setLevel]=useState(""), [tag,setTag]=useState(""), [initial,plan]=useState(0);
+  const packs=packages(offers);
+  const matched=packs.filter(p=>(!days || p.days===+days) && (!budget || p.quote.price<=+budget) && (!level || p.difficulty===level) && (!tag || p.tags?.includes(tag)));
   const t = trails[idx],
     admin = user?.app_metadata.role === "admin";
   function open(name: string) {
@@ -75,6 +80,7 @@ export default function Home() {
     document.getElementById("list")?.scrollIntoView();
   }
   function clear() {
+    setDays("");setBudget("");setLevel("");setTag("");
     Q("");
     A("");
     H("");
@@ -201,7 +207,7 @@ export default function Home() {
   }
   const visible = trails.filter(
     (a) =>
-      (!only || saved.includes(a.id)) &&
+      matched.some(p=>p.destination_id===a.id) && (!only || saved.includes(a.id)) &&
       (!area || a.area === area) &&
       (!high || (high === "up") === a.h >= 3000) &&
       norm(
@@ -334,6 +340,10 @@ export default function Home() {
         </div>
       </section>
       <main id="list" className="wrap">
+        <div className="tripbar">
+          <button onClick={()=>open("passport")}><CalendarDays/> Hộ chiếu & lịch đi</button>
+          <button onClick={()=>open("feed")}><MessagesSquare/> Chuyện trên đường</button>
+        </div>
         <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
           <h2>
             {only ? "Yêu thích" : "Khám phá cung trekking"}{" "}
@@ -361,6 +371,13 @@ export default function Home() {
               <option value="down">Dưới 3.000 m</option>
             </select>
           </div>
+        </div>
+        <div className="tripfilters">
+          <select aria-label="Thời lượng" value={days} onChange={e=>setDays(e.target.value)}><option value="">Số ngày</option>{[1,2,3,4].map(d=><option key={d} value={d}>{d} ngày</option>)}</select>
+          <select aria-label="Ngân sách" value={budget} onChange={e=>setBudget(e.target.value)}><option value="">Giá mỗi người</option>{[2,3,4,5].map(n=><option key={n} value={n*1000000}>Đến {n} triệu</option>)}</select>
+          <select aria-label="Độ khó" value={level} onChange={e=>setLevel(e.target.value)}><option value="">Độ khó</option>{Array.from(new Set(packs.map(p=>p.difficulty).filter(Boolean))).map(l=><option key={l} value={l!}>{l}</option>)}</select>
+          <select aria-label="Trải nghiệm" value={tag} onChange={e=>setTag(e.target.value)}><option value="">Trải nghiệm</option>{["Săn mây","Ngắm hoa","Khám phá","Thử thách","Chinh phục","Mạo hiểm","Thong dong","Chữa lành"].map(x=><option key={x}>{x}</option>)}</select>
+          <button onClick={clear}>Xóa bộ lọc</button>
         </div>
         {!visible.length && (
           <p>
@@ -397,6 +414,9 @@ export default function Home() {
                     <MountainSnow />
                     {a.h.toLocaleString("vi-VN")} m
                   </span>
+                  {matched.filter(p=>p.destination_id===a.id).slice(0,1).map(p=><div className="quote" key={p.id}>
+                  <div>{[p.days && p.days+" ngày",p.difficulty && "Độ khó "+p.difficulty,p.tags?.split(" · ")[0]].filter(Boolean).join(" · ")}</div>
+                  <b>Từ {p.quote.price.toLocaleString("vi-VN")} ₫</b></div>)}
                   {score(a.id)}
                 </div>
               </button>
@@ -418,6 +438,7 @@ export default function Home() {
         >
           <X />
         </button>
+        {["feed","passport","plan"].includes(panel) && <Trips key={panel+(user?.id||"guest")} scope={user?.id||"guest"} mode={panel} initial={initial} packs={packs} posts={rows} visit={id=>{I(id-1);open("detail")}}/>}
         {panel === "auth" && (
           <>
             {user && !recovery ? (
@@ -463,6 +484,7 @@ export default function Home() {
         {panel === "detail" && (
           <>
             <h2>{t.name}</h2>
+            <button className="green" onClick={()=>{plan((matched.find(p=>p.destination_id===t.id)||packs.find(p=>p.destination_id===t.id))!.id);open("plan")}}><CalendarDays/>Lên kế hoạch</button>
             {score(t.id) || <p>Chưa có đánh giá của thành viên.</p>}
             <p>
               {t.area} · {t.h} m ·{" "}
@@ -512,6 +534,7 @@ export default function Home() {
                 {catalog.packages.filter(p=>p.tour_url===o.url || (p.destination_id===1 && p.notes?.startsWith("FSPVN") && o.tour.endsWith(p.notes.slice(0,8)))).map(p=>
                   <div key={p.id}>
                     <p>{[p.departure && "Từ "+p.departure,p.days && p.days+" ngày",p.nights ? p.nights+" đêm":null,p.km && p.km+" km",p.difficulty && "Độ khó "+p.difficulty,p.schedule].filter(Boolean).join(" · ")}</p>
+                    <button className="green" onClick={()=>{plan(p.id);open("plan")}}>Dự toán tour này</button>
                     {p.tags && <p>{p.tags}</p>}
                     {p.notes && <p>{p.notes}</p>}
                     {p.promo && <p>Ưu đãi ghi nhận 12/12/2026 · {p.promo} · {p.price_vnd.toLocaleString("vi-VN")} ₫/người. Hỏi nhà tour về hiệu lực.</p>}

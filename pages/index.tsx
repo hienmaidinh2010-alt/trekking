@@ -232,6 +232,7 @@ export default function Home() {
   }
   const history = offers
     .filter((a) => a.trail === t.id)
+    .filter((a,i,all)=>all.findIndex(b=>b.day===a.day && b.tour===a.tour)===i)
     .sort((a, b) => b.day.localeCompare(a.day));
   const latest = history
     .filter((a, i) => history.findIndex((b) => b.tour === a.tour) === i)
@@ -513,7 +514,7 @@ export default function Home() {
             {latest.map((o) => (
               <details key={o.tour}>
                 <summary>
-                  {o.tour} · từ {o.price.toLocaleString("vi-VN")} ₫
+                  {o.tour} · {o.tour.startsWith("Fansipan")?"từ ":""}{o.price.toLocaleString("vi-VN")} ₫ · {o.day}
                 </summary>
                 {history.filter((b) => b.tour === o.tour).length < 2 ? (
                   <p>Mới có một lần ghi nhận, chưa thể tính biến động.</p>

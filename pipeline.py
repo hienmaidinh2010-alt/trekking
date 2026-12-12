@@ -1,9 +1,10 @@
+from providers import collect_prices
 from api.index import routes,forecast
 from datetime import datetime,timedelta,timezone
 import os,httpx,re
 def collect():
     day=datetime.now(timezone(timedelta(hours=7))).date().isoformat()
-    report={'weather':{},'offers':[]}
+    report={'weather':{},'offers':collect_prices(day)}
     errors=[]
     for t in routes:
         try:report['weather'][str(t['id'])]=forecast(t['id'])

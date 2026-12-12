@@ -1,3 +1,4 @@
+import Access from "../components/Access";
 import Head from "next/head";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -54,6 +55,7 @@ export default function Home() {
     [weather, W] = useState(""),
     [snapshotDay, setSnapshotDay] = useState(""),
     [rev, V] = useState(0);
+  const [recovery, setRecovery] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const t = trails[idx],
     admin = user?.app_metadata.role === "admin";
@@ -79,7 +81,12 @@ export default function Home() {
   }
   useEffect(() => {
     if (!db) return;
-    const { data } = db.auth.onAuthStateChange((_, s) => {
+    const { data } = db.auth.onAuthStateChange((event, s) => {
+      if (event === "PASSWORD_RECOVERY") {
+        setRecovery(true);
+        open("auth");
+      }
+      if (event === "SIGNED_OUT") setRecovery(false);
       U(s?.user || null);
       V((v) => v + 1);
       R([]);
@@ -232,7 +239,10 @@ export default function Home() {
   }
   const history = offers
     .filter((a) => a.trail === t.id)
-    .filter((a,i,all)=>all.findIndex(b=>b.day===a.day && b.tour===a.tour)===i)
+    .filter(
+      (a, i, all) =>
+        all.findIndex((b) => b.day === a.day && b.tour === a.tour) === i,
+    )
     .sort((a, b) => b.day.localeCompare(a.day));
   const latest = history
     .filter((a, i) => history.findIndex((b) => b.tour === a.tour) === i)
@@ -284,7 +294,7 @@ export default function Home() {
       </header>
       <section>
         <div className="wrap">
-          <small>━━　VIỆT NAM　 /　 TÂY BẮC</small>
+          <small>VIỆT NAM / TÂY BẮC</small>
           <h1>
             Đi giữa núi rừng.
             <br />
@@ -371,7 +381,7 @@ export default function Home() {
                   </h3>
                   <span>
                     <MapPin />
-                    {a.area}　·　
+                    {a.area} ·
                     <MountainSnow />
                     {a.h.toLocaleString("vi-VN")} m
                   </span>
@@ -398,62 +408,29 @@ export default function Home() {
         </button>
         {panel === "auth" && (
           <>
-            <h2>Tài khoản</h2>
-            {user ? (
+            {user && !recovery ? (
               <>
-                <p>{user.email}</p>
-                {admin && (
-                  <button className="green" onClick={() => open("admin")}>
-                    Quản trị
-                  </button>
-                )}
-                <button onClick={() => db?.auth.signOut()}>Đăng xuất</button>
+                <h2>Tài khoản</h2>
+                <>
+                  <p>{user.email}</p>
+                  {admin && (
+                    <button className="green" onClick={() => open("admin")}>
+                      Quản trị
+                    </button>
+                  )}
+                  <button onClick={() => db?.auth.signOut()}>Đăng xuất</button>
+                </>
               </>
             ) : db ? (
-              <form
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  const f = new FormData(e.currentTarget),
-                    reg =
-                      (e.nativeEvent as SubmitEvent).submitter?.id === "reg",
-                    args = {
-                      email: String(f.get("email")),
-                      password: String(f.get("password")),
-                    };
-                  const { error } = await (reg
-                    ? db.auth.signUp(args)
-                    : db.auth.signInWithPassword(args));
-                  M(
-                    error
-                      ? "Kiểm tra email và mật khẩu hoặc thử lại sau."
-                      : reg
-                        ? "Kiểm tra email để xác nhận."
-                        : "",
-                  );
+              <Access
+                db={db}
+                recovery={recovery}
+                key={String(recovery)}
+                done={(message) => {
+                  setRecovery(false);
+                  M(message);
                 }}
-              >
-                <input
-                  name="email"
-                  autoComplete="email"
-                  required
-                  type="email"
-                  placeholder="Email"
-                />
-                <input
-                  name="password"
-                  autoComplete="current-password"
-                  required
-                  type="password"
-                  minLength={8}
-                  placeholder="Mật khẩu từ 8 ký tự"
-                />
-                <button className="green">Đăng nhập</button>
-                <button id="reg">Đăng ký</button>
-                <p>
-                  Trong giai đoạn thử nghiệm, chỉ email thuộc nhóm dự án nhận
-                  được thư xác nhận.
-                </p>
-              </form>
+              />
             ) : (
               <p>
                 Đăng nhập và đồng bộ đang chờ kết nối Supabase. Bạn vẫn có thể
@@ -514,7 +491,8 @@ export default function Home() {
             {latest.map((o) => (
               <details key={o.tour}>
                 <summary>
-                  {o.tour} · {o.tour.startsWith("Fansipan")?"từ ":""}{o.price.toLocaleString("vi-VN")} ₫ · {o.day}
+                  {o.tour} · {o.tour.startsWith("Fansipan") ? "từ " : ""}
+                  {o.price.toLocaleString("vi-VN")} ₫ · {o.day}
                 </summary>
                 {history.filter((b) => b.tour === o.tour).length < 2 ? (
                   <p>Mới có một lần ghi nhận, chưa thể tính biến động.</p>

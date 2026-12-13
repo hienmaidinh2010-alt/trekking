@@ -142,3 +142,12 @@ assert.equal(totalCost({...estimateInputs(omelyDraft,30,1),price:1390000}),69500
 assert.equal(totalCost({...estimateInputs({...omelyDraft,extra:100000,porter:300000},30,1),price:1390000}),7750000);
 assert.equal(estimateInputs(omelyDraft,29,2).people,2);
 assert.equal(estimateInputs(undefined,30,1).people,1);
+
+for(const q of ["Bà Đen","Núi Bà Đen","#nuibaden","#trekkingbaden"]){
+ assert.deepEqual(searchIds(q),offersForSearch.filter(p=>p.destination_id===21).map(p=>p.id),q);
+}
+for(const [tag,plain] of [["#Fansipan2N1Đ","Fansipan 2 ngày 1 đêm"],["#TaChiNhu2N2D","Tà Chì Nhù 2N2Đ"],["#trekkinglaothan","Lảo Thẩn"],["#tourbachma","Bạch Mã"]]){
+ assert(searchIds(plain).length>0);
+ assert.deepEqual(searchIds(tag),searchIds(plain),tag);
+}
+assert.deepEqual(searchIds("Núi Bạch Mã"),offersForSearch.filter(p=>p.destination_id===18).map(p=>p.id));

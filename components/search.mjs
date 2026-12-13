@@ -1,7 +1,13 @@
 const aliases = {1:"Phan Xi Păng Fan Si Pan",2:"Pu Si Lung",3:"Pu Ta Leng",4:"Bạch Mộc Lương Tử Kỳ Quan San",8:"Pơ Ma Lung",14:"Sa Mu U Bò",20:"Langbiang",23:"Thiên Cấm Sơn"};
 const clean = s => String(s??"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replaceAll("đ","d").replace(/[^a-z0-9]+/g," ").trim();
 export function matchesQuery(query,trail,offer=null){
- let search=clean(query).replace(/\b(?:tp\s*)?(?:ho chi minh|sai gon|hcm)\b/g,"tphcm").replace(/\b(\d+)\s*(?:ngay|n)\s*(\d+)\s*(?:dem|d)\b/g,"$1n$2d");
+ // Separate common social tags and attached durations before applying filters.
+ let search=clean(query)
+  .replace(/\b(?:trekking|trek|tour)(?=[a-z])/g,"")
+  .replace(/([a-z])(?=\d+(?:ngay|n)(?:\d+(?:dem|d))?\b)/g,"$1 ")
+  .replace(/\b(?:nui\s*)?bach\s*ma\b/g,"bachma")
+  .replace(/\b(?:nui\s*)?ba\s*den\b/g,"baden")
+  .replace(/\b(?:tp\s*)?(?:ho chi minh|sai gon|hcm)\b/g,"tphcm").replace(/\b(\d+)\s*(?:ngay|n)\s*(\d+)\s*(?:dem|d)\b/g,"$1n$2d");
  if(!search)return true;
  // Treat durations as constraints, not independent word prefixes.
  let valid=true;

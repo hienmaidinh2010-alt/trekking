@@ -1,3 +1,4 @@
+import {packageName} from "./selection.mjs";
 import Passport from "./Passport";
 import {Field,Specs} from "./Field";
 import {Dates,Outlook,fits} from "./Outlook";
@@ -54,7 +55,7 @@ export function Trips({guests=1,mode,packs,posts,visit,initial,scope,chosenDay}:
    return <div className="tt"><h2>Dự toán chuyến đi</h2>
      <form onSubmit={e=>{e.preventDefault();if(!fits(k.id,d.date)||(k.id===30&&d.people<5))return;save([d,...plans.filter(p=>p.id!==d.id)])}}>
      <label>Chọn tour<select value={k.id} onChange={e=>{const n=packs.find(p=>p.id===+e.target.value)!;edit({...d,pack:n.id,price:n.quote.price,done:false,date:""})}}>
-     {packs.map(p=><option value={p.id} key={p.id}>{p.peak_name} · {p.quote.tour} · {money(p.quote.price)}</option>)}</select></label>
+     {packs.map(p=><option value={p.id} key={p.id}>{packageName(p)} · {money(p.quote.price)}</option>)}</select></label>
      <p>{[k.departure,k.days && k.days+" ngày",k.nights && k.nights+" đêm",k.schedule].filter(Boolean).join(" · ")}</p>
      <Specs p={k}/><p>{k.notes}</p><p>Giá tham khảo từ {k.operator} · {k.quote.day.split("-").reverse().join("/")}</p>
      <Dates key={k.id} id={k.id} value={d.date} pick={day=>edit({...d,date:day,done:false})}/>

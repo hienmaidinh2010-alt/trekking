@@ -1,3 +1,4 @@
+import {packageName} from "../components/selection.mjs";
 import {Field,Specs} from "../components/Field";
 import Crew from "../components/Crew";
 import {Insights} from "../components/Insights";
@@ -34,6 +35,7 @@ const db = process.env.NEXT_PUBLIC_SUPABASE_URL
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     )
   : null;
+import {tourChoices} from "../components/selection.mjs";
 import {matchesQuery} from "../components/search.mjs";
 const regions = Array.from(new Set(trails.map(t=>t.region)));
 type Entry = {
@@ -100,7 +102,7 @@ export default function Home() {
   }
   function review(id:number){
     const k=packs.find(p=>p.id===id);if(!k)return;
-    I(k.destination_id-1);open("detail");setPack(id);setReviewId(id);switchTab(3)
+    I(k.destination_id-1);open("detail");setPack(id);switchTab(3);setReviewId(id)
   }
   const sections=[["home","Trang chủ"],["explore","Khám phá"],["atlas","Atlas"],["compare","So sánh"],["plan","Lên lịch"],["community","Cộng đồng"],["journey","Của tôi"],["crew","Ghép đội"]];
 
@@ -117,7 +119,7 @@ export default function Home() {
     }
     route();window.addEventListener("hashchange",route);return()=>window.removeEventListener("hashchange",route)
   },[]);
-  function switchTab(i:number){T(i);dialog.current?.scrollTo(0,0)}
+  function switchTab(i:number){if(i===3&&activePack&&tab!==3)setReviewId(activePack);T(i);dialog.current?.scrollTo(0,0)}
   function visit(id:number){I(id-1);open("detail")}
   function open(name: string) {
     if(name==="diary")setReviewId(0);if(name==="detail"){setPack(0);T(0);setReviewId(0)}
@@ -135,7 +137,7 @@ export default function Home() {
   }
 
   function clear() {
-    setOrigin("");setCompare([]);setDays("");setBudget("");setLevel("");setTag("");
+    setOrigin("");setCompare([]);setGuests(1);setDays("");setBudget("");setLevel("");setTag("");
     Q("");
     A(""); setRegion("");
     H("");
@@ -272,10 +274,10 @@ export default function Home() {
   const selectedPack=options.find(p=>p.id===activePack)||options[0];
   function compareTrail(id:number){
     const choices=matched.filter(p=>p.destination_id===id);
-    setCompare(choices.map(p=>p.id).slice(0,5));dialog.current?.close();go(3)
+    setCompare(tourChoices(choices,t.id===id?activePack:0));dialog.current?.close();go(3)
   }
   const community=(<>
- {panel==="detail"&&!!options.length&&<><select aria-label="Nhận xét theo gói" style={{width:"100%"}} value={reviewId} onChange={e=>{setReviewId(+e.target.value);if(+e.target.value)setPack(+e.target.value)}}><option value={0}>Nhận xét chung về cung</option>{options.map(k=><option key={k.id} value={k.id}>{k.operator} · {k.quote.tour} · #{k.id}</option>)}</select><p>{reviewId?"Dịch vụ gói · "+serviceStars(reviewId)+". Mỗi thành viên tính lần chấm gần nhất.":"Sao cung đường tính riêng, mỗi tài khoản chấm một lần. Chọn gói để chấm dịch vụ."}</p></>}
+ {panel==="detail"&&!!options.length&&<><select aria-label="Nhận xét theo gói" style={{width:"100%"}} value={reviewId} onChange={e=>{setReviewId(+e.target.value);if(+e.target.value)setPack(+e.target.value)}}><option value={0}>Nhận xét chung về cung</option>{options.map(k=><option key={k.id} value={k.id}>{packageName(k)} · #{k.id}</option>)}</select><p>{reviewId?"Dịch vụ gói · "+serviceStars(reviewId)+". Mỗi thành viên tính lần chấm gần nhất.":"Sao cung đường tính riêng, mỗi tài khoản chấm một lần. Chọn gói để chấm dịch vụ."}</p></>}
             <h3>
               {panel === "diary"
                 ? "Nhật ký riêng tư"
@@ -487,7 +489,7 @@ export default function Home() {
 </div>
 <div className="finderTT">{page!==3&&<><button aria-pressed={page===1} onClick={()=>go(1)}>Danh sách</button><button aria-pressed={page===2} onClick={()=>go(2)}>Bản đồ</button></>}<details><summary>Chọn độ khó thế nào?</summary><p>Quy đổi theo nhà tour · Dễ (2/5), Trung bình (3/5), Khó (4/5 hoặc trung bình đến khó), Rất khó (5/5). Chưa xếp loại nghĩa là thiếu dữ liệu. Xem cả thời gian đi và tổng leo lên trước khi chọn.</p></details></div>
 {page===2&&visible.length>0&&<><Globe key={region+area} list={visible} packs={matched} visit={visit}/><button className="green moreTT" onClick={()=>go(3)}>So sánh các cung đang lọc <ArrowRight/></button></>}
-{page===3&&visible.length>0&&<Insights rating={serviceStars} initial={compareIds} comments={id=>rows.filter(e=>["review","comment"].includes(e.kind)&&e.trail===packs.find(p=>p.id===id)?.destination_id&&e.body.startsWith(label(id))).map(e=>e.body.slice(label(id).length))} review={review} choose={(id,people)=>{setGuests(people);chooseDay("");setPack(id);const k=packs.find(p=>p.id===id)!;I(k.destination_id-1);plan(id);open("plan")}} list={visible} packs={matched} visit={visit}/>}
+{page===3&&visible.length>0&&<Insights rating={serviceStars} ids={compareIds} setIds={setCompare} guests={guests} G={setGuests} showOffer={id=>{const p=packs.find(k=>k.id===id);if(p){visit(p.destination_id);setPack(id);setReviewId(id);switchTab(1)}}} comments={id=>rows.filter(e=>["review","comment"].includes(e.kind)&&e.trail===packs.find(p=>p.id===id)?.destination_id&&e.body.startsWith(label(id))).map(e=>e.body.slice(label(id).length))} review={review} choose={(id,people)=>{setGuests(people);chooseDay("");setPack(id);const k=packs.find(p=>p.id===id)!;I(k.destination_id-1);plan(id);open("plan")}} list={visible} packs={matched} visit={visit}/>}
         {!visible.length && (
           <p>
             {page===3||origin||days||budget||level||tag?"Chưa tìm thấy gói khớp tất cả điều kiện.":"Chưa có điểm đến phù hợp."} {level&&<button className="reviewCTA" onClick={()=>setLevel("")}>Bỏ riêng độ khó, giữ các lựa chọn khác</button>}{origin&&<button onClick={()=>setOrigin("")}>Tìm cả các điểm đón khác</button>}<button onClick={clear}>Xem tất cả</button>
@@ -585,7 +587,7 @@ export default function Home() {
           <div className="tabsTT">{["Tổng quan","Tour & lịch","Bản đồ","Đánh giá"].map((s,i)=><button key={i} aria-pressed={tab===i} onClick={()=>switchTab(i)}>{s}</button>)}</div>
           <div className="contentTT" key={tab}>
           {tab===0&&<>
-            <div className="statsTT"><div>Độ cao<b>{t.h.toLocaleString("vi-VN")} m</b></div><div>Giá từ<b>{options.length?Math.min(...options.map(p=>p.quote.price)).toLocaleString("vi-VN")+" ₫":"Chưa có"}</b></div><div>Gói phù hợp<b>{options.length}</b></div></div>
+            <div className="statsTT"><div>Độ cao<b>{t.h.toLocaleString("vi-VN")} m</b></div><div>{activePack?"Gói đang chọn":"Giá từ"}<b>{selectedPack?selectedPack.quote.price.toLocaleString("vi-VN")+" ₫":"Chưa có"}</b></div><div>Gói phù hợp<b>{options.length}</b></div></div>
             <div className="introTT"><div>{selectedPack?.tags||t.area}{score(t.id)}</div>
             <button className="green" onClick={()=>switchTab(1)}>{options.length?"Xem lịch tour":"Thông tin tour"} <ArrowRight/></button></div>
             {selectedPack&&<Specs p={selectedPack}/>}
@@ -599,7 +601,7 @@ export default function Home() {
             <div className="introTT"><button onClick={()=>switchTab(2)}><MapPin/> Xem vị trí</button><a href={t.id>16?t.source:t.id<=10?"https://52hz.vn/top-10-dinh-nui-cao-nhat-viet-nam/":t.id<=13?"https://uptrail.vn/tours/":"https://viettrekking.vn/tour-category/tour-trekking"}>Nguồn độ cao</a></div>
           </>}
           {tab===1&&!options.length&&<p>Chưa có giá hoặc lịch khởi hành cho {t.name}. Hãy kiểm tra điều kiện tham quan với đơn vị quản lý trước khi đi. <a href={t.source}>Xem nguồn ↗</a></p>}
-{tab===1&&options.length>0&&<TourPicker active={activePack} S={setPack} review={review} options={options} history={history} go={(id,day)=>{setGuests(1);setPack(id);chooseDay(day);plan(id);open("plan")}}/>}
+{tab===1&&options.length>0&&<TourPicker active={activePack} S={id=>{setPack(id);setReviewId(id)}} review={review} options={options} history={history} go={(id,day)=>{if(page!==3)setGuests(1);setPack(id);chooseDay(day);plan(id);open("plan")}}/>}
           {tab===2&&<Atlas list={[t]}/>}
           {tab===3&&<Field id={t.id}/>}
           {tab===3&&!reviewId&&<div className="storyTT"><h3>Góc trải nghiệm</h3>

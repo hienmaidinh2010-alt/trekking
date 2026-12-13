@@ -81,3 +81,16 @@ for(const id of [27,28]){
 assert.equal(choices("Cuối tuần","2026-12-12")[0],"2026-12-13");
 assert(!allows(null,"2027-02-29"));
 assert.equal(choices(null,"2026-12-31")[0],"2027-01-01");
+
+import {compareSelection,tourChoices,packageName} from "./components/selection.mjs";
+const fanOffers=offersForSearch.filter(p=>p.destination_id===1);
+const fanIds=tourChoices(fanOffers,21);
+assert.equal(fanIds[0],21);
+assert(fanIds.includes(25));
+assert.equal(fanIds.length,5);
+assert.equal(compareSelection(fanOffers,[7,25])[0].id,25);
+assert.equal(compareSelection(fanOffers,[7,4]).length,0);
+assert.equal(compareSelection(fanOffers,[7,25]).length,1);
+assert.equal(compareSelection(fanOffers,[]).length,2);
+assert.equal(compareSelection([fanOffers[0],offersForSearch[0]],[]).length,1);
+assert.equal(packageName({peak_name:"Bạch Mã",operator:"Omely Tour",quote:{tour:"Omely Tour · 1 ngày · Bạch Mã"}}),"Bạch Mã · Omely Tour · 1 ngày");

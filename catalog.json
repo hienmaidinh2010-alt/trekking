@@ -422,13 +422,13 @@
       "destination_id": 1,
       "peak_name": "Fansipan",
       "operator": "Fansipan Vietnam",
-      "departure": null,
+      "departure": "Sa Pa",
       "days": 2,
       "nights": 1,
       "price_vnd": 790000,
       "price_basis": "Giá từ",
       "km": null,
-      "notes": "FSPVN000 • Ghép đoàn",
+      "notes": "FSPVN000 · Ghép đoàn qua Trạm Tôn. Tự liên hệ xe đến Sa Pa. Không gồm bữa sáng đầu tiên và bữa tối cuối cùng.",
       "list_vnd": null,
       "promo": null,
       "tour_url": "https://www.fansipanvietnam.com/tour-fansipan/tour-ghep-leo-nui-fansipan-2-ngay-1-dem/",
@@ -436,7 +436,9 @@
       "difficulty": "Trung bình",
       "tags": null,
       "tour_area": "Sa Pa",
-      "schedule": null
+      "schedule": null,
+      "info_url": "https://www.fansipanvietnam.com/tour-fansipan/tour-ghep-leo-nui-fansipan-2-ngay-1-dem/",
+      "spec_day": "2026-12-13"
     },
     {
       "id": 18,

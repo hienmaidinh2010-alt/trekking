@@ -170,3 +170,12 @@ for(const r of routesTT){
  assert.equal(firstTrekDate(r,"2026-12-31"),first.iso);
  assert.equal(firstTrekDate(r,""),"");
 }
+
+import {canMarkTrek} from "./components/routeDays.mjs";
+for(const route of routesTT){
+ assert.equal(canMarkTrek(route,"2026-12-31","2026-12-30"),false);
+ assert.equal(canMarkTrek(route,"2026-12-31","2026-12-31"),!route.evening);
+ assert.equal(canMarkTrek(route,"2026-12-31","2027-01-01"),true);
+ assert.equal(canMarkTrek(route,"","2026-12-31"),false);
+}
+assert.equal(canMarkTrek(undefined,"2026-12-31","2026-12-31"),true);

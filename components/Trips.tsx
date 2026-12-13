@@ -1,4 +1,4 @@
-import {firstTrekDate} from "./routeDays.mjs";
+import {firstTrekDate,canMarkTrek} from "./routeDays.mjs";
 import {estimateInputs} from "./budget.mjs";
 import {returnPreview} from "./dates.mjs";
 import {Itinerary,routeFor} from "./Itinerary";
@@ -68,7 +68,7 @@ export function Trips({draft:previousEstimate,back,guests=1,mode,packs,posts,vis
      <p>{[k.departure,k.days && k.days+" ngày",k.nights && k.nights+" đêm",k.schedule].filter(Boolean).join(" · ")}</p>
      <Specs p={k}/><p>{k.notes}</p><p>Giá tham khảo từ {k.operator} · {k.quote.day.split("-").reverse().join("/")}</p>
      <Dates key={k.id} id={k.id} value={d.date} pick={day=>edit({...d,date:day,done:false})}/>
-     <label>Ngày khởi hành dự kiến<input required type="date" min={d.done?"2000-01-01":today()} max="2099-12-31" value={d.date} onChange={e=>edit({...d,date:e.target.value,done:d.done&&e.target.value<=today()})}/></label>
+     <label>Ngày khởi hành dự kiến<input required type="date" min={d.done?"2000-01-01":today()} max="2099-12-31" value={d.date} onChange={e=>edit({...d,date:e.target.value,done:d.done&&(e.target.value===d.date||canMarkTrek(routeFor(k),e.target.value,today()))})}/></label>
      <Itinerary p={k} start={d.date}/>
      {d.date && <>{trekDate!==d.date&&<p>Ngày leo đầu tiên là {trekDate.split("-").reverse().join("/")} sau đêm di chuyển. Dự báo mặc định theo ngày leo.</p>}<Outlook key={k.destination_id} id={k.destination_id} date={trekDate}/></>}
      <details className="prepTT"><summary>Đi lần đầu, cần tính thêm gì?</summary><p>Kiểm tra vé đến điểm đón và về nhà, bữa ngoài tour, thuế và tiền thuê đồ. Chỉ nhập khoản chưa gồm trong giá. Số 0 nghĩa là chưa tính, không có nghĩa được miễn phí.</p><p>Hỏi trước nhà tour về giày, áo mưa, gậy, nước, chỗ nghỉ và nhà vệ sinh. Người mang đồ thường báo giá theo nhóm hoặc theo kg.</p></details>
@@ -91,6 +91,7 @@ export function Trips({draft:previousEstimate,back,guests=1,mode,packs,posts,vis
  {[...plans].sort((a,b)=>a.date.localeCompare(b.date)).map(p=>{const k=find(p);if(!k)return <p key={p.id}>Gói #{p.pack} ngày {p.date} đã ngừng hiển thị. Kế hoạch vẫn được giữ trên thiết bị.</p>;return <div key={p.id} className="trip"><button onClick={()=>visit(k.destination_id)}>{k.peak_name} ↗</button>
  <p>{p.date.split("-").reverse().join("/")} · {p.people} người · {money(amount(p))}</p><p>{k.operator} · Hành trang {p.items.length}/{items.length}</p>
  <div className="actions"><button onClick={()=>{notify("");edit(p)}}>Chỉnh sửa</button><button onClick={()=>calendar(p,k)}>Tải lịch</button><button onClick={()=>edit(p)}>Xem dự toán và đặt tour</button>
- {p.date<=today() && <button onClick={()=>save(plans.map(x=>x.id===p.id?{...p,done:!p.done}:x))}><CheckCircle2/>{p.done?"Bỏ hoàn thành":"Đã chinh phục"}</button>}
+ {!p.done&&p.date===today()&&routeFor(k)?.evening&&<p>Hôm nay lên xe. Bạn có thể đánh dấu “Đã chinh phục” từ ngày mai khi đã leo xong.</p>}
+ {(p.done||canMarkTrek(routeFor(k),p.date,today())) && <button onClick={()=>save(plans.map(x=>x.id===p.id?{...p,done:!p.done}:x))}><CheckCircle2/>{p.done?"Bỏ hoàn thành":"Đã chinh phục"}</button>}
  <button onClick={()=>{if(confirm("Xóa kế hoạch này trên thiết bị?"))save(plans.filter(x=>x.id!==p.id))}}>Xóa</button></div></div>})}</div>
 }

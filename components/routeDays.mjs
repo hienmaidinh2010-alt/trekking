@@ -13,3 +13,8 @@ export function firstTrekDate(route,start){
  if(!start||!route?.evening)return start;
  return routeDays(route,start)[1]?.iso||start;
 }
+
+export function canMarkTrek(route,start,today){
+ const first=firstTrekDate(route,start);
+ return Boolean(first && first<=today);
+}

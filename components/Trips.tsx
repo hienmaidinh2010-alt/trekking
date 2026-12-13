@@ -1,3 +1,4 @@
+import {firstTrekDate} from "./routeDays.mjs";
 import {estimateInputs} from "./budget.mjs";
 import {returnPreview} from "./dates.mjs";
 import {Itinerary,routeFor} from "./Itinerary";
@@ -59,6 +60,7 @@ export function Trips({draft:previousEstimate,back,guests=1,mode,packs,posts,vis
  }
  if(draft){
    const d=draft,k=find(d),issue=budgetError(d);
+   const trekDate=firstTrekDate(routeFor(k),d.date);
    return <div className="tt"><h2>Dự toán chuyến đi</h2>
      <form onSubmit={e=>{e.preventDefault();if(issue||!fits(k.id,d.date))return;save([d,...plans.filter(p=>p.id!==d.id)],"Đã lưu kế hoạch "+k.peak_name+" ngày "+d.date.split("-").reverse().join("/")+" trên trình duyệt này.");e.currentTarget.closest("dialog")?.scrollTo(0,0);if(!back)window.scrollTo(0,0)}}>
      <label>Chọn tour<select value={k.id} onChange={e=>{const n=packs.find(p=>p.id===+e.target.value)!;edit({...d,pack:n.id,price:n.quote.price,done:false,date:""})}}>
@@ -68,7 +70,7 @@ export function Trips({draft:previousEstimate,back,guests=1,mode,packs,posts,vis
      <Dates key={k.id} id={k.id} value={d.date} pick={day=>edit({...d,date:day,done:false})}/>
      <label>Ngày khởi hành dự kiến<input required type="date" min={d.done?"2000-01-01":today()} max="2099-12-31" value={d.date} onChange={e=>edit({...d,date:e.target.value,done:d.done&&e.target.value<=today()})}/></label>
      <Itinerary p={k} start={d.date}/>
-     {d.date && <Outlook key={k.destination_id} id={k.destination_id} date={d.date}/>}
+     {d.date && <>{trekDate!==d.date&&<p>Ngày leo đầu tiên là {trekDate.split("-").reverse().join("/")} sau đêm di chuyển. Dự báo mặc định theo ngày leo.</p>}<Outlook key={k.destination_id} id={k.destination_id} date={trekDate}/></>}
      <details className="prepTT"><summary>Đi lần đầu, cần tính thêm gì?</summary><p>Kiểm tra vé đến điểm đón và về nhà, bữa ngoài tour, thuế và tiền thuê đồ. Chỉ nhập khoản chưa gồm trong giá. Số 0 nghĩa là chưa tính, không có nghĩa được miễn phí.</p><p>Hỏi trước nhà tour về giày, áo mưa, gậy, nước, chỗ nghỉ và nhà vệ sinh. Người mang đồ thường báo giá theo nhóm hoặc theo kg.</p></details>
      {(["people","extra","porter","gear"] as const).map((f,i)=><label key={f}>{["Số người","Đi lại và chi khác / người (₫)","Người mang đồ cho nhóm (porter, ₫)","Thuê dụng cụ cả nhóm (₫)"][i]}<input required={i===0} type="number" step={1} min={i===0?(k.id===30?5:1):0} max={i===0?100:100000000} value={d[f]||""} placeholder="0" onChange={e=>edit({...d,[f]:Number(e.target.value)})}/></label>)}
      {d.date&&!fits(k.id,d.date)?<p role="alert">Ngày này ngoài lịch thường lệ. Hãy chọn lại ngày gợi ý hoặc hỏi nhà tour về lịch riêng.</p>:issue?<p role="alert">{issue}</p>:<><div className="trip" aria-live="polite">Giá dự tính {money(d.price)} × {d.people}<h3>{money(amount(d))}</h3>{d.people>0 && money(Math.round(amount(d)/d.people))+" / người"}

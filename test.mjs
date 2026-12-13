@@ -159,3 +159,14 @@ for(const query of ["Núi Lảo Thẩn","#dinhlaothan","leo núi Lảo Thẩn"])
  assert.deepEqual(searchIds(query),searchIds("Lảo Thẩn"),query);
 }
 assert.deepEqual(searchIds("Đỉnh Sa Mu"),offersForSearch.filter(p=>p.destination_id===14).map(p=>p.id));
+
+import {firstTrekDate} from "./components/routeDays.mjs";
+assert.equal(firstTrekDate(routesTT.find(r=>r.id===25),"2026-12-18"),"2026-12-19");
+assert.equal(firstTrekDate(routesTT.find(r=>r.id===17),"2026-12-18"),"2026-12-18");
+assert.equal(firstTrekDate(undefined,"2026-12-18"),"2026-12-18");
+for(const r of routesTT){
+ const days=offersForSearch.find(p=>p.id===r.id).days;
+ const first=routeDays({...r,days},"2026-12-31").find(row=>row.label==="Ngày 1");
+ assert.equal(firstTrekDate(r,"2026-12-31"),first.iso);
+ assert.equal(firstTrekDate(r,""),"");
+}

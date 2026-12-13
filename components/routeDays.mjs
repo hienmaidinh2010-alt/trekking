@@ -8,3 +8,8 @@ export function routeDays(route,start=""){
    stamp:date?["CN","T2","T3","T4","T5","T6","T7"][date.getUTCDay()]+" "+date.toISOString().slice(0,10).split("-").reverse().join("/"):""};
  });
 }
+
+export function firstTrekDate(route,start){
+ if(!start||!route?.evening)return start;
+ return routeDays(route,start)[1]?.iso||start;
+}

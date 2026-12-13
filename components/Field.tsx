@@ -3,7 +3,7 @@ import trails from "../trails.json";
 import type {packages} from "./Trips";
 type Pack=ReturnType<typeof packages>[number];
 export function Field({id,visit}:{id:number,visit?:(id:number)=>void}){
- return <div className="fieldTT"><h3>Góc nhìn từ người đi và báo chí</h3>
+ return <div className="fieldTT"><h3>Trải nghiệm và thông tin từ các nguồn ngoài</h3>
  <p>Tóm tắt nguồn ngoài · Đọc ngày 13/12/2026. Lộ trình trong bài có thể khác gói bạn chọn. Không tính vào sao thành viên.</p>
  {notes.filter(n=>!id||n.trail===id).map(n=><div className="fieldRow" key={n.url}>
  {visit&&<button onClick={()=>visit(n.trail)}>{trails[n.trail-1].name} ↗</button>}

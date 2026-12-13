@@ -109,3 +109,8 @@ assert(searchIds("Fansipan 2N 3Đ").includes(25));
 assert(searchIds("Bà Đen Sài Gòn").includes(31));
 assert(searchIds("HCM Bà Đen").includes(32));
 assert(searchIds("fansipan sapa").includes(18));
+
+for(const [query,days,nights] of [["Fansipan 1 ngày",1,null],["Fansipan 2 ngày",2,null],["Fansipan 1 đêm",null,1],["Fansipan 2N1Đ",2,1],["Fansipan 2N 3Đ",2,3]]){
+ const expected=offersForSearch.filter(p=>p.destination_id===1&&(days===null||days===p.days)&&(nights===null||nights===p.nights)).map(p=>p.id);
+ assert.deepEqual(searchIds(query),expected,query);
+}

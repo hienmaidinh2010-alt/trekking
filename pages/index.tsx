@@ -71,6 +71,7 @@ export default function Home() {
   const matched=packs.filter(p=>(!days || p.days===+days) && (!budget || p.quote.price<=+budget) && (!level || p.difficulty===level) && (!tag || p.tags?.includes(tag)));
   const t = trails[idx],
     admin = user?.app_metadata.role === "admin";
+  const [page,setPage]=useState(0),[tab,T]=useState(0);
   const [reviewId,setReviewId]=useState(0),[alerts,setAlerts]=useState(0);
   useEffect(()=>{
     if(!db||!user){setAlerts(0);return}
@@ -93,7 +94,7 @@ export default function Home() {
     I(k.destination_id-1);open("detail");setReviewId(id);switchTab(3)
   }
   const sections=[["home","Trang chủ"],["explore","Khám phá"],["atlas","Atlas"],["compare","So sánh"],["plan","Lên lịch"],["community","Cộng đồng"],["journey","Của tôi"],["crew","Ghép đội"]];
-  const [page,setPage]=useState(0),[tab,T]=useState(0);
+
   function go(n:number){
     if(n===0)clear();
     if(location.hash!=="#"+sections[n][0])window.history.pushState(null,"","#"+sections[n][0]);

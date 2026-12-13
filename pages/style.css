@@ -705,3 +705,18 @@ dialog.authTT{width:min(94vw,460px);padding:26px;border:0;max-height:92dvh;box-s
 .pair.multiTT dd{text-align:right}
 .pair.multiTT button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:760px){.guideTT,.dispatchTT{grid-template-columns:1fr;gap:10px}.guideTT>div{grid-column:auto}.guideTT button{padding:14px 18px}.guideTT button b{margin-top:4px}.factsTT div{padding:7px}.factsTT b{font-size:14px}.siteTop nav>div{gap:19px}.trayTT select{max-width:100%}.fieldTT{padding:12px}}
+
+.ttBook{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:20px 0;border:9px solid #17463c;border-radius:20px;background:#17463c;box-shadow:0 12px 24px #18382c26}
+.ttBook>div{display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:24px 14px;border-radius:11px;background:linear-gradient(90deg,#fff9e9 88%,#e4d9bd);color:#544831;overflow-wrap:anywhere}
+.ttBook>div+div{background:linear-gradient(90deg,#ded1b3,#fff9e9 12%)}
+.ttBook small{font:600 11px/1.5 system-ui;letter-spacing:1.4px;color:inherit}
+.ttInk{display:flex;flex-direction:column;align-items:center;justify-content:center;border:6px double currentColor;border-radius:50%;width:min(220px,100%);aspect-ratio:1;margin:22px 0;transform:rotate(-9deg);padding:14px;outline:1px dashed currentColor;outline-offset:4px;font:700 16px/1.25 system-ui;text-transform:uppercase}
+.ttInk b{font-size:18px;max-width:100%}.ttInk span{border-top:2px solid;margin-top:6px;padding-top:4px;font:600 14px monospace}
+.ttPrints{display:flex;gap:5px;width:100%;margin-top:25px}
+.ttPrints figure{display:grid;align-items:center;justify-items:center;margin:0;background:white;padding:7px;flex:1;min-width:0;box-shadow:0 3px 9px #4c321a33;transform:rotate(-5deg)}
+.ttPrints figure+figure{transform:rotate(6deg)}
+.ttPrints figure img{width:100%;height:134px;object-fit:contain}
+.ttPrints figcaption{font:13px/2 system-ui}
+.ttBook p{white-space:pre-wrap;max-width:100%}.ttBook button{font-weight:bold;text-decoration:underline;color:#195544}
+.ttPass input,.ttPass textarea{max-width:100%;width:100%;display:block}
+@media(max-width:710px){.ttBook{grid-template-columns:100%}.ttBook>div+div{background:linear-gradient(#ded1b3,#fff9e9 12%)}}

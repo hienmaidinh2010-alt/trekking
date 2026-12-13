@@ -534,7 +534,7 @@ export default function Home() {
           ))}
         </div>}
 </>}
-{page===7&&<div className="workspaceTT"><Crew key={user?.id||"guest"} db={db} user={user} login={()=>open("auth")}/></div>}
+{page===7&&<div className="workspaceTT"><Crew book={()=>go(6)} key={user?.id||"guest"} db={db} user={user} login={()=>open("auth")}/></div>}
 {page>=4&&page<=6&&<div className={"workspaceTT p"+page}>
 {(page===6||page===4)&&<div className="tripbar"><button className="green" onClick={()=>go(page===6?4:6)}>{page===6?"Lên kế hoạch":"Chuyến đã lưu"}</button><button onClick={()=>open("diary")}><BookOpen/>Nhật ký riêng</button><button onClick={()=>{clear();O(true);go(1)}}><Heart/>Cung đã lưu ({saved.length})</button></div>}
 <Trips key={page+(user?.id||"guest")} chosenDay="" scope={user?.id||"guest"} initial={matched[0]?.id||packs[0].id} mode={page===4?"plan":page===5?"feed":"passport"} packs={packs} posts={rows} visit={visit}/>

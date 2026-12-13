@@ -1,3 +1,4 @@
+import Passport from "./Passport";
 import {Field,Specs} from "./Field";
 import {Dates,Outlook,fits} from "./Outlook";
 import {useEffect,useState} from "react";
@@ -73,9 +74,8 @@ export function Trips({guests=1,mode,packs,posts,visit,initial,scope,chosenDay}:
      <button className="green">Lưu kế hoạch</button><button type="button" onClick={()=>edit(null)}>Quay lại</button><p role="alert">{error}</p></form></div>
  }
  return <div className="tt"><h2>Hộ chiếu trekking</h2>
- <div className="trip"><strong><Mountain/>{count} / {trails.length} đỉnh</strong><progress max={trails.length} value={count}/><p>{done.length} chuyến hoàn thành · {count>=10?"Nhà thám hiểm":count>=3?"Người băng rừng":count?"Dấu chân đầu tiên":"Chờ dấu chân đầu tiên"}</p>
- {done.length>0 && <p>Đỉnh cao nhất · {Math.max(...done.map(p=>trails[find(p).destination_id-1].h))} m</p>}</div>
- <p>Lịch cá nhân lưu trên trình duyệt này. Thành tích do bạn tự đánh dấu.</p>
+ <Passport scope={scope} completed={done.map(x=>({id:x.id,name:trails[find(x).destination_id-1].name,date:x.date}))}/>
+ <h3>Kế hoạch của tôi</h3>
  <button className="green" onClick={()=>start(packs[0])}><CalendarDays/>Tạo chuyến đi</button><p role="alert">{error}</p>
  {[...plans].sort((a,b)=>a.date.localeCompare(b.date)).map(p=>{const k=find(p);return <div key={p.id} className="trip"><button onClick={()=>visit(k.destination_id)}>{k.peak_name} ↗</button>
  <p>{p.date} · {p.people} người · {money(amount(p))}</p><p>{k.operator} · Hành trang {p.items.length}/{items.length}</p>

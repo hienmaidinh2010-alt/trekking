@@ -1,3 +1,5 @@
+import {weeklyDay,allows,choices} from "./dates.mjs";
+import catalog from "../catalog.json";
 import {useEffect,useState} from "react";
 import {Sun,Moon,CloudSun,CloudMoon,Cloud,CloudFog,CloudRain,CloudSnow,CloudLightning,Wind,Droplets,CalendarDays} from "lucide-react";
 import trails from "../trails.json";
@@ -9,35 +11,27 @@ function fmt(date:string){
  const d=new Date(date+"T00:00:00Z");
  return (d.getUTCDay()?"T"+(d.getUTCDay()+1):"CN")+" · "+date.slice(8)+"/"+date.slice(5,7)
 }
-export function recurring(id:number){
- if([3,11,12,13,14,15,22,24].includes(id))return 4;
- if([1,2,4,5,6,7,8,9,10,16,23,25,26,27].includes(id))return 5;
- return 0
-}
-export function fits(id:number,date:string){
- const wd=new Date(date+"T00:00:00Z").getUTCDay();
- return id===30?wd===0||wd===6:!recurring(id)||wd===recurring(id)
-}
+const scheduleFor=(id:number)=>catalog.packages.find(p=>p.id===id)?.schedule||"";
+export function recurring(id:number){return weeklyDay(scheduleFor(id))}
+export function fits(id:number,date:string){return allows(scheduleFor(id),date)}
 export function Dates({id,value,pick}:{id:number,value?:string,pick:(day:string)=>void}){
  const [page,set]=useState(0),[ready,mount]=useState(false);
  useEffect(()=>mount(true),[]);
  const weekday=recurring(id);
- const first=id===30?(6-new Date(iso(1)).getUTCDay()+7)%7+1:weekday?(weekday-new Date(iso(1)).getUTCDay()+7)%7+1:1;
- const step=weekday?7:1;
- useEffect(()=>{
-   if(value){const offset=(Date.parse(value)-Date.parse(iso(first)))/86400000;
-    if(id===30){const j=Array.from({length:180},(_,i)=>iso(i+1)).filter(v=>fits(id,v)).indexOf(value);if(j>=0&&j<48)set(Math.floor(j/8))}else if(offset>=0 && offset<step*48)set(Math.floor(offset/(step*8)))}
- },[value,id]);
+ const start=iso();
+ const dates=choices(scheduleFor(id),start);
+ const index=dates.indexOf(value||"");
+ useEffect(()=>set(index<0?0:Math.floor(index/8)),[index,id]);
  if(!ready)return null;
  return <div className="depart">
  <div className="rowtt"><CalendarDays size={18}/>{id===30?"Cuối tuần dự kiến · Chưa xác nhận chỗ":weekday?"Lịch dự kiến · tối thứ "+(weekday+1):"Ngày muốn đi"}</div>
  <div className="dates">{Array.from({length:8},(_,i)=>{
- const day=id===30?Array.from({length:180},(_,j)=>iso(j+1)).filter(v=>fits(id,v))[page*8+i]:iso(first+(page*8+i)*step);
+ const day=dates[page*8+i];
  return <button key={day} type="button" title={day} aria-pressed={value===day} onClick={()=>pick(day)}>{fmt(day)}</button>})}</div>
  <div className="rowtt"><button type="button" disabled={!page} onClick={()=>set(page-1)}>← Trước</button>
  <button type="button" disabled={page>=5} onClick={()=>set(page+1)}>Sau →</button></div>
- <div className="hint">{id===30?"Giá ghép từ 5 khách. Cần hỏi nhà tour về chỗ trống.":weekday?"Theo lịch tuần của nhà tour trong mùa. Cần xác nhận ngày và chỗ trống.":"Nhà tour chưa công bố lịch cụ thể. Các ngày này chỉ để bạn lên kế hoạch."}</div>
- {value && weekday!==0 && new Date(value).getUTCDay()!==weekday && <p>Ngày bạn chọn khác lịch tuần. Hãy hỏi nhà tour về chuyến riêng.</p>}
+ <div className="hint">{id===30?"Giá ghép từ 5 khách. Cần hỏi nhà tour về chỗ trống.":weekday?"Ngày gợi ý theo lịch tuần. Cần xác nhận mùa hoạt động và chỗ trống.":"Nhà tour chưa công bố lịch cụ thể. Các ngày này chỉ để bạn lên kế hoạch."}</div>
+ {value && !fits(id,value) && <p>Ngày bạn chọn khác lịch tuần. Hãy hỏi nhà tour về chuyến riêng.</p>}
  </div>
 }
 type Current={temperature_2m:number,wind_speed_10m:number,time:string,weather_code?:number,is_day?:number,relative_humidity_2m?:number};

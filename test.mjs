@@ -65,3 +65,19 @@ assert(searchIds("pu ta leng").includes(14));
 assert(searchIds("Ba Den").includes(31));
 assert.equal(searchIds("").length,offersForSearch.length);
 assert(!searchIds("ta chi nhu tram tau").includes(7));
+
+import {choices,allows,weeklyDay} from "./components/dates.mjs";
+for(const p of offersForSearch){
+ const dates=choices(p.schedule,"2026-12-12");
+ assert.equal(new Set(dates).size,48);
+ assert(dates.every(d=>allows(p.schedule,d)&&d>"2026-12-12"));
+}
+for(const id of [27,28]){
+ const p=offersForSearch.find(x=>x.id===id);
+ assert.equal(weeklyDay(p.schedule),5);
+ assert.equal(p.departure,"Hà Nội");
+ assert.equal(choices(p.schedule,"2026-12-13")[0],"2026-12-18");
+}
+assert.equal(choices("Cuối tuần","2026-12-12")[0],"2026-12-13");
+assert(!allows(null,"2027-02-29"));
+assert.equal(choices(null,"2026-12-31")[0],"2027-01-01");

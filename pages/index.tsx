@@ -66,7 +66,7 @@ export default function Home() {
   const [activePack,setPack]=useState(0),[origin,setOrigin]=useState(""),[guests,setGuests]=useState(1),[compareIds,setCompare]=useState<number[]>([]);
   const packs=packages(offers);
   const levels=["Dễ","Trung bình","Khó","Rất khó"];
-  const origins=["Hà Nội","Huế","Đà Nẵng","Đà Lạt","TP.HCM"];
+  const origins=["Hà Nội","Sa Pa","Huế","Đà Nẵng","Đà Lạt","TP.HCM"];
   const originPicker=<select aria-label="Nơi khởi hành" value={origin} onChange={e=>setOrigin(e.target.value)}><option value="">Nơi khởi hành</option>{origins.map(n=><option key={n}>{n}</option>)}</select>;
   const matched=packs.filter(p=>matchesQuery(q,trails[p.destination_id-1],p)&&(!days || p.days===+days) && (!budget || p.quote.price<=+budget) && (!origin||p.departure?.includes(origin)) && (!level || (level==="unknown"?!p.difficulty:p.difficulty===level)) && (!tag || p.tags?.includes(tag)));
   const t = trails[idx],

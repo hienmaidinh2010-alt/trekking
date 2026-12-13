@@ -33,7 +33,7 @@ export function Insights({rating,ids,setIds,guests,G,showOffer,list,packs,visit,
  {Math.max(ids.length,selected.length)<5&&available.length>0&&<select aria-label="Thêm tour" value="" onChange={e=>setIds([...new Set([...selected.map(p=>p.id),+e.target.value,...ids])].slice(0,5))}><option value="">+ Thêm gói để so sánh</option>{available.map(p=><option value={p.id} key={p.id}>{packageName(p)} · {money(p.quote.price)}</option>)}</select>}
  {valid.length>1&&<b>Chênh lệch giá tham khảo {money(delta)} / nhóm</b>}
  </div>
- <p>{selected.length>1&&!same?"Các gói khác cung. ":""}Chưa cộng thuế và phụ phí ngoài giá công bố. Gói không đủ số khách được loại khỏi phép tính.</p>
+ <p>{selected.length>1&&!same?"Các gói khác cung. ":""}Tạm tính theo giá công bố. Kiểm tra VAT và phụ phí từng gói. Gói không đủ số khách được loại khỏi phép tính.</p>
  <div className="pair multiTT">{selected.map((p,i)=><div key={p.id}>
  {selected.length>2&&<button onClick={()=>setIds(ids.filter(id=>id!==p.id))}>Bỏ gói ×</button>}
  <select aria-label={"Tour "+(i+1)} value={p.id} onChange={e=>change(i,+e.target.value)}>{rows.map(r=><option disabled={selected.includes(r)&&r!==p} value={r.id} key={r.id}>{packageName(r)} · {money(r.quote.price)}</option>)}</select>

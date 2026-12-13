@@ -490,10 +490,22 @@ export default function Home() {
 <div className="finderTT">{page!==3&&<><button aria-pressed={page===1} onClick={()=>go(1)}>Danh sách</button><button aria-pressed={page===2} onClick={()=>go(2)}>Bản đồ</button></>}<details><summary>Chọn độ khó thế nào?</summary><p>Quy đổi theo nhà tour · Dễ (2/5), Trung bình (3/5), Khó (4/5 hoặc trung bình đến khó), Rất khó (5/5). Chưa xếp loại nghĩa là thiếu dữ liệu. Xem cả thời gian đi và tổng leo lên trước khi chọn.</p></details></div>
 {page===2&&visible.length>0&&<><Globe key={region+area} list={visible} packs={matched} visit={visit}/><button className="green moreTT" onClick={()=>go(3)}>So sánh các cung đang lọc <ArrowRight/></button></>}
 {page===3&&visible.length>0&&<Insights rating={serviceStars} ids={compareIds} setIds={setCompare} guests={guests} G={setGuests} showOffer={id=>{const p=packs.find(k=>k.id===id);if(p){visit(p.destination_id);setPack(id);setReviewId(id);switchTab(1)}}} comments={id=>rows.filter(e=>["review","comment"].includes(e.kind)&&e.trail===packs.find(p=>p.id===id)?.destination_id&&e.body.startsWith(label(id))).map(e=>e.body.slice(label(id).length))} review={review} choose={(id,people)=>{setGuests(people);chooseDay("");setPack(id);const k=packs.find(p=>p.id===id)!;I(k.destination_id-1);plan(id);open("plan")}} list={visible} packs={matched} visit={visit}/>}
-        {!visible.length && (
-          <p>
-            {page===3||origin||days||budget||level||tag?"Chưa tìm thấy gói khớp tất cả điều kiện.":"Chưa có điểm đến phù hợp."} {level&&<button className="reviewCTA" onClick={()=>setLevel("")}>Bỏ riêng độ khó, giữ các lựa chọn khác</button>}{origin&&<button onClick={()=>setOrigin("")}>Tìm cả các điểm đón khác</button>}<button onClick={clear}>Xem tất cả</button>
-          </p>
+        {!visible.length && (<>
+          <p role="status">
+            {page===3||origin||days||budget||level||tag?"Chưa tìm thấy gói khớp tất cả điều kiện.":"Chưa có điểm đến phù hợp."} </p>
+          <div className="finderTT">
+          {q&&<button onClick={()=>Q("")}>Bỏ từ khóa</button>}
+          {only&&<button onClick={()=>O(false)}>Tìm ngoài mục yêu thích</button>}
+          {level&&<button onClick={()=>setLevel("")}>Bỏ độ khó</button>}
+          {days&&<button onClick={()=>setDays("")}>Bỏ số ngày</button>}
+          {budget&&<button onClick={()=>setBudget("")}>Bỏ giới hạn giá</button>}
+          {tag&&<button onClick={()=>setTag("")}>Bỏ trải nghiệm</button>}
+          {high&&<button onClick={()=>H("")}>Bỏ độ cao</button>}
+          {origin&&<button onClick={()=>setOrigin("")}>Bỏ điểm đón</button>}
+          {area&&<button onClick={()=>A("")}>Bỏ khu vực</button>}
+          {region&&<button onClick={()=>{A("");setRegion("")}}>Tìm toàn quốc</button>}
+          <button onClick={clear}>Xem tất cả</button></div>
+          </>
         )}
         {page===1&&<div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((a) => (
@@ -518,8 +530,10 @@ export default function Home() {
                     {a.h.toLocaleString("vi-VN")} m
                   </span>
                   {matched.filter(p=>p.destination_id===a.id).slice(0,1).map(p=><div className="quote" key={p.id}>
-                  <div>{[p.days && p.days+" ngày",p.difficulty||"Chưa xếp độ khó",p.km&&p.km+" km",p.tags?.split(" · ")[0]].filter(Boolean).join(" · ")}</div>
-                  <b>Từ {p.quote.price.toLocaleString("vi-VN")} ₫</b></div>)}
+                  <div>{p.operator} · {p.departure||"Hỏi điểm đón"}</div>
+                  <div>{[p.days && p.days+" ngày"+(p.nights?" "+p.nights+" đêm":""),p.difficulty||"Chưa xếp độ khó",p.km&&p.km+" km",p.tags?.split(" · ")[0]].filter(Boolean).join(" · ")}</div>
+                  <b>Từ {p.quote.price.toLocaleString("vi-VN")} ₫/người</b>
+                  {p.id===30?<div>Áp dụng từ 5 khách · Đã gồm VAT</div>:p.id===29?<div>Chưa gồm VAT</div>:null}</div>)}
                   {!packs.some(p=>p.destination_id===a.id)&&<div className="quote">Điểm tham khảo · Chưa có giá tour</div>}{score(a.id)}
                 </div>
               </button>

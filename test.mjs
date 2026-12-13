@@ -102,3 +102,10 @@ assert.equal(budgetError(budgetCase),"");
 for(const change of [{people:4},{people:5.5},{people:101},{gear:-1},{extra:1.5},{porter:100000001}])assert(budgetError({...budgetCase,...change}));
 assert.equal(calendarEnd("2026-12-31",2,3),"2027-01-04");
 assert.equal(calendarEnd("2026-12-31",2,1),"2027-01-02");
+
+assert(searchIds("Fansipan 2 ngày 1 đêm").includes(17));
+assert(!searchIds("Fansipan 2 ngày 1 đêm").includes(25));
+assert(searchIds("Fansipan 2N 3Đ").includes(25));
+assert(searchIds("Bà Đen Sài Gòn").includes(31));
+assert(searchIds("HCM Bà Đen").includes(32));
+assert(searchIds("fansipan sapa").includes(18));

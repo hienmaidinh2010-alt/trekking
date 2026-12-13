@@ -35,7 +35,7 @@ function calendar(p:Trip,k:Pack){
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/calendar"}));a.download="TrekTales.ics";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 }
 export type EstimateDraft=Pick<Trip,"pack"|"people"|"extra"|"porter"|"gear"|"items">;
-export function Trips({draft,back,guests=1,mode,packs,posts,visit,initial,scope,chosenDay}:{draft?:EstimateDraft,back?:(preview:{id:number,day:string},draft:EstimateDraft)=>void,guests?:number,chosenDay:string,mode:string,packs:Pack[],posts:Post[],visit:(id:number)=>void,initial:number,scope:string}){
+export function Trips({draft:previousEstimate,back,guests=1,mode,packs,posts,visit,initial,scope,chosenDay}:{draft?:EstimateDraft,back?:(preview:{id:number,day:string},draft:EstimateDraft)=>void,guests?:number,chosenDay:string,mode:string,packs:Pack[],posts:Post[],visit:(id:number)=>void,initial:number,scope:string}){
  const key="trek.plans.v1."+scope;
  const [notice,notify]=useState("");
  const [loaded,setLoaded]=useState(false);
@@ -44,7 +44,7 @@ export function Trips({draft,back,guests=1,mode,packs,posts,visit,initial,scope,
  function save(next:Trip[],message=""){
    if(!loaded){warn("Chưa đọc được kế hoạch cũ. Tải lại trang trước khi lưu.");return}try{localStorage.setItem(key,JSON.stringify(next));set(next);edit(null);warn("");notify(message)}catch{warn("Chưa lưu được. Hãy kiểm tra dung lượng trình duyệt.")}
  }
- function start(k:Pack){notify("");warn("");edit({id:crypto.randomUUID(),pack:k.id,date:mode==="plan"?chosenDay:"",...estimateInputs(draft,k.id,guests),price:k.quote.price,done:false})}
+ function start(k:Pack){notify("");warn("");edit({id:crypto.randomUUID(),pack:k.id,date:mode==="plan"?chosenDay:"",...estimateInputs(previousEstimate,k.id,guests),price:k.quote.price,done:false})}
  useEffect(()=>{if(mode==="plan")start(packs.find(p=>p.id===initial) || packs[0])},[mode,initial]);
  const find=(p:Trip)=>packs.find(k=>k.id===p.pack)!;
  const done=plans.filter(p=>p.done&&find(p));

@@ -48,3 +48,7 @@ await db.exec("set role anon");
 await assert.rejects(db.query("select * from trek_messages"));
 await db.close();
 console.log("RLS and constraints OK");
+
+const summits=JSON.parse(read("trails.json","utf8"));
+assert.equal(new Set(summits.map(({x,y})=>[x,y].join(","))).size,summits.length,"Duplicate terrain centers");
+for(const t of summits)assert(t.x>8&&t.x<24&&t.y>102&&t.y<110&&t.coordinateSource.startsWith("https://"),t.name);

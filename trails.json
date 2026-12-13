@@ -5,10 +5,11 @@
     "name": "Fansipan",
     "area": "Sa Pa",
     "h": 3143,
-    "x": 22.33556,
-    "y": 103.84194,
+    "x": 22.30336,
+    "y": 103.775239,
     "img": 3,
-    "source": "https://en.wikipedia.org/wiki/Sa_Pa"
+    "source": "https://en.wikipedia.org/wiki/Sa_Pa",
+    "coordinateSource": "https://www.peakbagger.com/peak.aspx?pid=10961"
   },
   {
     "region": "Tây Bắc",
@@ -16,10 +17,11 @@
     "name": "Pusilung",
     "area": "Mường Tè",
     "h": 3083,
-    "x": 22.53694,
-    "y": 102.60944,
+    "x": 22.62636,
+    "y": 102.78768,
     "img": 4,
-    "source": "https://en.wikipedia.org/wiki/Mường_Tè"
+    "source": "https://en.wikipedia.org/wiki/Mường_Tè",
+    "coordinateSource": "https://mapcarta.com/15481484"
   },
   {
     "region": "Tây Bắc",
@@ -27,10 +29,11 @@
     "name": "Putaleng",
     "area": "Tam Đường",
     "h": 3049,
-    "x": 22.329,
-    "y": 103.623,
+    "x": 22.42278,
+    "y": 103.60333,
     "img": 1,
-    "source": "https://vi.wikipedia.org/wiki/Tam_Đường"
+    "source": "https://vi.wikipedia.org/wiki/Tam_Đường",
+    "coordinateSource": "https://www.decathlon.vn/blog/cac-dinh-nui-cao-tren-2000m-o-viet-nam"
   },
   {
     "region": "Tây Bắc",
@@ -38,10 +41,11 @@
     "name": "Ky Quan San",
     "area": "Bát Xát",
     "h": 3046,
-    "x": 22.5,
-    "y": 103.75,
+    "x": 22.507193,
+    "y": 103.587492,
     "img": 5,
-    "source": "https://en.wikipedia.org/wiki/Bát_Xát_district"
+    "source": "https://en.wikipedia.org/wiki/Bát_Xát_district",
+    "coordinateSource": "https://combodulichsapa.vn/tour-trekking-leo-nui-ky-quan-san-bach-moc-luong-tu"
   },
   {
     "region": "Tây Bắc",
@@ -49,10 +53,11 @@
     "name": "Khang Su Văn",
     "area": "Phong Thổ",
     "h": 3012,
-    "x": 22.5,
-    "y": 103.417,
+    "x": 22.75367,
+    "y": 103.43986,
     "img": 0,
-    "source": "https://en.wikipedia.org/wiki/Phong_Thổ_district"
+    "source": "https://en.wikipedia.org/wiki/Phong_Thổ_district",
+    "coordinateSource": "https://uptrail.vn/tour/khang-su-van/?booking=1"
   },
   {
     "region": "Tây Bắc",
@@ -60,10 +65,11 @@
     "name": "Tả Liên Sơn",
     "area": "Tam Đường",
     "h": 2996,
-    "x": 22.329,
-    "y": 103.623,
+    "x": 22.462806,
+    "y": 103.556,
     "img": 2,
-    "source": "https://vi.wikipedia.org/wiki/Tam_Đường"
+    "source": "https://vi.wikipedia.org/wiki/Tam_Đường",
+    "coordinateSource": "https://vnexpress.net/lich-trinh-goi-y-chinh-phuc-nui-ta-lien-3336315.html"
   },
   {
     "region": "Tây Bắc",
@@ -71,10 +77,11 @@
     "name": "Tà Chì Nhù",
     "area": "Trạm Tấu",
     "h": 2979,
-    "x": 21.5,
-    "y": 104.417,
+    "x": 21.571,
+    "y": 104.307,
     "img": 3,
-    "source": "https://en.wikipedia.org/wiki/Trạm_Tấu_district"
+    "source": "https://en.wikipedia.org/wiki/Trạm_Tấu_district",
+    "coordinateSource": "https://www.peakbagger.com/peak.aspx?pid=12933"
   },
   {
     "region": "Tây Bắc",
@@ -82,10 +89,11 @@
     "name": "Pờ Ma Lung",
     "area": "Phong Thổ",
     "h": 2967,
-    "x": 22.5,
-    "y": 103.417,
+    "x": 22.626944,
+    "y": 103.486111,
     "img": 1,
-    "source": "https://en.wikipedia.org/wiki/Phong_Thổ_district"
+    "source": "https://en.wikipedia.org/wiki/Phong_Thổ_district",
+    "coordinateSource": "https://www.idialy.com/2025/05/20-dinh-nui-cao-tren-2000m-viet-nam.html"
   },
   {
     "region": "Tây Bắc",
@@ -93,10 +101,11 @@
     "name": "Nhìu Cồ San",
     "area": "Bát Xát",
     "h": 2965,
-    "x": 22.5,
-    "y": 103.75,
+    "x": 22.58382,
+    "y": 103.5834,
     "img": 4,
-    "source": "https://en.wikipedia.org/wiki/Bát_Xát_district"
+    "source": "https://en.wikipedia.org/wiki/Bát_Xát_district",
+    "coordinateSource": "https://uptrail.vn/tour/nhiu-co-san/?book=1&departure=2888"
   },
   {
     "region": "Tây Bắc",
@@ -104,10 +113,11 @@
     "name": "Chung Nhía Vũ",
     "area": "Phong Thổ",
     "h": 2918,
-    "x": 22.5,
-    "y": 103.417,
+    "x": 22.613333,
+    "y": 103.503889,
     "img": 5,
-    "source": "https://en.wikipedia.org/wiki/Phong_Thổ_district"
+    "source": "https://en.wikipedia.org/wiki/Phong_Thổ_district",
+    "coordinateSource": "https://www.idialy.com/2025/05/20-dinh-nui-cao-tren-2000m-viet-nam.html"
   },
   {
     "region": "Tây Bắc",
@@ -115,10 +125,11 @@
     "name": "Phu Sa Phìn",
     "area": "Trạm Tấu",
     "h": 2868,
-    "x": 21.5,
-    "y": 104.417,
+    "x": 21.40898,
+    "y": 104.32586,
     "img": 0,
-    "source": "https://en.wikipedia.org/wiki/Trạm_Tấu_district"
+    "source": "https://en.wikipedia.org/wiki/Trạm_Tấu_district",
+    "coordinateSource": "https://uptrail.vn/tour/phu-sa-phin/?book=1&departure=19336"
   },
   {
     "region": "Tây Bắc",
@@ -126,10 +137,11 @@
     "name": "Lùng Cúng",
     "area": "Mù Cang Chải",
     "h": 2913,
-    "x": 21.84694,
-    "y": 104.09167,
+    "x": 21.902614,
+    "y": 104.230731,
     "img": 1,
-    "source": "https://en.wikipedia.org/wiki/M%C3%B9_Cang_Ch%E1%BA%A3i"
+    "source": "https://en.wikipedia.org/wiki/M%C3%B9_Cang_Ch%E1%BA%A3i",
+    "coordinateSource": "https://www.traveloka.com/vi-vn/explore/destination/lung-cung-mu-cang-chai/58133"
   },
   {
     "region": "Tây Bắc",
@@ -137,10 +149,11 @@
     "name": "Lảo Thẩn",
     "area": "Bát Xát",
     "h": 2860,
-    "x": 22.5,
-    "y": 103.75,
+    "x": 22.61042,
+    "y": 103.686535,
     "img": 2,
-    "source": "https://en.wikipedia.org/wiki/Bát_Xát_district"
+    "source": "https://en.wikipedia.org/wiki/Bát_Xát_district",
+    "coordinateSource": "https://vnexpress.net/lich-trinh-trekking-va-san-may-o-nui-lao-than-3328780-p2.html"
   },
   {
     "region": "Tây Bắc",
@@ -148,10 +161,11 @@
     "name": "Đỉnh Sa Mu",
     "area": "Bắc Yên",
     "h": 2756,
-    "x": 21.24611,
-    "y": 104.43417,
+    "x": 21.354444,
+    "y": 104.430278,
     "img": 3,
-    "source": "https://en.wikipedia.org/wiki/B%E1%BA%AFc_Y%C3%AAn"
+    "source": "https://en.wikipedia.org/wiki/B%E1%BA%AFc_Y%C3%AAn",
+    "coordinateSource": "https://www.idialy.com/2025/05/20-dinh-nui-cao-tren-2000m-viet-nam.html"
   },
   {
     "region": "Tây Bắc",
@@ -159,10 +173,11 @@
     "name": "Ngũ Chỉ Sơn",
     "area": "Tam Đường",
     "h": 2858,
-    "x": 22.329,
-    "y": 103.623,
+    "x": 22.40997,
+    "y": 103.74222,
     "img": 4,
-    "source": "https://vi.wikipedia.org/wiki/Tam_Đường"
+    "source": "https://vi.wikipedia.org/wiki/Tam_Đường",
+    "coordinateSource": "https://uptrail.vn/tour/ngu-chi-son/?book=1&departure=2844"
   },
   {
     "region": "Tây Bắc",
@@ -170,10 +185,11 @@
     "name": "Nam Kang Ho Tao",
     "area": "Văn Bàn",
     "h": 2881,
-    "x": 22.09778,
-    "y": 104.35913,
+    "x": 22.1484,
+    "y": 103.99749,
     "img": 0,
-    "source": "https://en.wikipedia.org/wiki/V%C4%83n_B%C3%A0n"
+    "source": "https://en.wikipedia.org/wiki/V%C4%83n_B%C3%A0n",
+    "coordinateSource": "https://mapcarta.com/15492542"
   },
   {
     "region": "Đông Bắc",
@@ -181,10 +197,11 @@
     "name": "Yên Tử",
     "area": "Uông Bí · Quảng Ninh",
     "h": 1068,
-    "x": 21.1617,
-    "y": 106.7171,
+    "x": 21.16,
+    "y": 106.714,
     "img": 4,
-    "source": "https://en.wikipedia.org/wiki/Y%C3%AAn_T%E1%BB%AD_Mountain"
+    "source": "https://en.wikipedia.org/wiki/Y%C3%AAn_T%E1%BB%AD_Mountain",
+    "coordinateSource": "https://govietnam.travel/destination/yen-tu-scenic-mountain-pagoda-complex/"
   },
   {
     "region": "Miền Trung",
@@ -192,10 +209,11 @@
     "name": "Bạch Mã",
     "area": "Phú Lộc · Huế",
     "h": 1450,
-    "x": 16.2,
-    "y": 107.86667,
+    "x": 16.199639,
+    "y": 107.857444,
     "img": 5,
-    "source": "https://govietnam.travel/destination/bach-ma-national-park/"
+    "source": "https://govietnam.travel/destination/bach-ma-national-park/",
+    "coordinateSource": "https://mbd-db.osu.edu/hol/localities/17b8861e-bd09-47ea-b0c9-ebcf9e4023f5?search_type=fast"
   },
   {
     "region": "Tây Nguyên",
@@ -203,10 +221,11 @@
     "name": "Ngọc Linh",
     "area": "Khối núi Ngọc Linh · Kon Tum – Quảng Nam",
     "h": 2598,
-    "x": 15.06917,
-    "y": 107.975,
+    "x": 15.069027,
+    "y": 107.97532,
     "img": 0,
-    "source": "https://en.wikipedia.org/wiki/Ng%E1%BB%8Dc_Linh"
+    "source": "https://en.wikipedia.org/wiki/Ng%E1%BB%8Dc_Linh",
+    "coordinateSource": "https://www.peakbagger.com/peak.aspx?pid=10963"
   },
   {
     "region": "Tây Nguyên",
@@ -214,10 +233,11 @@
     "name": "Lang Biang",
     "area": "Đà Lạt · Lâm Đồng",
     "h": 2167,
-    "x": 12.008665,
-    "y": 108.41904,
+    "x": 12.047222,
+    "y": 108.440556,
     "img": 1,
-    "source": "https://dalatdiary.com/vn/leo-nui-langbiang/"
+    "source": "https://dalatdiary.com/vn/leo-nui-langbiang/",
+    "coordinateSource": "https://www.peakbagger.com/peak.aspx?pid=-72361"
   },
   {
     "region": "Đông Nam Bộ",
@@ -225,10 +245,11 @@
     "name": "Bà Đen",
     "area": "Tây Ninh",
     "h": 996,
-    "x": 11.367,
-    "y": 106.167,
+    "x": 11.38238,
+    "y": 106.17022,
     "img": 2,
-    "source": "https://en.wikipedia.org/wiki/Black_Virgin_Mountain"
+    "source": "https://en.wikipedia.org/wiki/Black_Virgin_Mountain",
+    "coordinateSource": "https://mapcarta.com/vi/15528496"
   },
   {
     "region": "Đông Nam Bộ",
@@ -236,10 +257,11 @@
     "name": "Bà Rá",
     "area": "Phước Long · Đồng Nai",
     "h": 723,
-    "x": 11.817,
-    "y": 107.001,
+    "x": 11.81753,
+    "y": 106.99988,
     "img": 3,
-    "source": "https://dongnai.nssc.gov.vn/nui-ba-ra-phuoc-long/"
+    "source": "https://dongnai.nssc.gov.vn/nui-ba-ra-phuoc-long/",
+    "coordinateSource": "https://mapcarta.com/vi/15522140"
   },
   {
     "region": "Tây Nam Bộ",
@@ -247,9 +269,10 @@
     "name": "Núi Cấm",
     "area": "Tịnh Biên · An Giang",
     "h": 705,
-    "x": 10.483,
-    "y": 104.983,
+    "x": 10.4972,
+    "y": 104.9793,
     "img": 4,
-    "source": "https://csdl.vietnamtourism.gov.vn/dest/?item=4"
+    "source": "https://csdl.vietnamtourism.gov.vn/dest/?item=4",
+    "coordinateSource": "https://mapcarta.com/15470734"
   }
 ]

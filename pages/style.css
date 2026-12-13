@@ -665,3 +665,43 @@ dialog.authTT{width:min(94vw,460px);padding:26px;border:0;max-height:92dvh;box-s
 .opinionsTT button{color:#185443;font-weight:600}
 .pair .green,a.bookTT{white-space:normal;display:inline-flex;justify-content:center;text-decoration:none;max-width:100%}
 @media(max-width:680px){.earthSky canvas{height:500px}.earthSide button>div{min-width:max-content}.pair dl>div{font-size:14px}}
+
+.guideTT,.dispatchTT{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px auto}
+.guideTT>div{grid-column:span 2}
+.guideTT select{align-self:center;min-width:0}
+.guideTT button,.dispatchTT>div{padding:22px;text-align:left;background:#fff;border:1px solid #d9e3d9;border-radius:18px;display:block;min-width:0}
+.guideTT button{font-size:17px;transition:transform .2s}
+.guideTT button:first-of-type{background:#153f33;color:white}
+.guideTT button b{display:block;margin-top:9px;color:#9d4926;font-size:14px}
+.guideTT button:first-of-type b{color:#ffe0aa}
+.guideTT button:hover{transform:translateY(-3px)}
+.guideTT h2{margin:5px 0;font-size:clamp(24px,3vw,38px)}
+.dispatchTT button,.compareLink,.finderTT button{font-weight:600;color:#185443}
+.dispatchTT button{font-size:20px}
+.dispatchTT .fieldTT>h3,.dispatchTT .fieldTT>p{display:none}
+.dispatchTT .fieldTT{padding:0;background:none}
+.trayTT,.finderTT{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:16px 0 22px}
+.trayTT select{max-width:min(100%,330px);text-overflow:ellipsis}
+.trayTT label{white-space:nowrap}
+.finderTT button,.compareLink{border-radius:22px;padding:9px 16px;background:#e4eee3;font-size:14px}
+.finderTT button[aria-pressed=true]{background:#174b39;color:white}
+.finderTT details{font-size:14px;max-width:620px}
+.compareLink{margin:0 16px 16px}
+.specTT,.fieldTT,.prepTT{background:#eff4ec;border-radius:17px;padding:16px;margin:15px 0;line-height:1.6;font-size:14px}
+.specTT p,.fieldTT p{font-size:14px;margin:7px 0}
+.fieldTT h3{margin:0;font-size:20px}
+.fieldRow{border-top:1px solid #cddccc;padding:14px 0 6px;overflow-wrap:anywhere}
+.fieldRow small{color:#954322;font-size:12px;letter-spacing:0}
+.fieldRow a{font-size:13px;text-decoration:underline}
+.factsTT{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0}
+.factsTT div{font-size:12px;padding:10px;background:white;border-radius:10px}
+.factsTT b{display:block;font-size:16px}
+.feedTT>.fieldTT{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px}
+.feedTT>.fieldTT>h3,.feedTT>.fieldTT>p{grid-column:1/-1}
+.feedTT .fieldRow{background:white;padding:16px;border-radius:12px;border:none}
+.pair.multiTT{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(min(346px,89%),1fr);overflow-x:auto;padding:6px 0 18px;scroll-snap-type:x proximity;gap:14px}
+.pair.multiTT>div{grid-column:auto;min-width:0;scroll-snap-align:start}
+.pair.multiTT dl>div{display:flex;min-height:46px;font-size:14px}
+.pair.multiTT dd{text-align:right}
+.pair.multiTT button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:760px){.guideTT,.dispatchTT{grid-template-columns:1fr;gap:10px}.guideTT>div{grid-column:auto}.guideTT button{padding:14px 18px}.guideTT button b{margin-top:4px}.factsTT div{padding:7px}.factsTT b{font-size:14px}.siteTop nav>div{gap:19px}.trayTT select{max-width:100%}.fieldTT{padding:12px}}

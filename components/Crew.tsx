@@ -48,7 +48,7 @@ export default function Crew({db,user,login}:{db:SupabaseClient|null,user:User|n
  <div className="crewFilters"><select aria-label="Chọn cung" value={filter} onChange={e=>F(e.target.value)}><option value="">Tất cả cung đường</option>{trails.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select>
  <select aria-label="Tháng đi" value={day} onChange={e=>D(e.target.value)}><option value="">Tất cả thời gian</option>{months.map(m=><option key={m} value={m}>Tháng {date(m)}</option>)}</select><button className="green" onClick={()=>{switchTo(1);setPublish(true)}}>{me?.seeking?"Sửa tin của tôi":"+ Đăng tin tìm đội"}</button></div>
  {!list.length&&<p>Chưa có ai tìm đội theo lựa chọn này. Bạn có thể đăng lịch của mình trước.</p>}
- <div className="crewFeed">{list.map(p=><div className="crewBox" key={p.id}><div className="noticeTT">{avatar(p)}<b>{p.nickname} đang tìm bạn</b>{!seen.includes(stamp(p))&&<em>Mới</em>}</div><h3>{trails[p.trail!-1]?.name} · {date(p.departure!)}</h3><p>{p.pace} {p.bio&&" · "+p.bio}</p><button className="green" onClick={()=>chat(p.id)}>Nhắn tin</button></div>)}</div></>}
+ <div className="crewFeed">{list.map(p=><div className="crewBox" key={p.id}><div className="noticeTT">{avatar(p)}<b>{p.nickname} đang tìm bạn</b>{!seen.includes(stamp(p))&&<em>Mới</em>}</div><h3>{trails[p.trail!-1]?.name} · {date(p.departure!)}</h3><p>{p.pace} {p.bio&&" · "+p.bio}</p><button className="green" onClick={()=>chat(p.id)}>Nhắn tin</button><button onClick={()=>{chat(p.id);S("Chào bạn, mình muốn tham gia chuyến "+trails[p.trail!-1].name+" ngày "+date(p.departure!)+". Nhóm còn chỗ không?")}}>Soạn lời xin tham gia →</button></div>)}</div></>}
  {ready&&tab===1&&<form className="crewBox" key={me?.id||"new"} onSubmit={async e=>{
  e.preventDefault();if(!db||busy)return;
  const f=new FormData(e.currentTarget),val=(k:string)=>String(f.get(k)||"").trim();
@@ -60,7 +60,7 @@ export default function Crew({db,user,login}:{db:SupabaseClient|null,user:User|n
  await refresh();N(p.seeking?"Đã đăng lịch tìm đội.":"Đã lưu hồ sơ.");if(publish)T(0);else if(peer)T(2);
  }}>
  <label>Tên hiển thị<input name="nick" maxLength={40} required defaultValue={me?.nickname}/></label>
- <label>Giới thiệu<textarea name="bio" placeholder="Kinh nghiệm, điểm xuất phát, sở thích…" maxLength={240} defaultValue={me?.bio}/></label>
+ <label>Giới thiệu và lời rủ<textarea name="bio" placeholder="Ví dụ, xuất phát Hà Nội, đã có 2 người, tìm thêm 3 bạn, đi tour, dự kiến 2 triệu/người…" maxLength={240} defaultValue={me?.bio}/></label>
  <label>Nhịp đi<select name="pace" defaultValue={me?.pace}>{paces.map(s=><option key={s}>{s}</option>)}</select></label>
  <label>Cung muốn đi<select name="trail" defaultValue={me?.trail||filter}><option value="">Chưa chọn</option>{trails.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
  <label>Ngày dự kiến<input type="date" name="date" defaultValue={me?.departure||""}/></label>

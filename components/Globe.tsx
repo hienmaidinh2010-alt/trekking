@@ -86,7 +86,7 @@ export default function Globe({list,packs,visit}:{list:Trail[],packs:ReturnType<
  const edge=left?xx+width:xx;
  ctx.strokeStyle=active?"#ffcf88":"#cceade80";ctx.lineWidth=active?2:.8;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(edge,yy);ctx.stroke();
  ctx.fillStyle=active?"#ffe0a6":"#0a2937ed";ctx.beginPath();ctx.roundRect(xx,yy-step*.45,width,step*.9,5);ctx.fill();
- ctx.fillStyle=active?"#193a36":"#e9f6ed";ctx.fillText(String(i+1).padStart(2,"0")+"  "+(active?t.name:a.area.split(" · ")[0]),xx+6,yy+4,width-12);
+ ctx.fillStyle=active?"#193a36":"#e9f6ed";ctx.fillText(String(i+1).padStart(2,"0")+"  "+(active?t.name:a.name),xx+6,yy+4,width-12);
  for(let dx=8;dx<width;dx+=14)hits.current.push([xx+dx,yy,i]);
  });
  return;
@@ -94,7 +94,7 @@ export default function Globe({list,packs,visit}:{list:Trail[],packs:ReturnType<
  for(const [x,y,i] of [...hits.current].reverse()){
  const a=rows[i],active=t.area===a.area;
  if(!active&&zoom<12)continue;
- const name=active?t.name:a.area;
+ const name=active?t.name:a.name;
  ctx.font="600 12px Arial";const len=ctx.measureText(name).width+16,xx=clamp(x-len/2,2,w-len-2),yy=y<42?y+14:y-38;
  if(used.some(([l,b,r])=>xx<r&&xx+len>l&&Math.abs(yy-b)<24))continue;
  ctx.fillStyle=active?"#faf5e6":"#082331df";ctx.beginPath();ctx.roundRect(xx,yy,len,22,7);ctx.fill();
@@ -108,7 +108,7 @@ export default function Globe({list,packs,visit}:{list:Trail[],packs:ReturnType<
  const zoomBy=(factor:number)=>{P(false);Z(clamp(zoom*factor,1,360))};
  const toggle=()=>{if(!playing){select(pos,false)}P(!playing)};
  return <div className="earthTT">
- <div className="earthTools"><button aria-pressed={!local} onClick={()=>L(false)}><Globe2/>Địa cầu</button><button aria-pressed={local} onClick={()=>{L(true);P(false)}}><Road/>Bản đồ đường phố</button>{!local&&!failed&&<select aria-label="Lớp bản đồ" value={layer} onChange={e=>{layerSet(e.target.value);P(false);C([106,16.4]);Z(6)}}><option value="height">Độ cao đỉnh</option><option value="price">Giá thấp nhất</option><option value="count">Số gói tour</option></select>}</div>
+ <p>Vị trí đại diện, không phải đường đi GPS. Các cung cùng khu vực dùng chung ghim. Chọn tên trong danh sách để xem từng cung.</p><div className="earthTools"><button aria-pressed={!local} onClick={()=>L(false)}><Globe2/>Toàn cảnh</button><button aria-pressed={local} onClick={()=>{L(true);P(false)}}><Road/>Xem khu vực</button>{!local&&!failed&&<select aria-label="Lớp bản đồ" value={layer} onChange={e=>{layerSet(e.target.value);P(false);C([106,16.4]);Z(6)}}><option value="height">Độ cao đỉnh</option><option value="price">Giá thấp nhất</option><option value="count">Số gói tour</option></select>}</div>
  {local||failed?<>{failed&&<p>Địa cầu chưa tải được. Đang dùng bản đồ khu vực.</p>}<Atlas key={t.id} list={[t,...rows.filter(x=>x!==t)]} visit={visit}/></>:<div className="earthGrid">
  <div className="earthSide"><select aria-label="Sắp xếp cung" value={sort} onChange={e=>{S(e.target.value);P(false)}}><option value="geo">Bắc → Nam · Tây → Đông</option><option value="height">Đỉnh cao nhất trước</option><option value="price">Giá thấp nhất trước</option></select>
  <div ref={side}>{rows.map((a,i)=><button key={a.id} onClick={()=>select(i)} aria-pressed={a.id===t.id}><i style={{background:shade(metric(a))}}/><div>{String(i+1).padStart(2,"0")} · {a.name}<div>{a.area} · {a.h} m</div></div></button>)}</div></div>

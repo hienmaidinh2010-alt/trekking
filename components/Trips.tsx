@@ -1,4 +1,5 @@
-import {Dates,Outlook,recurring} from "./Outlook";
+import {Field,Specs} from "./Field";
+import {Dates,Outlook,fits} from "./Outlook";
 import {useEffect,useState} from "react";
 import catalog from "../catalog.json";
 import prices from "../prices.json";
@@ -12,7 +13,7 @@ export function packages(offers:Offer[]){
     const last=current.get(o.url);
     if(!last || last.day<o.day) current.set(o.url,o);
   }
-  return catalog.packages.map(p=>({...p,quote:current.get(p.tour_url) || prices.find(o=>o.url===p.tour_url)!}))
+  return catalog.packages.map(p=>({...p,difficulty:({"2/5":"Dễ","3/5":"Trung bình","4/5":"Khó","5/5":"Rất khó","Trung bình đến khó":"Khó"} as Record<string,string>)[p.difficulty||""]||p.difficulty,quote:current.get(p.tour_url) || prices.find(o=>o.url===p.tour_url)!}))
     .sort((a,b)=>a.quote.price-b.quote.price);
 }
 type Pack=ReturnType<typeof packages>[number];
@@ -27,14 +28,14 @@ function calendar(p:Trip,k:Pack){
   const text=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Trek Tales//VN","BEGIN:VEVENT","UID:"+p.id+"@trektales","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").split(".")[0]+"Z","DTSTART;VALUE=DATE:"+day(0),"DTEND;VALUE=DATE:"+day(k.days||1),"SUMMARY:Dự kiến đi "+k.peak_name,"URL:"+k.tour_url,"END:VEVENT","END:VCALENDAR",""].join("\r\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/calendar"}));a.download="TrekTales.ics";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 }
-export function Trips({mode,packs,posts,visit,initial,scope,chosenDay}:{chosenDay:string,mode:string,packs:Pack[],posts:Post[],visit:(id:number)=>void,initial:number,scope:string}){
+export function Trips({guests=1,mode,packs,posts,visit,initial,scope,chosenDay}:{guests?:number,chosenDay:string,mode:string,packs:Pack[],posts:Post[],visit:(id:number)=>void,initial:number,scope:string}){
  const key="trek.plans.v1."+scope;
  const [plans,set]=useState<Trip[]>([]),[error,warn]=useState(""),[draft,edit]=useState<Trip|null>(null),[filter,choose]=useState(0);
  useEffect(()=>{try{set(JSON.parse(localStorage.getItem(key)||"[]"))}catch{warn("Không đọc được kế hoạch trên thiết bị.")}},[key]);
  function save(next:Trip[]){
    try{localStorage.setItem(key,JSON.stringify(next));set(next);edit(null);warn("")}catch{warn("Chưa lưu được. Hãy kiểm tra dung lượng trình duyệt.")}
  }
- function start(k:Pack){edit({id:crypto.randomUUID(),pack:k.id,date:mode==="plan"?chosenDay:"",people:1,extra:0,porter:0,gear:0,items:[],price:k.quote.price,done:false})}
+ function start(k:Pack){edit({id:crypto.randomUUID(),pack:k.id,date:mode==="plan"?chosenDay:"",people:guests,extra:0,porter:0,gear:0,items:[],price:k.quote.price,done:false})}
  useEffect(()=>{if(mode==="plan")start(packs.find(p=>p.id===initial) || packs[0])},[mode,initial]);
  const find=(p:Trip)=>packs.find(k=>k.id===p.pack)!;
  const done=plans.filter(p=>p.done), count=new Set(done.map(p=>find(p).destination_id)).size;
@@ -45,25 +46,26 @@ export function Trips({mode,packs,posts,visit,initial,scope,chosenDay}:{chosenDa
      <h3>Thành viên chia sẻ</h3>
      {!publicPosts.length && <p>Chưa có bài công khai ở đây. Mở một cung để viết đánh giá đầu tiên.</p>}
      {publicPosts.map(p=><div className="trip" key={p.id}><button onClick={()=>visit(p.trail)}>{trails[p.trail-1].name} ↗</button><p>{p.created.slice(0,10)} {p.stars ? " · "+p.stars+" ★":""}</p><p style={{whiteSpace:"pre-wrap"}}>{p.body}</p></div>)}
-     <h3>Bài đọc & video bên ngoài</h3>{catalog.stories.filter(s=>!filter||s.trail===filter).map(s=><div className="trip" key={s.url}><img alt="" loading="lazy" src={(process.env.NEXT_PUBLIC_BASE_PATH||"")+"/"+trails[s.trail-1].img+".webp"}/><button onClick={()=>visit(s.trail)}>{trails[s.trail-1].name} →</button><a href={s.url} target="_blank" rel="noopener noreferrer">{s.title} ↗</a><p>{new URL(s.url).hostname}</p></div>)}</div>
+     <Field id={filter} visit={visit}/></div>
  }
  if(draft){
    const d=draft,k=find(d);
    return <div className="tt"><h2>Dự toán chuyến đi</h2>
-     <form onSubmit={e=>{e.preventDefault();if(k.id===30&&d.people<5)return;save([d,...plans.filter(p=>p.id!==d.id)])}}>
+     <form onSubmit={e=>{e.preventDefault();if(!fits(k.id,d.date)||(k.id===30&&d.people<5))return;save([d,...plans.filter(p=>p.id!==d.id)])}}>
      <label>Chọn tour<select value={k.id} onChange={e=>{const n=packs.find(p=>p.id===+e.target.value)!;edit({...d,pack:n.id,price:n.quote.price,done:false,date:""})}}>
      {packs.map(p=><option value={p.id} key={p.id}>{p.peak_name} · {p.quote.tour} · {money(p.quote.price)}</option>)}</select></label>
      <p>{[k.departure,k.days && k.days+" ngày",k.nights && k.nights+" đêm",k.schedule].filter(Boolean).join(" · ")}</p>
-     <p>{k.notes}</p><p>Giá tham khảo từ {k.operator} · {k.quote.day.split("-").reverse().join("/")}</p>
+     <Specs p={k}/><p>{k.notes}</p><p>Giá tham khảo từ {k.operator} · {k.quote.day.split("-").reverse().join("/")}</p>
      <Dates key={k.id} id={k.id} value={d.date} pick={day=>edit({...d,date:day,done:false})}/>
-     <label>Ngày khởi hành dự kiến<input required type="date" min="2000-01-01" max="2099-12-31" value={d.date} onChange={e=>edit({...d,date:e.target.value,done:d.done&&e.target.value<=today()})}/></label>
+     <label>Ngày khởi hành dự kiến<input required type="date" min={d.done?"2000-01-01":today()} max="2099-12-31" value={d.date} onChange={e=>edit({...d,date:e.target.value,done:d.done&&e.target.value<=today()})}/></label>
      {d.date && <Outlook key={k.destination_id} id={k.destination_id} date={d.date}/>}
-     {(["people","extra","porter","gear"] as const).map((f,i)=><label key={f}>{["Số người","Đi lại và chi khác / người (₫)","Thuê porter cả nhóm (₫)","Thuê dụng cụ cả nhóm (₫)"][i]}<input required={i===0} type="number" step={1} min={i===0?(k.id===30?5:1):0} max={i===0?100:100000000} value={d[f]||""} placeholder="0" onChange={e=>edit({...d,[f]:Number(e.target.value)})}/></label>)}
-     {k.id===30&&d.people<5?<p role="alert">Giá ghép đoàn yêu cầu từ 5 người. Chọn gói khác hoặc tăng số người để tính đúng mức giá.</p>:<><div className="trip" aria-live="polite">Giá dự tính {money(d.price)} × {d.people}<h3>{money(amount(d))}</h3>{d.people>0 && money(Math.round(amount(d)/d.people))+" / người"}
+     <details className="prepTT"><summary>Đi lần đầu, cần tính thêm gì?</summary><p>Kiểm tra vé đến điểm đón và về nhà, bữa ngoài tour, thuế và tiền thuê đồ. Chỉ nhập khoản chưa gồm trong giá. Số 0 nghĩa là chưa tính, không có nghĩa được miễn phí.</p><p>Hỏi trước nhà tour về giày, áo mưa, gậy, nước, chỗ nghỉ và nhà vệ sinh. Người mang đồ thường báo giá theo nhóm hoặc theo kg.</p></details>
+     {(["people","extra","porter","gear"] as const).map((f,i)=><label key={f}>{["Số người","Đi lại và chi khác / người (₫)","Người mang đồ cho nhóm (porter, ₫)","Thuê dụng cụ cả nhóm (₫)"][i]}<input required={i===0} type="number" step={1} min={i===0?(k.id===30?5:1):0} max={i===0?100:100000000} value={d[f]||""} placeholder="0" onChange={e=>edit({...d,[f]:Number(e.target.value)})}/></label>)}
+     {d.date&&!fits(k.id,d.date)?<p role="alert">Ngày này ngoài lịch thường lệ. Hãy chọn lại ngày gợi ý hoặc hỏi nhà tour về lịch riêng.</p>:k.id===30&&d.people<5?<p role="alert">Giá ghép đoàn yêu cầu từ 5 người. Chọn gói khác hoặc tăng số người để tính đúng mức giá.</p>:<><div className="trip" aria-live="polite">Giá dự tính {money(d.price)} × {d.people}<h3>{money(amount(d))}</h3>{d.people>0 && money(Math.round(amount(d)/d.people))+" / người"}
      {amount(d)>0&&<div className="budgetViz"><div>{[d.price*d.people,d.extra*d.people,d.porter,d.gear].map((v,i)=><i key={i} style={{width:100*v/amount(d)+"%"}}/>)}</div>
      {["Tour","Đi lại & chi khác","Porter","Dụng cụ"].map((n,i)=><div key={n}><i/>{n}<b>{money([d.price*d.people,d.extra*d.people,d.porter,d.gear][i])}</b></div>)}</div>}
      {d.price!==k.quote.price && <button type="button" onClick={()=>edit({...d,price:k.quote.price})}>Dùng giá mới {money(k.quote.price)}</button>}</div>
-     <p>Dự toán chưa giữ chỗ. Xác nhận giá, dịch vụ và ngày khởi hành khi đặt với nhà tour.</p>
+     <p>{k.id===29?"Chưa gồm VAT, tiền tip và chi riêng. ":""}Dự toán chưa giữ chỗ. Xác nhận giá, dịch vụ và ngày khởi hành khi đặt với nhà tour.</p>
      {d.date&&d.date>=today()&&d.people>=1&&d.people<=100&&Number.isInteger(d.people)&&d.price===k.quote.price&&d.extra>=0&&d.porter>=0&&d.gear>=0?<a className="green bookTT" href={k.tour_url} target="_blank" rel="noreferrer">Đặt tại {k.operator} ↗</a>:<p>Chọn ngày đi, số khách và giá hiện hành để mở liên kết đặt tour.</p>}</>}
      <h3>Hành trang · {d.items.length}/{items.length}</h3>
      {items.map(x=><label key={x} className="tick"><input type="checkbox" checked={d.items.includes(x)} onChange={e=>edit({...d,items:e.target.checked?[...d.items,x]:d.items.filter(t=>t!==x)})}/>{x}</label>)}

@@ -131,3 +131,7 @@ assert.equal(fanRouteTT[1].stamp,"T6 01/01/2027");
 assert.equal(fanRouteTT[3].iso,"2027-01-03");
 assert.equal(routeDays({...routesTT.find(r=>r.id===18),days:1})[0].label,"Ngày 1");
 assert.equal(calendarEnd("2026-12-31",routesTT.find(r=>r.id===34).steps.length,2),"2027-01-04");
+
+import {returnPreview} from "./components/dates.mjs";
+assert.deepEqual(returnPreview(25,"2027-01-01","2026-12-13"),{id:25,day:"2027-01-01"});
+for(const date of ["","2026-12-12","2027-02-29","2100-01-01"])assert.equal(returnPreview(25,date,"2026-12-13").day,"");

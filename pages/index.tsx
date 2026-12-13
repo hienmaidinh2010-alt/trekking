@@ -562,7 +562,7 @@ export default function Home() {
         >
           <X />
         </button>
-        {["feed","passport","plan"].includes(panel) && <Trips back={id=>{const p=packs.find(k=>k.id===id);if(!p)return;I(p.destination_id-1);open("detail");setPack(id);setReviewId(id);switchTab(1)}} guests={guests} chosenDay={chosenDay} key={panel+(user?.id||"guest")} scope={user?.id||"guest"} mode={panel} initial={initial} packs={packs} posts={rows} visit={id=>{I(id-1);open("detail")}}/>}
+        {["feed","passport","plan"].includes(panel) && <Trips back={({id,day})=>{const p=packs.find(k=>k.id===id);if(!p)return;I(p.destination_id-1);open("detail");chooseDay(day);setPack(id);setReviewId(id);switchTab(1)}} guests={guests} chosenDay={chosenDay} key={panel+(user?.id||"guest")} scope={user?.id||"guest"} mode={panel} initial={initial} packs={packs} posts={rows} visit={id=>{I(id-1);open("detail")}}/>}
         {panel === "auth" && (
           <>
             {user && !recovery ? (
@@ -615,7 +615,7 @@ export default function Home() {
             <div className="introTT"><button onClick={()=>switchTab(2)}><MapPin/> Xem vị trí</button><a href={t.id>16?t.source:t.id<=10?"https://52hz.vn/top-10-dinh-nui-cao-nhat-viet-nam/":t.id<=13?"https://uptrail.vn/tours/":"https://viettrekking.vn/tour-category/tour-trekking"}>Nguồn độ cao</a></div>
           </>}
           {tab===1&&!options.length&&<p>Chưa có giá hoặc lịch khởi hành cho {t.name}. Hãy kiểm tra điều kiện tham quan với đơn vị quản lý trước khi đi. <a href={t.source}>Xem nguồn ↗</a></p>}
-{tab===1&&options.length>0&&<TourPicker active={activePack} S={id=>{setPack(id);setReviewId(id)}} review={review} options={options} history={history} go={(id,day)=>{if(page!==3)setGuests(1);setPack(id);chooseDay(day);plan(id);open("plan")}}/>}
+{tab===1&&options.length>0&&<TourPicker initialDay={chosenDay} active={activePack} S={id=>{setPack(id);setReviewId(id)}} review={review} options={options} history={history} go={(id,day)=>{if(page!==3)setGuests(1);setPack(id);chooseDay(day);plan(id);open("plan")}}/>}
           {tab===2&&<Atlas list={[t]}/>}
           {tab===3&&<Field id={t.id}/>}
           {tab===3&&!reviewId&&<div className="storyTT"><h3>Góc trải nghiệm</h3>

@@ -54,9 +54,9 @@ export function Compare({list,packs,visit}:{list:Trail[],packs:Pack[],visit:(id:
  <p>{cost?"Giá tham khảo mỗi người trong các gói phù hợp. Dịch vụ và điểm đón có thể khác nhau.":"Độ cao so với mực nước biển, không phải tổng độ cao phải leo."}</p>
  {rows.map(({t,v})=><button className="barTT" key={t.id} onClick={()=>visit(t.id)}><b>{t.name}</b><div><i style={{width:v/max*100+"%"}}/></div><b>{cost?money(v):v.toLocaleString('vi-VN')+" m"}</b></button>)}</div>
 }
-export function TourPicker({active,S,options,history,go,review}:{active:number,S:(id:number)=>void,review:(id:number)=>void,options:Pack[],history:typeof prices,go:(id:number,day:string)=>void}){
+export function TourPicker({initialDay,active,S,options,history,go,review}:{initialDay:string,active:number,S:(id:number)=>void,review:(id:number)=>void,options:Pack[],history:typeof prices,go:(id:number,day:string)=>void}){
 
- const [preview,selectDate]=useState({id:0,day:""});
+ const [preview,selectDate]=useState({id:active,day:initialDay});
  const k=options.find(p=>p.id===active)||options[0];
  if(!k)return <p>Chưa có gói tour phù hợp.</p>
  const max=Math.max(...options.map(p=>p.quote.price));

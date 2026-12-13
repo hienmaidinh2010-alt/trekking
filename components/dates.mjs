@@ -17,3 +17,7 @@ export function choices(schedule,start){
  }
  return dates;
 }
+
+export function returnPreview(pack,day,today){
+ return {id:pack,day:day>=today&&day<="2099-12-31"&&allows("",day)?day:""};
+}

@@ -1,3 +1,4 @@
+import type {EstimateDraft} from "../components/Trips";
 import {packageName} from "../components/selection.mjs";
 import {Field,Specs} from "../components/Field";
 import Crew from "../components/Crew";
@@ -59,6 +60,7 @@ export default function Home() {
     [user, U] = useState<User | null>(null),
     [rows, R] = useState<Entry[]>([]),
     [offers, F] = useState(prices),
+    [draft,setDraft]=useState<EstimateDraft>(),
     [chosenDay, chooseDay] = useState(""),
     [snapshotDay, setSnapshotDay] = useState(""),
     [rev, V] = useState(0);
@@ -124,7 +126,7 @@ export default function Home() {
   function open(name: string) {
     if(name==="diary")setReviewId(0);if(name==="detail"){setPack(0);T(0);setReviewId(0)}
     
-    if(name!=="plan")chooseDay("");
+    if(name!=="plan"){chooseDay("");setDraft(undefined)}
     M("");
     if (name === "auth" && user && db) {
       db.auth.refreshSession().then(({ error }) => {
@@ -489,7 +491,7 @@ export default function Home() {
 </div>
 <div className="finderTT">{page!==3&&<><button aria-pressed={page===1} onClick={()=>go(1)}>Danh sách</button><button aria-pressed={page===2} onClick={()=>go(2)}>Bản đồ</button></>}<details><summary>Chọn độ khó thế nào?</summary><p>Quy đổi theo nhà tour · Dễ (2/5), Trung bình (3/5), Khó (4/5 hoặc trung bình đến khó), Rất khó (5/5). Chưa xếp loại nghĩa là thiếu dữ liệu. Xem cả thời gian đi và tổng leo lên trước khi chọn.</p></details></div>
 {page===2&&visible.length>0&&<><Globe key={region+area} list={visible} packs={matched} visit={visit}/><button className="green moreTT" onClick={()=>go(3)}>So sánh các cung đang lọc <ArrowRight/></button></>}
-{page===3&&visible.length>0&&<Insights rating={serviceStars} ids={compareIds} setIds={setCompare} guests={guests} G={setGuests} showOffer={id=>{const p=packs.find(k=>k.id===id);if(p){visit(p.destination_id);setPack(id);setReviewId(id);switchTab(1)}}} comments={id=>rows.filter(e=>["review","comment"].includes(e.kind)&&e.trail===packs.find(p=>p.id===id)?.destination_id&&e.body.startsWith(label(id))).map(e=>e.body.slice(label(id).length))} review={review} choose={(id,people)=>{setGuests(people);chooseDay("");setPack(id);const k=packs.find(p=>p.id===id)!;I(k.destination_id-1);plan(id);open("plan")}} list={visible} packs={matched} visit={visit}/>}
+{page===3&&visible.length>0&&<Insights rating={serviceStars} ids={compareIds} setIds={setCompare} guests={guests} G={setGuests} showOffer={id=>{const p=packs.find(k=>k.id===id);if(p){visit(p.destination_id);setPack(id);setReviewId(id);switchTab(1)}}} comments={id=>rows.filter(e=>["review","comment"].includes(e.kind)&&e.trail===packs.find(p=>p.id===id)?.destination_id&&e.body.startsWith(label(id))).map(e=>e.body.slice(label(id).length))} review={review} choose={(id,people)=>{setDraft(undefined);setGuests(people);chooseDay("");setPack(id);const k=packs.find(p=>p.id===id)!;I(k.destination_id-1);plan(id);open("plan")}} list={visible} packs={matched} visit={visit}/>}
         {!visible.length && (<>
           <p role="status">
             {page===3||origin||days||budget||level||tag?"Chưa tìm thấy gói khớp tất cả điều kiện.":"Chưa có điểm đến phù hợp."} </p>
@@ -562,7 +564,7 @@ export default function Home() {
         >
           <X />
         </button>
-        {["feed","passport","plan"].includes(panel) && <Trips back={({id,day})=>{const p=packs.find(k=>k.id===id);if(!p)return;I(p.destination_id-1);open("detail");chooseDay(day);setPack(id);setReviewId(id);switchTab(1)}} guests={guests} chosenDay={chosenDay} key={panel+(user?.id||"guest")} scope={user?.id||"guest"} mode={panel} initial={initial} packs={packs} posts={rows} visit={id=>{I(id-1);open("detail")}}/>}
+        {["feed","passport","plan"].includes(panel) && <Trips draft={draft} back={({id,day},estimate)=>{const p=packs.find(k=>k.id===id);if(!p)return;I(p.destination_id-1);open("detail");setDraft(estimate);chooseDay(day);setPack(id);setReviewId(id);switchTab(1)}} guests={guests} chosenDay={chosenDay} key={panel+(user?.id||"guest")} scope={user?.id||"guest"} mode={panel} initial={initial} packs={packs} posts={rows} visit={id=>{I(id-1);open("detail")}}/>}
         {panel === "auth" && (
           <>
             {user && !recovery ? (

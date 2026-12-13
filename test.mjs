@@ -135,3 +135,10 @@ assert.equal(calendarEnd("2026-12-31",routesTT.find(r=>r.id===34).steps.length,2
 import {returnPreview} from "./components/dates.mjs";
 assert.deepEqual(returnPreview(25,"2027-01-01","2026-12-13"),{id:25,day:"2027-01-01"});
 for(const date of ["","2026-12-12","2027-02-29","2100-01-01"])assert.equal(returnPreview(25,date,"2026-12-13").day,"");
+
+import {estimateInputs} from "./components/budget.mjs";
+const omelyDraft={pack:30,people:5,extra:0,porter:0,gear:0,items:[]};
+assert.equal(totalCost({...estimateInputs(omelyDraft,30,1),price:1390000}),6950000);
+assert.equal(totalCost({...estimateInputs({...omelyDraft,extra:100000,porter:300000},30,1),price:1390000}),7750000);
+assert.equal(estimateInputs(omelyDraft,29,2).people,2);
+assert.equal(estimateInputs(undefined,30,1).people,1);

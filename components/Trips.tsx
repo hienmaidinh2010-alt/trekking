@@ -1,3 +1,4 @@
+import {estimateInputs} from "./budget.mjs";
 import {returnPreview} from "./dates.mjs";
 import {Itinerary,routeFor} from "./Itinerary";
 import {budgetError,totalCost,calendarEnd} from "./budget.mjs";
@@ -33,7 +34,8 @@ function calendar(p:Trip,k:Pack){
   const text=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Trek Tales//VN","BEGIN:VEVENT","UID:"+p.id+"@trektales","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").split(".")[0]+"Z","DTSTART;VALUE=DATE:"+day(0),"DTEND;VALUE=DATE:"+calendarEnd(p.date,Math.max(k.days||1,routeFor(k)?.steps.length||0),k.nights).replaceAll("-",""),"SUMMARY:Dự kiến đi "+k.peak_name,"URL:"+k.tour_url,"END:VEVENT","END:VCALENDAR",""].join("\r\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/calendar"}));a.download="TrekTales.ics";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 }
-export function Trips({back,guests=1,mode,packs,posts,visit,initial,scope,chosenDay}:{back?:(preview:{id:number,day:string})=>void,guests?:number,chosenDay:string,mode:string,packs:Pack[],posts:Post[],visit:(id:number)=>void,initial:number,scope:string}){
+export type EstimateDraft=Pick<Trip,"pack"|"people"|"extra"|"porter"|"gear"|"items">;
+export function Trips({draft,back,guests=1,mode,packs,posts,visit,initial,scope,chosenDay}:{draft?:EstimateDraft,back?:(preview:{id:number,day:string},draft:EstimateDraft)=>void,guests?:number,chosenDay:string,mode:string,packs:Pack[],posts:Post[],visit:(id:number)=>void,initial:number,scope:string}){
  const key="trek.plans.v1."+scope;
  const [notice,notify]=useState("");
  const [loaded,setLoaded]=useState(false);
@@ -42,7 +44,7 @@ export function Trips({back,guests=1,mode,packs,posts,visit,initial,scope,chosen
  function save(next:Trip[],message=""){
    if(!loaded){warn("Chưa đọc được kế hoạch cũ. Tải lại trang trước khi lưu.");return}try{localStorage.setItem(key,JSON.stringify(next));set(next);edit(null);warn("");notify(message)}catch{warn("Chưa lưu được. Hãy kiểm tra dung lượng trình duyệt.")}
  }
- function start(k:Pack){notify("");warn("");edit({id:crypto.randomUUID(),pack:k.id,date:mode==="plan"?chosenDay:"",people:guests,extra:0,porter:0,gear:0,items:[],price:k.quote.price,done:false})}
+ function start(k:Pack){notify("");warn("");edit({id:crypto.randomUUID(),pack:k.id,date:mode==="plan"?chosenDay:"",...estimateInputs(draft,k.id,guests),price:k.quote.price,done:false})}
  useEffect(()=>{if(mode==="plan")start(packs.find(p=>p.id===initial) || packs[0])},[mode,initial]);
  const find=(p:Trip)=>packs.find(k=>k.id===p.pack)!;
  const done=plans.filter(p=>p.done&&find(p));
@@ -78,7 +80,7 @@ export function Trips({back,guests=1,mode,packs,posts,visit,initial,scope,chosen
      <h3>Hành trang · {d.items.length}/{items.length}</h3>
      {items.map(x=><label key={x} className="tick"><input type="checkbox" checked={d.items.includes(x)} onChange={e=>edit({...d,items:e.target.checked?[...d.items,x]:d.items.filter(t=>t!==x)})}/>{x}</label>)}
      <p>Lưu trên trình duyệt này {scope==="guest"?"ở chế độ khách":"theo tài khoản"}.</p>
-     <button className="green" disabled={!loaded||!!issue||!!d.date&&!fits(k.id,d.date)}>Lưu kế hoạch</button><button type="button" onClick={()=>{if(back&&!plans.some(p=>p.id===d.id))back(returnPreview(k.id,d.date,today()));else edit(null)}}>{back&&!plans.some(p=>p.id===d.id)?"Quay lại tour này":"Quay lại"}</button><p role="alert">{error}</p></form></div>
+     <button className="green" disabled={!loaded||!!issue||!!d.date&&!fits(k.id,d.date)}>Lưu kế hoạch</button><button type="button" onClick={()=>{if(back&&!plans.some(p=>p.id===d.id))back(returnPreview(k.id,d.date,today()),d);else edit(null)}}>{back&&!plans.some(p=>p.id===d.id)?"Quay lại tour này":"Quay lại"}</button><p role="alert">{error}</p></form></div>
  }
  return <div className="tt">{notice&&<div className="trip" role="status"><b>{notice}</b> <button onClick={()=>notify("")}>Đóng</button></div>}<h2>Hộ chiếu trekking</h2>
  <Passport scope={scope} completed={done.map(x=>({id:x.id,name:trails[find(x).destination_id-1].name,date:x.date}))}/>

@@ -9,3 +9,9 @@ export function calendarEnd(start,days,nights){
  const count=Math.max(1,days||1,(nights||0)+1);
  return new Date(Date.parse(start)+86400000*count).toISOString().slice(0,10);
 }
+
+export function estimateInputs(draft,pack,guests){
+ if(!draft||draft.pack!==pack)return {people:guests,extra:0,porter:0,gear:0,items:[]};
+ const {people,extra,porter,gear,items}=draft;
+ return {people,extra,porter,gear,items};
+}

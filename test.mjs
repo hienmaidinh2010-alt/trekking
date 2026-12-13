@@ -114,3 +114,20 @@ for(const [query,days,nights] of [["Fansipan 1 ngày",1,null],["Fansipan 2 ngày
  const expected=offersForSearch.filter(p=>p.destination_id===1&&(days===null||days===p.days)&&(nights===null||nights===p.nights)).map(p=>p.id);
  assert.deepEqual(searchIds(query),expected,query);
 }
+
+import {routeDays} from "./components/routeDays.mjs";
+const routesTT=JSON.parse(read("itineraries.json","utf8"));
+for(const r of routesTT){
+ const pack=offersForSearch.find(p=>p.id===r.id);
+ assert.equal(r.url,pack.tour_url);
+ assert.equal(r.source,pack.info_url||pack.tour_url);
+ assert.ok(r.steps.length>=pack.days+Number(r.evening));
+ assert.ok(r.steps.every(s=>s.trim().length>0));
+}
+assert.equal(new Set(routesTT.map(r=>r.id)).size,routesTT.length);
+const fanRouteTT=routeDays({...routesTT.find(r=>r.id===25),days:2},"2026-12-31");
+assert.deepEqual(fanRouteTT.map(r=>r.label),["Tối đi","Ngày 1","Ngày 2","Sáng về"]);
+assert.equal(fanRouteTT[1].stamp,"T6 01/01/2027");
+assert.equal(fanRouteTT[3].iso,"2027-01-03");
+assert.equal(routeDays({...routesTT.find(r=>r.id===18),days:1})[0].label,"Ngày 1");
+assert.equal(calendarEnd("2026-12-31",routesTT.find(r=>r.id===34).steps.length,2),"2027-01-04");

@@ -598,12 +598,12 @@ export default function Home() {
         )}
         {panel==="detail"&&<>
           <Cover t={t} key={t.id}/>
-          <div className="tabsTT">{["Tổng quan","Tour & lịch","Bản đồ","Đánh giá"].map((s,i)=><button key={i} aria-pressed={tab===i} onClick={()=>switchTab(i)}>{s}</button>)}</div>
+          <div className="tabsTT">{["Tổng quan","Lịch trình & giá","Bản đồ","Đánh giá"].map((s,i)=><button key={i} aria-pressed={tab===i} onClick={()=>switchTab(i)}>{s}</button>)}</div>
           <div className="contentTT" key={tab}>
           {tab===0&&<>
             <div className="statsTT"><div>Độ cao<b>{t.h.toLocaleString("vi-VN")} m</b></div><div>{activePack?"Gói đang chọn":"Giá từ"}<b>{selectedPack?selectedPack.quote.price.toLocaleString("vi-VN")+" ₫":"Chưa có"}</b></div><div>Gói phù hợp<b>{options.length}</b></div></div>
             <div className="introTT"><div>{selectedPack?.tags||t.area}{score(t.id)}</div>
-            <button className="green" onClick={()=>switchTab(1)}>{options.length?"Xem lịch tour":"Thông tin tour"} <ArrowRight/></button></div>
+            <button className="green" onClick={()=>switchTab(1)}>{options.length?"Xem lịch trình từng ngày":"Thông tin tour"} <ArrowRight/></button></div>
             {selectedPack&&<Specs p={selectedPack}/>}
             {options.length>1&&<button className="reviewCTA" onClick={()=>compareTrail(t.id)}>So sánh {Math.min(options.length,5)} gói tại {t.name} →</button>}
             <Field id={t.id}/>

@@ -1,3 +1,4 @@
+import {Itinerary,routeFor} from "./Itinerary";
 import {budgetError,totalCost,calendarEnd} from "./budget.mjs";
 import {packageName} from "./selection.mjs";
 import Passport from "./Passport";
@@ -28,7 +29,7 @@ const amount=(p:Trip)=>totalCost(p);
 function today(){return new Date(Date.now()+7*3600000).toISOString().slice(0,10)}
 function calendar(p:Trip,k:Pack){
   const day=(n:number)=>new Date(Date.parse(p.date)+86400000*n).toISOString().slice(0,10).replaceAll("-","");
-  const text=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Trek Tales//VN","BEGIN:VEVENT","UID:"+p.id+"@trektales","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").split(".")[0]+"Z","DTSTART;VALUE=DATE:"+day(0),"DTEND;VALUE=DATE:"+calendarEnd(p.date,k.days,k.nights).replaceAll("-",""),"SUMMARY:Dự kiến đi "+k.peak_name,"URL:"+k.tour_url,"END:VEVENT","END:VCALENDAR",""].join("\r\n");
+  const text=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Trek Tales//VN","BEGIN:VEVENT","UID:"+p.id+"@trektales","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").split(".")[0]+"Z","DTSTART;VALUE=DATE:"+day(0),"DTEND;VALUE=DATE:"+calendarEnd(p.date,Math.max(k.days||1,routeFor(k)?.steps.length||0),k.nights).replaceAll("-",""),"SUMMARY:Dự kiến đi "+k.peak_name,"URL:"+k.tour_url,"END:VEVENT","END:VCALENDAR",""].join("\r\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/calendar"}));a.download="TrekTales.ics";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 }
 export function Trips({back,guests=1,mode,packs,posts,visit,initial,scope,chosenDay}:{back?:(pack:number)=>void,guests?:number,chosenDay:string,mode:string,packs:Pack[],posts:Post[],visit:(id:number)=>void,initial:number,scope:string}){
@@ -63,6 +64,7 @@ export function Trips({back,guests=1,mode,packs,posts,visit,initial,scope,chosen
      <Specs p={k}/><p>{k.notes}</p><p>Giá tham khảo từ {k.operator} · {k.quote.day.split("-").reverse().join("/")}</p>
      <Dates key={k.id} id={k.id} value={d.date} pick={day=>edit({...d,date:day,done:false})}/>
      <label>Ngày khởi hành dự kiến<input required type="date" min={d.done?"2000-01-01":today()} max="2099-12-31" value={d.date} onChange={e=>edit({...d,date:e.target.value,done:d.done&&e.target.value<=today()})}/></label>
+     <Itinerary p={k} start={d.date}/>
      {d.date && <Outlook key={k.destination_id} id={k.destination_id} date={d.date}/>}
      <details className="prepTT"><summary>Đi lần đầu, cần tính thêm gì?</summary><p>Kiểm tra vé đến điểm đón và về nhà, bữa ngoài tour, thuế và tiền thuê đồ. Chỉ nhập khoản chưa gồm trong giá. Số 0 nghĩa là chưa tính, không có nghĩa được miễn phí.</p><p>Hỏi trước nhà tour về giày, áo mưa, gậy, nước, chỗ nghỉ và nhà vệ sinh. Người mang đồ thường báo giá theo nhóm hoặc theo kg.</p></details>
      {(["people","extra","porter","gear"] as const).map((f,i)=><label key={f}>{["Số người","Đi lại và chi khác / người (₫)","Người mang đồ cho nhóm (porter, ₫)","Thuê dụng cụ cả nhóm (₫)"][i]}<input required={i===0} type="number" step={1} min={i===0?(k.id===30?5:1):0} max={i===0?100:100000000} value={d[f]||""} placeholder="0" onChange={e=>edit({...d,[f]:Number(e.target.value)})}/></label>)}

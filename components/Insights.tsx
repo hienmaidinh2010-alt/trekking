@@ -1,3 +1,4 @@
+import {Itinerary} from "./Itinerary";
 import {packageName} from "./selection.mjs";
 import {compareSelection} from "./selection.mjs";
 import {useState} from "react";
@@ -39,6 +40,7 @@ export function Insights({rating,ids,setIds,guests,G,showOffer,list,packs,visit,
  <select aria-label={"Tour "+(i+1)} value={p.id} onChange={e=>change(i,+e.target.value)}>{rows.map(r=><option disabled={selected.includes(r)&&r!==p} value={r.id} key={r.id}>{packageName(r)} · {money(r.quote.price)}</option>)}</select>
  <button className="pairPhoto" onClick={()=>showOffer(p.id)}><Photo trail={peak(p)} key={p.id}/><b>{p.peak_name} <ArrowUpRight/></b></button>
  <dl>{[["Nhà tour",p.operator],["Dịch vụ",rating(p.id)],["Giá mỗi người",(p.price_basis==="Giá từ"?"Từ ":"")+money(p.quote.price)],["Tạm tính cả nhóm",eligible(p)?money(guests*p.quote.price):"Tối thiểu 5 khách"],["Thời gian",p.days?p.days+" ngày"+(p.nights?" "+p.nights+" đêm":""):null],["Điểm đi",p.departure],["Đỉnh",peak(p).h+" m"],["Quãng đường",p.km?p.km+" km":null],["Tổng leo lên",p.gain?p.gain+" m":null],["Mỗi ngày",p.hours?p.hours+" giờ":null],["Độ khó",p.difficulty],["Lịch",p.schedule],["Điều kiện và dịch vụ",p.notes],["Giá ghi nhận",p.quote.day.split("-").reverse().join("/")]].map(([name,v])=><div key={name}><dt>{name}</dt><dd>{v||"Chưa rõ"}</dd></div>)}</dl>
+ <details className="routeFoldTT"><summary>Lịch trình từng ngày</summary><Itinerary p={p}/></details>
  <div className="opinionsTT"><b>{comments(p.id).length} nhận xét về gói này</b>{comments(p.id).slice(0,2).map((x,j)=><p key={j}>{x}</p>)}<button onClick={()=>review(p.id)}>Đọc và viết nhận xét →</button></div>
  <button className="green" disabled={!eligible(p)} onClick={()=>choose(p.id,guests)}>{eligible(p)?"Chọn gói và dự toán":"Chưa đủ 5 khách"}</button></div>)}
  </div>

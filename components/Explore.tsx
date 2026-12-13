@@ -1,3 +1,4 @@
+import {Itinerary} from "./Itinerary";
 import {Specs} from "./Field";
 import {useState,useRef,useEffect} from "react";
 import {Plus,Minus,MapPin,ArrowUpRight,ChevronRight} from "lucide-react";
@@ -55,9 +56,11 @@ export function Compare({list,packs,visit}:{list:Trail[],packs:Pack[],visit:(id:
 }
 export function TourPicker({active,S,options,history,go,review}:{active:number,S:(id:number)=>void,review:(id:number)=>void,options:Pack[],history:typeof prices,go:(id:number,day:string)=>void}){
 
+ const [preview,selectDate]=useState({id:0,day:""});
  const k=options.find(p=>p.id===active)||options[0];
  if(!k)return <p>Chưa có gói tour phù hợp.</p>
  const max=Math.max(...options.map(p=>p.quote.price));
+ const selected=preview.id===k.id?preview.day:"";
  const records=history.filter(o=>o.url===k.tour_url);
  return <div className="pickerTT"><h3>Chọn gói tour</h3>
  <p>Giá mỗi người · So sánh cả số ngày và điểm đón.</p>
@@ -65,8 +68,12 @@ export function TourPicker({active,S,options,history,go,review}:{active:number,S
  <div><b>{p.operator}{p.id===30?" · Từ 5 khách":p.id===29?" · Chưa VAT":""}</b><b>{money(p.quote.price)}</b></div>
  <div>{[p.departure,p.days&&p.days+" ngày",p.nights&&p.nights+" đêm",p.km&&p.km+" km",p.operator==="Fansipan Vietnam"?p.notes?.slice(0,8):p.id===4?"Trạm Tấu":p.id===7?"Nậm Nghiệp":null].filter(Boolean).join(" · ")||"Hỏi nhà tour về lịch trình"}</div>
  <div className="lineTT"><i style={{width:p.quote.price/max*100+"%"}}/></div></button>)}
- <Specs p={k}/><p>{k.notes}</p><button className="reviewCTA" onClick={()=>review(k.id)}>Đọc và viết nhận xét về {k.operator} →</button><h3>Ngày dự kiến</h3><p>Chưa xác nhận còn chỗ. Chọn ngày để tính chi phí.</p><Dates key={k.id} id={k.id} pick={day=>go(k.id,day)}/>
- <button className="green" onClick={()=>go(k.id,"")}>Tự chọn ngày & dự toán <ChevronRight/></button>
+ <h3>Lịch trình từng ngày</h3>
+ <p>Chọn ngày gặp đoàn để xem lịch dự kiến. Nếu đi xe đêm, ngày đầu leo núi là hôm sau.</p>
+ <Dates key={k.id} id={k.id} value={selected} pick={day=>selectDate({id:k.id,day})}/>
+ <Itinerary p={k} start={selected}/>
+ <button className="green" onClick={()=>go(k.id,selected)}>{selected?"Tính chi phí cho ngày "+selected.split("-").reverse().join("/"):"Tự chọn ngày & dự toán"} <ChevronRight/></button>
+ <Specs p={k}/><p>{k.notes}</p><button className="reviewCTA" onClick={()=>review(k.id)}>Đọc và viết nhận xét về {k.operator} →</button>
  <p>Nguồn · {k.operator} · Giá ngày {k.quote.day.split("-").reverse().join("/")}</p>
  <details><summary>Ưu đãi & lịch sử giá</summary>
  {k.promo&&<p>{k.promo} · {money(k.price_vnd)} ghi nhận 12/12/2026. Cần xác nhận hiệu lực.</p>}

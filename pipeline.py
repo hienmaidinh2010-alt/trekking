@@ -35,4 +35,4 @@ def collect():
 if __name__=='__main__':
     row=collect()
     import json
-    with open("snapshot.json","w") as f:json.dump(row,f,ensure_ascii=False)
+    with open("snapshot.json","w") as f:json.dump(row,f,ensure_ascii=False,separators=(',',':'))

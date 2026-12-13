@@ -615,6 +615,138 @@
       "tags": null,
       "tour_area": null,
       "schedule": null
+    },
+    {
+      "id": 29,
+      "source_id": 9,
+      "destination_id": 18,
+      "peak_name": "Bạch Mã",
+      "operator": "Connect Travel",
+      "departure": "Huế",
+      "days": 1,
+      "nights": 0,
+      "price_vnd": 1190000,
+      "price_basis": "VND/khách",
+      "km": null,
+      "notes": "Xe, vé, ăn trưa, hướng dẫn viên và bảo hiểm. Chưa gồm VAT, tiền tip và chi phí riêng.",
+      "list_vnd": null,
+      "promo": null,
+      "tour_url": "https://connecttravel.vn/vi/tour/tour-bach-ma-trekking-1-ngay-khoi-hanh-tu-hue-tham-quan-dinh-bach-ma-ngu-ho-thac-do-quyen",
+      "link_checked": "Đã đọc bảng giá 13/12/2026",
+      "difficulty": null,
+      "tags": "Khám phá",
+      "tour_area": "Phú Lộc · Huế",
+      "schedule": "Tour ghép · xác nhận lịch"
+    },
+    {
+      "id": 30,
+      "source_id": 10,
+      "destination_id": 18,
+      "peak_name": "Bạch Mã",
+      "operator": "Omely Tour",
+      "departure": "Huế hoặc Đà Nẵng",
+      "days": 1,
+      "nights": 0,
+      "price_vnd": 1390000,
+      "price_basis": "VND/khách",
+      "km": null,
+      "notes": "Tour ghép từ 5 khách. Gồm xe, vé, ăn trưa, bảo hiểm và VAT. Giá tour riêng khác.",
+      "list_vnd": null,
+      "promo": null,
+      "tour_url": "https://omelytour.com/trekking-bach-ma-ve-trong-ngay",
+      "link_checked": "Đã đọc bảng giá 13/12/2026",
+      "difficulty": null,
+      "tags": "Khám phá",
+      "tour_area": "Phú Lộc · Huế",
+      "schedule": "Cuối tuần · từ 5 khách"
+    },
+    {
+      "id": 31,
+      "source_id": 11,
+      "destination_id": 21,
+      "peak_name": "Bà Đen",
+      "operator": "Meditours",
+      "departure": "TP.HCM",
+      "days": 1,
+      "nights": 0,
+      "price_vnd": 1380000,
+      "price_basis": "VND/khách",
+      "km": null,
+      "notes": "Giá từ cho người lớn. Gồm xe hai chiều, hướng dẫn, bữa ăn và bảo hiểm. Xác nhận phụ phí.",
+      "list_vnd": null,
+      "promo": null,
+      "tour_url": "https://meditours.vn/tour/tour-trekking-nui-ba-den-1-ngay-chinh-phuc-noc-nha-dong-nam-bo/",
+      "link_checked": "Đã đọc bảng giá 13/12/2026",
+      "difficulty": null,
+      "tags": "Khám phá",
+      "tour_area": "Tây Ninh",
+      "schedule": "Xác nhận ngày với nhà tour"
+    },
+    {
+      "id": 32,
+      "source_id": 12,
+      "destination_id": 21,
+      "peak_name": "Bà Đen",
+      "operator": "Puolo Trip",
+      "departure": "TP.HCM",
+      "days": 1,
+      "nights": 0,
+      "price_vnd": 1550000,
+      "price_basis": "VND/khách",
+      "km": null,
+      "notes": "Gồm xe và bữa ăn. Mức phí phụ thuộc ngày đi, bảo hiểm có điều kiện.",
+      "list_vnd": null,
+      "promo": null,
+      "tour_url": "https://puolotrip.com/tour-trekking-nui-ba-den-1-ngay",
+      "link_checked": "Đã đọc bảng giá 13/12/2026",
+      "difficulty": null,
+      "tags": "Khám phá",
+      "tour_area": "Tây Ninh",
+      "schedule": "Theo yêu cầu"
+    },
+    {
+      "id": 33,
+      "source_id": 13,
+      "destination_id": 20,
+      "peak_name": "Lang Biang",
+      "operator": "Hoa Dalat Travel",
+      "departure": "Đà Lạt",
+      "days": 1,
+      "nights": 0,
+      "price_vnd": 900000,
+      "price_basis": "VND/khách",
+      "km": null,
+      "notes": "Gói đi bộ Langbiang trong ngày, đón tại trung tâm. Không chọn gói SUP hoặc cắm trại.",
+      "list_vnd": null,
+      "promo": null,
+      "tour_url": "https://hoadalattravel.vn/tour-da-lat/tour-trekking-da-lat/",
+      "link_checked": "Đã đọc bảng giá 13/12/2026",
+      "difficulty": null,
+      "tags": "Khám phá",
+      "tour_area": "Đà Lạt · Lâm Đồng",
+      "schedule": "Đón dự kiến 08:00"
+    },
+    {
+      "id": 34,
+      "source_id": 14,
+      "destination_id": 13,
+      "peak_name": "Lảo Thẩn",
+      "operator": "An Tâm Tour",
+      "departure": "Hà Nội",
+      "days": 2,
+      "nights": 2,
+      "price_vnd": 4000000,
+      "price_basis": "VND/khách",
+      "km": null,
+      "notes": "Giá ghép lẻ. Gồm xe giường nằm đi Sa Pa và trung chuyển theo lịch trình.",
+      "list_vnd": null,
+      "promo": null,
+      "tour_url": "https://antamtour.vn/tour-trekking-lao-than",
+      "link_checked": "Đã đọc bảng giá 13/12/2026",
+      "difficulty": null,
+      "tags": "Khám phá",
+      "tour_area": "Bát Xát",
+      "schedule": "Xác nhận ngày với nhà tour"
     }
   ],
   "observations": [
@@ -1081,6 +1213,54 @@
       "value": "2881",
       "unit": "m",
       "status": "Theo nhà cung cấp"
+    },
+    {
+      "source_id": 9,
+      "destination_id": 18,
+      "field": "price_vnd",
+      "value": "1190000",
+      "unit": "VND/khách",
+      "status": "Giá tham khảo 13/12/2026"
+    },
+    {
+      "source_id": 10,
+      "destination_id": 18,
+      "field": "price_vnd",
+      "value": "1390000",
+      "unit": "VND/khách",
+      "status": "Giá tham khảo 13/12/2026"
+    },
+    {
+      "source_id": 11,
+      "destination_id": 21,
+      "field": "price_vnd",
+      "value": "1380000",
+      "unit": "VND/khách",
+      "status": "Giá tham khảo 13/12/2026"
+    },
+    {
+      "source_id": 12,
+      "destination_id": 21,
+      "field": "price_vnd",
+      "value": "1550000",
+      "unit": "VND/khách",
+      "status": "Giá tham khảo 13/12/2026"
+    },
+    {
+      "source_id": 13,
+      "destination_id": 20,
+      "field": "price_vnd",
+      "value": "900000",
+      "unit": "VND/khách",
+      "status": "Giá tham khảo 13/12/2026"
+    },
+    {
+      "source_id": 14,
+      "destination_id": 13,
+      "field": "price_vnd",
+      "value": "4000000",
+      "unit": "VND/khách",
+      "status": "Giá tham khảo 13/12/2026"
     }
   ],
   "sources": [
@@ -1139,6 +1319,48 @@
       "url": "https://viettrekking.vn/tour-category/tour-trekking",
       "published_date": null,
       "checked_date": "2026-12-12"
+    },
+    {
+      "id": 9,
+      "platform": "Website",
+      "url": "https://connecttravel.vn/vi/tour/tour-bach-ma-trekking-1-ngay-khoi-hanh-tu-hue-tham-quan-dinh-bach-ma-ngu-ho-thac-do-quyen",
+      "published_date": null,
+      "checked_date": "2026-12-13"
+    },
+    {
+      "id": 10,
+      "platform": "Website",
+      "url": "https://omelytour.com/trekking-bach-ma-ve-trong-ngay",
+      "published_date": null,
+      "checked_date": "2026-12-13"
+    },
+    {
+      "id": 11,
+      "platform": "Website",
+      "url": "https://meditours.vn/tour/tour-trekking-nui-ba-den-1-ngay-chinh-phuc-noc-nha-dong-nam-bo/",
+      "published_date": null,
+      "checked_date": "2026-12-13"
+    },
+    {
+      "id": 12,
+      "platform": "Website",
+      "url": "https://puolotrip.com/tour-trekking-nui-ba-den-1-ngay",
+      "published_date": null,
+      "checked_date": "2026-12-13"
+    },
+    {
+      "id": 13,
+      "platform": "Website",
+      "url": "https://hoadalattravel.vn/tour-da-lat/tour-trekking-da-lat/",
+      "published_date": null,
+      "checked_date": "2026-12-13"
+    },
+    {
+      "id": 14,
+      "platform": "Website",
+      "url": "https://antamtour.vn/tour-trekking-lao-than",
+      "published_date": null,
+      "checked_date": "2026-12-13"
     }
   ],
   "stories": [

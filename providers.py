@@ -66,6 +66,25 @@ def mam(source):
     if not m: raise ValueError("Unrecognized package")
     return int(m[1].replace('.',''))
 
+
+# Capture only package-specific adult rates, never a related tour or hotline.
+RATE = r"(\d{1,3}(?:[.,]\d{3}){1,2}|\d{6,8})"
+RULES = {
+ "connecttravel.vn": r"BẠCH MÃ KHỞI HÀNH TỪ HUẾ\s*[|:]?\s*"+RATE+r"\s*VNĐ/khách",
+ "omelytour.com": r"Tour Ghép:?\s*Khởi hành vào cuối tuần\s*"+RATE+r"\s*VNĐ/\s*Khách\s*\(\s*từ 5 người",
+ "meditours.vn": r"Giá:\s*Người lớn\s*\(18\+ tuổi\)\s*"+RATE+r"\s*₫",
+ "puolotrip.com": r"Giá Tour:\s*"+RATE+r"\s*[đ₫]\s*/\s*khách",
+ "hoadalattravel.vn": r"Trekking Langbiang\s*\(1 ngày\)[^\d]{0,15}Trekking \+ SUP.{1,200}?(?:\s|\|)"+RATE+r"(?=\s*[đ₫| ]|$)",
+ "antamtour.vn": r"Ghép Lẻ\s*[|:]?\s*"+RATE+r"\s*VNĐ",
+}
+
+def rate(source, host):
+    source = re.sub(r"<(script|style)\b[^>]*>.*?</\1>", " ", source, flags=re.S|re.I)
+    body = " ".join(html.unescape(re.sub("<[^>]*>", " ", source)).split())
+    matches = {int(re.sub(r"\D","",s)) for s in re.findall(RULES[host],body,re.I)}
+    if len(matches)!=1: raise ValueError("Missing or conflicting rate")
+    return matches.pop()
+
 def collect_prices(day):
     rows=[]
     for url,parse in [(UP,uptrail),(FAN,fansipan)]:
@@ -73,6 +92,14 @@ def collect_prices(day):
         except (httpx.HTTPError,ValueError,KeyError,IndexError,TypeError):
             print("::warning::Skipped "+url)
     for item in BASE:
+        host=urlsplit(item["url"]).hostname
+        if host in RULES:
+            try:
+                value=rate(fetch(item["url"]),host)
+                if not item["price"]*.5 <= value <= item["price"]*2: raise ValueError("Check price")
+                rows.append(offer(item["trail"],item["tour"],value,item["url"],day))
+            except (httpx.HTTPError,ValueError):
+                print("::warning::No verified update for "+host)
         if item["url"].startswith("https://mamtravel.vn/tour/"):
             try:
                 rows.append(offer(item["trail"],item["tour"],mam(fetch(item["url"])),item["url"],day))

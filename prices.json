@@ -194,5 +194,47 @@
     "price": 3300000,
     "url": "https://mamtravel.vn/tour/trekking-ta-lien-son/",
     "day": "2026-12-12"
+  },
+  {
+    "trail": 18,
+    "tour": "Connect Travel · 1 ngày · Bạch Mã",
+    "price": 1190000,
+    "url": "https://connecttravel.vn/vi/tour/tour-bach-ma-trekking-1-ngay-khoi-hanh-tu-hue-tham-quan-dinh-bach-ma-ngu-ho-thac-do-quyen",
+    "day": "2026-12-13"
+  },
+  {
+    "trail": 18,
+    "tour": "Omely Tour · 1 ngày · Bạch Mã",
+    "price": 1390000,
+    "url": "https://omelytour.com/trekking-bach-ma-ve-trong-ngay",
+    "day": "2026-12-13"
+  },
+  {
+    "trail": 21,
+    "tour": "Meditours · 1 ngày · Bà Đen",
+    "price": 1380000,
+    "url": "https://meditours.vn/tour/tour-trekking-nui-ba-den-1-ngay-chinh-phuc-noc-nha-dong-nam-bo/",
+    "day": "2026-12-13"
+  },
+  {
+    "trail": 21,
+    "tour": "Puolo Trip · 1 ngày · Bà Đen",
+    "price": 1550000,
+    "url": "https://puolotrip.com/tour-trekking-nui-ba-den-1-ngay",
+    "day": "2026-12-13"
+  },
+  {
+    "trail": 20,
+    "tour": "Hoa Dalat Travel · 1 ngày · Lang Biang",
+    "price": 900000,
+    "url": "https://hoadalattravel.vn/tour-da-lat/tour-trekking-da-lat/",
+    "day": "2026-12-13"
+  },
+  {
+    "trail": 13,
+    "tour": "An Tâm Tour · 2 ngày · Lảo Thẩn",
+    "price": 4000000,
+    "url": "https://antamtour.vn/tour-trekking-lao-than",
+    "day": "2026-12-13"
   }
 ]

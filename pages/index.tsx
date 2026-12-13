@@ -71,6 +71,27 @@ export default function Home() {
   const matched=packs.filter(p=>(!days || p.days===+days) && (!budget || p.quote.price<=+budget) && (!level || p.difficulty===level) && (!tag || p.tags?.includes(tag)));
   const t = trails[idx],
     admin = user?.app_metadata.role === "admin";
+  const [reviewId,setReviewId]=useState(0),[alerts,setAlerts]=useState(0);
+  useEffect(()=>{
+    if(!db||!user){setAlerts(0);return}
+    const client=db,uid=user.id;
+    let live=true;
+    async function check(){
+      if(document.hidden)return;
+      const {data}=await client.from("trek_profiles").select("id,trail,departure").eq("seeking",true).neq("id",uid).gte("departure",new Date(Date.now()+25200000).toISOString().slice(0,10));
+      if(!data||!live)return;
+      let seen:string[]=[];
+      try{seen=JSON.parse(localStorage.getItem("trek.board."+uid)||"[]")}catch{}
+      setAlerts(data.filter(p=>!seen.includes([p.id,p.trail,p.departure].join("/"))).length)
+    }
+    check();const timer=setInterval(check,30000);
+    return()=>{live=false;clearInterval(timer)}
+  },[user?.id,page]);
+  const label=(id:number)=>{const k=packs.find(p=>p.id===id);return k?"["+k.operator+" #"+id+"] ":""};
+  function review(id:number){
+    const k=packs.find(p=>p.id===id);if(!k)return;
+    I(k.destination_id-1);open("detail");setReviewId(id);switchTab(3)
+  }
   const sections=[["home","Trang chủ"],["explore","Khám phá"],["atlas","Atlas"],["compare","So sánh"],["plan","Lên lịch"],["community","Cộng đồng"],["journey","Của tôi"],["crew","Ghép đội"]];
   const [page,setPage]=useState(0),[tab,T]=useState(0);
   function go(n:number){
@@ -89,7 +110,7 @@ export default function Home() {
   function switchTab(i:number){T(i);dialog.current?.scrollTo(0,0)}
   function visit(id:number){I(id-1);open("detail")}
   function open(name: string) {
-    if(name==="detail")T(0);
+    if(name==="detail"){T(0);setReviewId(0)}
     
     if(name!=="plan")chooseDay("");
     M("");
@@ -218,7 +239,7 @@ export default function Home() {
     panel === "diary"
       ? e.kind === "diary"
       : ["comment", "review"].includes(e.kind) &&
-        (panel === "admin" || e.trail === t.id),
+        (panel === "admin" || (e.trail === t.id && (!reviewId||e.body.startsWith(label(reviewId))))),
   );
   function score(id: number) {
     const reviews = rows.filter((e) => e.kind === "review" && e.trail === id);
@@ -241,6 +262,7 @@ export default function Home() {
     .sort((a, b) => b.day.localeCompare(a.day));
   const options=packs.filter(p=>p.destination_id===t.id).sort((a,b)=>Number(matched.includes(b))-Number(matched.includes(a)));
   const community=(<>
+ {panel==="detail"&&!!options.length&&<><select aria-label="Nhận xét theo gói" style={{width:"100%"}} value={reviewId} onChange={e=>setReviewId(+e.target.value)}><option value={0}>Nhận xét chung về cung</option>{options.map(k=><option key={k.id} value={k.id}>{k.operator} · {k.quote.tour} · #{k.id}</option>)}</select><p>Điểm sao tính cho cả cung, mỗi tài khoản chấm một lần. Chọn Bình luận để nhận xét thêm từng gói.</p></>}
             <h3>
               {panel === "diary"
                 ? "Nhật ký riêng tư"
@@ -293,7 +315,7 @@ export default function Home() {
                             ? "review"
                             : "comment",
                       stars: stars || null,
-                      body: String(f.get("body")).trim(),
+                      body: (panel==="detail"?label(reviewId):"")+String(f.get("body")).trim(),
                     });
                     M(
                       error
@@ -321,7 +343,7 @@ export default function Home() {
                   <textarea
                     required
                     name="body"
-                    maxLength={3000}
+                    maxLength={panel==="detail"?3000-label(reviewId).length:3000}
                     placeholder={
                       panel === "diary"
                         ? "Ghi lại chuyến đi…"
@@ -365,7 +387,7 @@ export default function Home() {
       </Head>
 <header className="siteTop"><nav aria-label="Điều hướng chính">
 <button className="brand" onClick={()=>go(0)}><MountainSnow/>Trek & Tales</button>
-<div>{sections.map(([slug,name],n)=><a key={slug} href={"#"+slug} aria-current={page===n?"page":undefined} onClick={e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();go(n)}}}>{name}</a>)}</div>
+<div>{sections.map(([slug,name],n)=><a key={slug} href={"#"+slug} aria-current={page===n?"page":undefined} onClick={e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();go(n)}}}>{name}{n===7&&alerts>0&&page!==7&&<b className="badgeTT">{alerts}</b>}</a>)}</div>
 <button className="green" onClick={()=>open("auth")}><UserRound/>{user?"Tài khoản":"Đăng nhập"}</button>
 </nav></header>
 {page===0&&<>
@@ -373,9 +395,9 @@ export default function Home() {
         <div className="wrap">
           <small>TREKKING / VIỆT NAM</small>
           <h1>
-            Đi giữa núi rừng.
+            Chọn cung đường.
             <br />
-            <em>Viết nên câu chuyện.</em>
+            <em>So sánh tour.</em>
           </h1>
           <form
             className="search"
@@ -401,8 +423,8 @@ export default function Home() {
 </>}
 <main id="list" className="wrap">
 {page===0&&<>
- <div className="startTT">{[[1,"Tìm cung phù hợp","Lọc theo số ngày, giá và độ khó"],[2,"Khám phá Atlas","Xem các đỉnh trên bản đồ"],[3,"Đặt hai tour cạnh nhau","Đối chiếu giá và lịch trình"]].map(([n,title,sub],i)=><button key={i} onClick={()=>go(+n)}><small>0{i+1} ↗</small><b>{title}</b>{sub}</button>)}</div>
- <div className="storyHead"><small>VIỆT NAM / {trails.length} CUNG · {packs.length} GÓI TOUR</small><h2>Ba miền, ba điểm đến</h2></div>
+ <div className="startTT">{[[1,"Tìm cung phù hợp","Lọc theo số ngày, giá và độ khó"],[2,"Khám phá Atlas","Xem các đỉnh trên bản đồ"],[3,"So sánh nhà tour","Xem giá, điều kiện và nhận xét"]].map(([n,title,sub],i)=><button key={i} onClick={()=>go(+n)}><small>0{i+1} ↗</small><b>{title}</b>{sub}</button>)}</div>
+ <div className="storyHead"><small>VIỆT NAM / {new Set(packs.map(p=>p.operator)).size} NHÀ TOUR · {trails.length} CUNG · {packs.length} GÓI TOUR</small><h2>Ba miền, ba điểm đến</h2></div>
  <div className="featureTT">{[1,18,21].map(id=>{const a=trails[id-1];return <button key={id} onClick={()=>visit(id)}><Photo trail={a}/><div><b>{a.name}</b>{a.area} · {a.h} m<ArrowUpRight/></div></button>})}</div>
  <button className="green moreTT" onClick={()=>go(1)}>Xem tất cả cung <ArrowRight/></button>
 </>}
@@ -447,7 +469,7 @@ export default function Home() {
         </div>
 </div>
 {page===2&&visible.length>0&&<><Globe key={region+area} list={visible} packs={matched} visit={visit}/><button className="green moreTT" onClick={()=>go(3)}>So sánh các cung đang lọc <ArrowRight/></button></>}
-{page===3&&visible.length>0&&<Insights list={visible} packs={matched} visit={visit}/>}
+{page===3&&visible.length>0&&<Insights comments={id=>rows.filter(e=>["review","comment"].includes(e.kind)&&e.trail===packs.find(p=>p.id===id)?.destination_id&&e.body.startsWith(label(id))).map(e=>e.body.slice(label(id).length))} review={review} choose={id=>{const k=packs.find(p=>p.id===id)!;I(k.destination_id-1);plan(id);open("plan")}} list={visible} packs={matched} visit={visit}/>}
         {!visible.length && (
           <p>
             {page===3||days||budget||level||tag?"Chưa có gói tour phù hợp để đối chiếu.":"Chưa có điểm đến phù hợp."} <button onClick={clear}>Xem tất cả</button>
@@ -555,9 +577,9 @@ export default function Home() {
             <div className="introTT"><button onClick={()=>switchTab(2)}><MapPin/> Xem vị trí</button><a href={t.id>16?t.source:t.id<=10?"https://52hz.vn/top-10-dinh-nui-cao-nhat-viet-nam/":t.id<=13?"https://uptrail.vn/tours/":"https://viettrekking.vn/tour-category/tour-trekking"}>Nguồn độ cao</a></div>
           </>}
           {tab===1&&!options.length&&<p>Chưa có giá hoặc lịch khởi hành cho {t.name}. Hãy kiểm tra điều kiện tham quan với đơn vị quản lý trước khi đi. <a href={t.source}>Xem nguồn ↗</a></p>}
-{tab===1&&options.length>0&&<TourPicker options={options} history={history} go={(id,day)=>{chooseDay(day);plan(id);open("plan")}}/>}
+{tab===1&&options.length>0&&<TourPicker review={review} options={options} history={history} go={(id,day)=>{chooseDay(day);plan(id);open("plan")}}/>}
           {tab===2&&<Atlas list={[t]}/>}
-          {tab===3&&<div className="storyTT"><h3>Góc trải nghiệm</h3>
+          {tab===3&&!reviewId&&<div className="storyTT"><h3>Góc trải nghiệm</h3>
           <a href={story.url} target="_blank" rel="noreferrer">{story.title} ↗</a>
           <p>Nguồn ngoài · {new URL(story.url).hostname}</p>{score(t.id)||"Chưa có đánh giá thành viên"}</div>}
           {tab===3 && community}<p role="status">{msg}</p>

@@ -645,3 +645,23 @@ dialog.authTT{width:min(94vw,460px);padding:26px;border:0;max-height:92dvh;box-s
 .crewLog>div[data-mine=true]{align-self:flex-end;background:#175345;color:white;border-radius:14px 14px 0 14px}
 .crewLog time{display:block;font-size:11px;opacity:.8;margin-top:5px}
 @media(max-width:1150px){.siteTop nav{flex-wrap:wrap;height:auto;padding:10px 0 0;gap:5px}.siteTop nav>div{order:3;width:100%;gap:20px}}
+
+.badgeTT{display:inline-block;border-radius:2em;background:#ab4725;color:white;margin-left:5px;padding:1px 7px;font-size:11px}
+.noticeTT{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.noticeTT button,.noticeTT em{margin-left:auto;color:#934221;font-weight:600;font-size:13px}
+.crewFeed .crewBox{background:linear-gradient(115deg,#f5f9f3,#fff);border-left:4px solid #287358}
+.crewFeed .crewBox h3{font-size:22px}
+.crewFeed .green{margin-bottom:0}
+.earthSide button>div{min-width:0}
+.earthSide button div div{line-height:1.5}
+.earthSky canvas{height:clamp(430px,43vw,575px)}
+.earthMain{box-shadow:0 14px 34px #123a3124}
+.earthLegend{flex-wrap:wrap}
+.pair dd,.opinionsTT{overflow-wrap:anywhere}
+.pair dl>div{align-items:start;gap:12px}
+.pair dl>div dt{min-width:30%}
+.pair dd{max-width:66%;text-align:right}
+.opinionsTT,.reviewCTA{background:#edf4ea;padding:16px;border-radius:14px;margin:12px 0}
+.opinionsTT button{color:#185443;font-weight:600}
+.pair .green,a.bookTT{white-space:normal;display:inline-flex;justify-content:center;text-decoration:none;max-width:100%}
+@media(max-width:680px){.earthSky canvas{height:500px}.earthSide button>div{min-width:max-content}.pair dl>div{font-size:14px}}

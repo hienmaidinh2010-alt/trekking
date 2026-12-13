@@ -8,6 +8,10 @@ const today=()=>new Date(Date.now()+25200000).toISOString().slice(0,10);
 const date=(s:string)=>s.split("-").reverse().join("/");
 const paces=["Đi thong thả","Tốc độ vừa","Đi nhanh"];
 export default function Crew({db,user,login}:{db:SupabaseClient|null,user:User|null,login:()=>void}){
+ const [publish,setPublish]=useState(false),[seen,Seen]=useState<string[]>([]);
+ const key="trek.board."+(user?.id||"guest");
+ useEffect(()=>{try{Seen(JSON.parse(localStorage.getItem(key)||"[]"))}catch{}},[key]);
+ const stamp=(p:Profile)=>[p.id,p.trail,p.departure].join("/");
  const [tab,T]=useState(0),[people,P]=useState<Profile[]>([]),[messages,M]=useState<Msg[]>([]),[peer,C]=useState(""),[filter,F]=useState(""),[day,D]=useState(""),[note,N]=useState(""),[ready,R]=useState(false),[busy,B]=useState(false),[draft,S]=useState(""),[error,E]=useState("");
  const log=useRef<HTMLDivElement>(null),seq=useRef(0);
  const me=people.find(p=>p.id===user?.id),other=people.find(p=>p.id===peer);
@@ -19,25 +23,32 @@ export default function Crew({db,user,login}:{db:SupabaseClient|null,user:User|n
   if(a.error||b.error){E("Chưa kết nối được dữ liệu ghép đội. Hãy thử lại sau.");return}
   E("");P(a.data||[]);M((b.data||[]).reverse());R(true);
  }
- useEffect(()=>{if(!user)return;refresh();const timer=setInterval(()=>{if(!document.hidden)refresh()},tab===2?7000:45000);return()=>{seq.current++;clearInterval(timer)}},[tab,user?.id]);
+ useEffect(()=>{if(!user)return;refresh();const timer=setInterval(()=>{if(!document.hidden)refresh()},tab===2?7000:20000);return()=>{seq.current++;clearInterval(timer)}},[tab,user?.id]);
  useEffect(()=>{if(log.current)log.current.scrollTop=log.current.scrollHeight},[peer,messages[messages.length-1]?.id,tab]);
  const chats=Array.from(new Set([...messages].reverse().map(m=>m.sender===user?.id?m.recipient:m.sender)));
- const list=people.filter(p=>p!==me&&p.seeking&&p.departure&&p.departure>=today()&&(!filter||p.trail===+filter)&&(!day||p.departure===day)).sort((a,b)=>a.departure!.localeCompare(b.departure!));
- function switchTo(i:number){N("");T(i)}
+ const list=people.filter(p=>p!==me&&p.seeking&&p.departure&&p.departure>=today()&&(!filter||p.trail===+filter)&&(!day||p.departure.slice(0,7)===day)).sort((a,b)=>Number(seen.includes(stamp(a)))-Number(seen.includes(stamp(b)))||a.departure!.localeCompare(b.departure!));
+ const months=Array.from(new Set(people.filter(p=>p.seeking&&p.departure&&p.departure>=today()).map(p=>p.departure!.slice(0,7)))).sort();
+ const fresh=list.filter(p=>!seen.includes(stamp(p)));
+ function mark(){const ids=Array.from(new Set([...seen,...list.map(stamp)]));Seen(ids);try{localStorage.setItem(key,JSON.stringify(ids))}catch{}}
+ 
+ function switchTo(i:number){setPublish(false);N("");T(i)}
  function chat(id:string){if(peer!==id)S("");C(id);switchTo(me?2:1);if(!me)N("Tạo hồ sơ trước khi nhắn tin. Bạn có thể để trống ngày đi.")}
  const avatar=(p:Profile)=><div className="crewAvatar">{p.nickname.slice(0,1).toUpperCase()}</div>;
  return <div className="crew">
  <small>TREK & TALES / BẠN ĐỒNG HÀNH</small>
- <h2>Đi cùng nhau</h2>
- <div className="crewTabs">{["Ghép đội","Hồ sơ","Tin nhắn"].map((s,i)=><button key={s} aria-pressed={tab===i} onClick={()=>switchTo(i)}>{i===0?<Users/>:i===1?<UserRound/>:<MessageCircle/>}{s}</button>)}</div>
+ <h2>Bảng tin tìm đồng đội</h2>
+ <div className="crewTabs">{["Thông báo","Hồ sơ","Tin nhắn"].map((s,i)=><button key={s} aria-pressed={tab===i} onClick={()=>switchTo(i)}>{i===0?<Users/>:i===1?<UserRound/>:<MessageCircle/>}{s}</button>)}</div>
  {!user?<div className="crewWelcome"><h3>{["Tìm người cùng cung, cùng ngày","Giới thiệu bạn với nhóm","Trò chuyện riêng với bạn đồng hành"][tab]}</h3><p>Đăng nhập để chọn cung đường, hẹn ngày đi và nhắn tin cho nhau.</p><button className="green" onClick={login}>Đăng nhập</button></div>:<>
  {error&&<button onClick={refresh}>{error} Thử lại</button>}
  {!ready&&!error&&<p>Đang tải…</p>}
  {ready&&tab===0&&<>
+ <div className="noticeTT" aria-live="polite"><b>{list.length} lời rủ đi trek · {fresh.length} tin mới</b>{!!fresh.length&&<button onClick={mark}>Đánh dấu đã xem</button>}</div>
+ <p>Tin chưa xem hiện trước, sau đó xếp theo ngày đi gần nhất. Bạn có thể nhắn tin dù chưa chốt lịch.</p>
+ {me?.seeking&&me.departure&&me.departure>=today()&&<p>Tin của bạn · {trails[me.trail!-1]?.name} · {date(me.departure)}</p>}
  <div className="crewFilters"><select aria-label="Chọn cung" value={filter} onChange={e=>F(e.target.value)}><option value="">Tất cả cung đường</option>{trails.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select>
- <input aria-label="Ngày đi" type="date" min={today()} value={day} onChange={e=>D(e.target.value)}/><button className="green" onClick={()=>switchTo(1)}>{me?.seeking?"Sửa lịch":"Đăng lịch tìm đội"}</button></div>
+ <select aria-label="Tháng đi" value={day} onChange={e=>D(e.target.value)}><option value="">Tất cả thời gian</option>{months.map(m=><option key={m} value={m}>Tháng {date(m)}</option>)}</select><button className="green" onClick={()=>{switchTo(1);setPublish(true)}}>{me?.seeking?"Sửa tin của tôi":"+ Đăng tin tìm đội"}</button></div>
  {!list.length&&<p>Chưa có ai tìm đội theo lựa chọn này. Bạn có thể đăng lịch của mình trước.</p>}
- <div className="crewGrid">{list.map(p=><div className="crewBox" key={p.id}>{avatar(p)}<h3>{p.nickname}</h3><b>{trails[p.trail!-1]?.name} · {date(p.departure!)}</b><p>{p.pace} · {p.bio}</p><button className="green" onClick={()=>chat(p.id)}>Nhắn tin</button></div>)}</div></>}
+ <div className="crewFeed">{list.map(p=><div className="crewBox" key={p.id}><div className="noticeTT">{avatar(p)}<b>{p.nickname} đang tìm bạn</b>{!seen.includes(stamp(p))&&<em>Mới</em>}</div><h3>{trails[p.trail!-1]?.name} · {date(p.departure!)}</h3><p>{p.pace} {p.bio&&" · "+p.bio}</p><button className="green" onClick={()=>chat(p.id)}>Nhắn tin</button></div>)}</div></>}
  {ready&&tab===1&&<form className="crewBox" key={me?.id||"new"} onSubmit={async e=>{
  e.preventDefault();if(!db||busy)return;
  const f=new FormData(e.currentTarget),val=(k:string)=>String(f.get(k)||"").trim();
@@ -46,16 +57,16 @@ export default function Crew({db,user,login}:{db:SupabaseClient|null,user:User|n
  if(p.seeking&&(!p.trail||!p.departure||p.departure<today()))return N("Chọn cung và ngày từ hôm nay để tìm đội.");
  B(true);const result=await db.from("trek_profiles").upsert(p);B(false);
  if(result.error)return N("Chưa lưu được hồ sơ. Hãy thử lại.");
- await refresh();N("Đã lưu hồ sơ.");if(peer)T(2);
+ await refresh();N(p.seeking?"Đã đăng lịch tìm đội.":"Đã lưu hồ sơ.");if(publish)T(0);else if(peer)T(2);
  }}>
  <label>Tên hiển thị<input name="nick" maxLength={40} required defaultValue={me?.nickname}/></label>
  <label>Giới thiệu<textarea name="bio" placeholder="Kinh nghiệm, điểm xuất phát, sở thích…" maxLength={240} defaultValue={me?.bio}/></label>
  <label>Nhịp đi<select name="pace" defaultValue={me?.pace}>{paces.map(s=><option key={s}>{s}</option>)}</select></label>
  <label>Cung muốn đi<select name="trail" defaultValue={me?.trail||filter}><option value="">Chưa chọn</option>{trails.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
- <label>Ngày dự kiến<input type="date" name="date" defaultValue={me?.departure||day}/></label>
- <label><input name="seek" type="checkbox" defaultChecked={me?.seeking}/> Hiện trên bảng tìm đội đến hết ngày đi</label>
+ <label>Ngày dự kiến<input type="date" name="date" defaultValue={me?.departure||""}/></label>
+ <label><input name="seek" type="checkbox" defaultChecked={publish||me?.seeking}/> Hiện trên bảng tìm đội đến hết ngày đi</label>
  <p>Người đã trò chuyện luôn xem được hồ sơ và lịch bạn lưu. Khi bật tìm đội, các thành viên khác cũng xem được. Không ghi thông tin nhạy cảm.</p>
- <button disabled={busy} className="green">Lưu hồ sơ</button></form>}
+ <button disabled={busy} className="green">{publish?"Cập nhật bảng tin":"Lưu hồ sơ"}</button></form>}
  {ready&&tab===2&&<>
  <p>Hiển thị 500 tin gần nhất trong hộp thư.</p>
  <div className="crewTabs">{chats.map(id=><button key={id} aria-pressed={peer===id} onClick={()=>chat(id)}>{people.find(p=>p.id===id)?.nickname||"Thành viên"}</button>)}</div>

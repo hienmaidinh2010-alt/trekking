@@ -52,23 +52,23 @@ export function Compare({list,packs,visit}:{list:Trail[],packs:Pack[],visit:(id:
  <p>{cost?"Giá tham khảo mỗi người trong các gói phù hợp. Dịch vụ và điểm đón có thể khác nhau.":"Độ cao so với mực nước biển, không phải tổng độ cao phải leo."}</p>
  {rows.map(({t,v})=><button className="barTT" key={t.id} onClick={()=>visit(t.id)}><b>{t.name}</b><div><i style={{width:v/max*100+"%"}}/></div><b>{cost?money(v):v.toLocaleString('vi-VN')+" m"}</b></button>)}</div>
 }
-export function TourPicker({options,history,go}:{options:Pack[],history:typeof prices,go:(id:number,day:string)=>void}){
+export function TourPicker({options,history,go,review}:{review:(id:number)=>void,options:Pack[],history:typeof prices,go:(id:number,day:string)=>void}){
  const [active,S]=useState(0);
  const k=options.find(p=>p.id===active)||options[0];
  if(!k)return <p>Chưa có gói tour phù hợp.</p>
  const max=Math.max(...options.map(p=>p.quote.price));
- const records=history.filter(o=>o.tour===k.quote.tour);
+ const records=history.filter(o=>o.url===k.tour_url);
  return <div className="pickerTT"><h3>Chọn gói tour</h3>
  <p>Giá mỗi người · So sánh cả số ngày và điểm đón.</p>
  {options.map(p=><button className="fareTT" key={p.id} aria-pressed={p.id===k.id} onClick={()=>S(p.id)}>
  <div><b>{p.operator}</b><b>{money(p.quote.price)}</b></div>
  <div>{[p.departure,p.days&&p.days+" ngày",p.nights&&p.nights+" đêm",p.km&&p.km+" km",p.operator==="Fansipan Vietnam"?p.notes?.slice(0,8):p.id===4?"Trạm Tấu":p.id===7?"Nậm Nghiệp":null].filter(Boolean).join(" · ")||"Hỏi nhà tour về lịch trình"}</div>
  <div className="lineTT"><i style={{width:p.quote.price/max*100+"%"}}/></div></button>)}
- <h3>Chọn ngày đi</h3><Dates key={k.id} id={k.id} pick={day=>go(k.id,day)}/>
+ <p>{k.schedule} · {k.notes}</p><button className="reviewCTA" onClick={()=>review(k.id)}>Đọc và viết nhận xét về {k.operator} →</button><h3>Chọn ngày đi</h3><Dates key={k.id} id={k.id} pick={day=>go(k.id,day)}/>
  <button className="green" onClick={()=>go(k.id,"")}>Tự chọn ngày & dự toán <ChevronRight/></button>
- <p><a href={k.tour_url} target="_blank" rel="noreferrer">Xem tour tại {k.operator} ↗</a> · Giá ngày {k.quote.day.split("-").reverse().join("/")}</p>
+ <p>Nguồn · {k.operator} · Giá ngày {k.quote.day.split("-").reverse().join("/")}</p>
  <details><summary>Ưu đãi & lịch sử giá</summary>
  {k.promo&&<p>{k.promo} · {money(k.price_vnd)} ghi nhận 12/12/2026. Cần xác nhận hiệu lực.</p>}
  {k.notes&&<p>{k.notes}</p>}
- {records.map(o=><p key={o.day}>{o.day} · {money(o.price)} · <a href={o.url}>Nguồn</a></p>)}</details></div>
+ {records.map(o=><p key={o.day}>{o.day} · {money(o.price)} · {k.operator}</p>)}</details></div>
 }

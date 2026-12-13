@@ -94,3 +94,11 @@ assert.equal(compareSelection(fanOffers,[7,25]).length,1);
 assert.equal(compareSelection(fanOffers,[]).length,2);
 assert.equal(compareSelection([fanOffers[0],offersForSearch[0]],[]).length,1);
 assert.equal(packageName({peak_name:"Bạch Mã",operator:"Omely Tour",quote:{tour:"Omely Tour · 1 ngày · Bạch Mã"}}),"Bạch Mã · Omely Tour · 1 ngày");
+
+import {totalCost,budgetError,calendarEnd} from "./components/budget.mjs";
+const budgetCase={people:5,pack:30,price:1200000,extra:200000,gear:300000,porter:500000};
+assert.equal(totalCost(budgetCase),7800000);
+assert.equal(budgetError(budgetCase),"");
+for(const change of [{people:4},{people:5.5},{people:101},{gear:-1},{extra:1.5},{porter:100000001}])assert(budgetError({...budgetCase,...change}));
+assert.equal(calendarEnd("2026-12-31",2,3),"2027-01-04");
+assert.equal(calendarEnd("2026-12-31",2,1),"2027-01-02");

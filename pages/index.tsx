@@ -270,10 +270,10 @@ export default function Home() {
         all.findIndex((b) => b.day === a.day && b.tour === a.tour) === i,
     )
     .sort((a, b) => b.day.localeCompare(a.day));
-  const options=(matched.some(p=>p.destination_id===t.id)?matched:packs).filter(p=>p.destination_id===t.id);
+  const options=(matched.some(p=>p.destination_id===t.id)&&(!activePack||matched.some(p=>p.id===activePack))?matched:packs).filter(p=>p.destination_id===t.id);
   const selectedPack=options.find(p=>p.id===activePack)||options[0];
   function compareTrail(id:number){
-    const choices=matched.filter(p=>p.destination_id===id);
+    const choices=(panel==="detail"&&t.id===id?options:matched).filter(p=>p.destination_id===id);
     setCompare(tourChoices(choices,t.id===id?activePack:0));dialog.current?.close();go(3)
   }
   const community=(<>
@@ -548,7 +548,7 @@ export default function Home() {
         >
           <X />
         </button>
-        {["feed","passport","plan"].includes(panel) && <Trips guests={guests} chosenDay={chosenDay} key={panel+(user?.id||"guest")} scope={user?.id||"guest"} mode={panel} initial={initial} packs={packs} posts={rows} visit={id=>{I(id-1);open("detail")}}/>}
+        {["feed","passport","plan"].includes(panel) && <Trips back={id=>{const p=packs.find(k=>k.id===id);if(!p)return;I(p.destination_id-1);open("detail");setPack(id);setReviewId(id);switchTab(1)}} guests={guests} chosenDay={chosenDay} key={panel+(user?.id||"guest")} scope={user?.id||"guest"} mode={panel} initial={initial} packs={packs} posts={rows} visit={id=>{I(id-1);open("detail")}}/>}
         {panel === "auth" && (
           <>
             {user && !recovery ? (
@@ -610,7 +610,6 @@ export default function Home() {
           {tab===3 && community}<p role="status">{msg}</p>
           </div>
         </>}
-        {panel==="plan"&&<button className="backTT" onClick={()=>{open("detail");switchTab(1)}}>← Chọn lại tour</button>}
         {["diary","admin"].includes(panel)&&community}
         {panel!=="detail"&&<p role="status">{msg}</p>}
       </dialog>

@@ -735,11 +735,3 @@ dialog.authTT{width:min(94vw,460px);padding:26px;border:0;max-height:92dvh;box-s
 .ttPass .ttPrints{padding:0 7px}.ttPrints figure img{height:clamp(120px,17vw,202px)}
 .albumTT{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:12px;margin:16px 0}
 .albumTT img{display:block;width:100%;height:155px;object-fit:cover;border-radius:12px;margin-bottom:6px}
-.reliefTT{position:absolute;inset:0;z-index:8;background:linear-gradient(#b2d5df,#fff7df 46%,#264e4b);overflow:hidden}
-.earthSky .reliefTT canvas{height:100%;width:100%}
-.reliefTT>div,.reliefTT footer,.reliefTT strong{position:absolute;left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:5px}
-.reliefTT>div{top:12px;color:#fff}.reliefTT b,.reliefTT strong{background:#103735ed;color:#fff;padding:8px 12px;border-radius:10px}
-.reliefTT strong{top:42%;justify-content:center}
-.reliefTT footer{bottom:10px;background:#0c302eee;color:white;padding:8px;border-radius:12px;font:13px/1.5 system-ui;display:block;margin:0}
-.reliefTT footer div{display:flex;gap:5px;margin-bottom:4px}
-.reliefTT footer a{text-decoration:underline}.earthSky .reliefTT button{color:white;background:#103735;font-weight:600}

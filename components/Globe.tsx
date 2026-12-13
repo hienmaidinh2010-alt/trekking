@@ -1,4 +1,3 @@
-import Terrain from "./Terrain";
 import {useEffect,useRef,useState} from "react";
 import {Play,Pause,RotateCcw,Plus,Minus,Globe2,Map as Road,ChevronRight,ChevronLeft} from "lucide-react";
 import trails from "../trails.json";
@@ -18,7 +17,6 @@ const color=(h:number)=>h>=3000?"#ffac6e":h>=2900?"#f5da76":"#6fe3ca";
 export default function Globe({list,packs,visit}:{list:Trail[],packs:ReturnType<typeof packages>,visit:(n:number)=>void}){
  const geo=(a:Trail,b:Trail)=>b.x-a.x||a.y-b.y||a.id-b.id;
  const [id,set]=useState([...list].sort(geo)[0].id),[local,L]=useState(false),[playing,P]=useState(false),[zoom,Z]=useState(6),[sort,S]=useState("geo"),[failed,F]=useState(false);
- const [terrain,show]=useState(false);
  const [layer,layerSet]=useState("height");
  const canvas=useRef<HTMLCanvasElement>(null),side=useRef<HTMLDivElement>(null);
  const price=(t:Trail)=>packs.find(p=>p.destination_id===t.id)?.quote.price??Infinity;
@@ -116,15 +114,14 @@ export default function Globe({list,packs,visit}:{list:Trail[],packs:ReturnType<
  <div ref={side}>{rows.map((a,i)=><button key={a.id} onClick={()=>select(i)} aria-pressed={a.id===t.id}><i style={{background:shade(metric(a))}}/><div>{String(i+1).padStart(2,"0")} · {a.name}<div>{a.area} · {a.h} m</div></div></button>)}</div></div>
  <div className="earthMain">
  <div className="earthSky">
- {terrain&&<Terrain key={[t.id,t.x,t.y].join("/")} t={t} close={()=>show(false)}/>}
  <canvas aria-label="Địa cầu tương tác, kéo để xoay hoặc chọn cung từ danh sách" ref={canvas}
  onPointerDown={e=>{P(false);e.currentTarget.setPointerCapture(e.pointerId);drag.current=[e.clientX,e.clientY,...center]}}
  onPointerMove={e=>{const a=drag.current;if(!a)return;const f=130/(Math.min(e.currentTarget.clientWidth,e.currentTarget.clientHeight)*zoom);C([((a[2]-(e.clientX-a[0])*f+540)%360)-180,clamp(a[3]+(e.clientY-a[1])*f,-89,89)])}}
  onPointerCancel={()=>drag.current=null}
  onPointerUp={e=>{const a=drag.current;drag.current=null;if(!a||Math.hypot(e.clientX-a[0],e.clientY-a[1])>5)return;
- const rect=e.currentTarget.getBoundingClientRect();const hit=[...hits.current].reverse().sort(([x,y],[u,v])=>Math.hypot(x+rect.left-e.clientX,y+rect.top-e.clientY)-Math.hypot(u+rect.left-e.clientX,v+rect.top-e.clientY)).find(([x,y])=>Math.hypot(x+rect.left-e.clientX,y+rect.top-e.clientY)<15);if(hit){select(hit[2]);show(true)}}}/>
+ const rect=e.currentTarget.getBoundingClientRect();const hit=[...hits.current].reverse().sort(([x,y],[u,v])=>Math.hypot(x+rect.left-e.clientX,y+rect.top-e.clientY)-Math.hypot(u+rect.left-e.clientX,v+rect.top-e.clientY)).find(([x,y])=>Math.hypot(x+rect.left-e.clientX,y+rect.top-e.clientY)<15);if(hit){select(hit[2])}}}/>
  <div className="earthZoom"><button aria-label="Phóng to" onClick={()=>zoomBy(2)}><Plus/></button><button aria-label="Thu nhỏ" onClick={()=>zoomBy(.5)}><Minus/></button><button aria-label="Toàn cầu" onClick={()=>{P(false);C([104,18]);Z(1)}}><RotateCcw/></button></div>
- <div className="earthLoc"><button onClick={()=>{P(false);C([106,16.4]);Z(6)}}>Việt Nam</button><button onClick={()=>{P(false);show(true)}}>Đến điểm chọn · 3D</button></div>
+ <div className="earthLoc"><button onClick={()=>{P(false);C([106,16.4]);Z(6)}}>Việt Nam</button><button onClick={()=>{P(false);C([t.y,t.x]);Z(Math.max(95,zoom))}}>Đến điểm chọn</button></div>
  </div>
  <div className="earthLegend">{layer!=="height"&&<div><i style={{background:"#afbac6"}}/>Chưa có tour</div>}<b>{layer==="price"?"Giá từ":layer==="count"?"Số gói":"Độ cao"}</b>{(layer==="price"?["< 3 triệu","3 đến dưới 4 triệu","≥ 4 triệu"]:layer==="count"?["1 gói","2 gói","≥ 3 gói"]:["< 2.900 m","2.900–2.999 m","≥ 3.000 m"]).map((v,i)=><div key={v}><i style={{background:color(2800+i*100)}}/>{v}</div>)}</div>
  <div className="earthPlay"><button aria-label="Cung trước" onClick={()=>select(pos-1)}><ChevronLeft/></button>
@@ -133,6 +130,6 @@ export default function Globe({list,packs,visit}:{list:Trail[],packs:ReturnType<
  {pos+1}/{rows.length}<button aria-label="Cung sau" onClick={()=>select(pos+1)}><ChevronRight/></button></div>
  <button className="earthCard" onClick={()=>visit(t.id)}><Photo key={t.id} trail={t}/><div><b>{t.name}</b><div>{t.area} · {t.h} m · {Number.isFinite(price(t))?"Từ "+price(t).toLocaleString("vi-VN")+" ₫":"Chưa có giá"}</div></div><ChevronRight/></button>
  </div></div>}
- <p>Danh sách mặc định từ Bắc xuống Nam, cùng vĩ độ từ Tây sang Đông. Chọn nhãn để xem cung, nhấn “Đến điểm chọn · 3D” để xem địa hình quanh vị trí tham khảo. Điểm đang chọn thể hiện cung hiện tại. Mỗi ghim dùng tọa độ riêng của cung. Nền địa lý khái quát từ <a href="https://github.com/johan/world.geo.json">Natural Earth</a>. Không dùng để dẫn đường.</p>
+ <p>Danh sách mặc định từ Bắc xuống Nam, cùng vĩ độ từ Tây sang Đông. Chọn nhãn để xem cung, nhấn “Đến điểm chọn” để phóng to vị trí trên bản đồ. Điểm đang chọn thể hiện cung hiện tại. Mỗi ghim dùng tọa độ riêng của cung. Nền địa lý khái quát từ <a href="https://github.com/johan/world.geo.json">Natural Earth</a>. Không dùng để dẫn đường.</p>
  </div>
 }

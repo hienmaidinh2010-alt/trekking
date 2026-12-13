@@ -50,7 +50,7 @@ type Entry = {
 };
 export default function Home() {
   const [q, Q] = useState(""),
-    [region, R] = useState(""), [area, A] = useState(""),
+    [region, setRegion] = useState(""), [area, A] = useState(""),
     [high, H] = useState(""),
     [saved, S] = useState<number[]>([]),
     [only, O] = useState(false),
@@ -105,7 +105,7 @@ export default function Home() {
   function clear() {
     setDays("");setBudget("");setLevel("");setTag("");
     Q("");
-    A(""); R("");
+    A(""); setRegion("");
     H("");
     O(false);
   }
@@ -413,9 +413,9 @@ export default function Home() {
 <div className="flex flex-wrap items-center justify-between gap-4">
 <input aria-label="Tìm tên cung hoặc khu vực" placeholder="Tên cung hoặc khu vực…" value={q} onChange={e=>Q(e.target.value)}/>
 <button aria-pressed={only} onClick={()=>O(!only)}><Heart fill={only?"currentColor":"none"}/> Yêu thích ({saved.length})</button>
-          <div className="flex gap-2 items-center">
+          <div className="flex flex-wrap gap-2 items-center">
             <SlidersHorizontal size={17} />
-<select aria-label="Vùng" value={region} onChange={e=>{R(e.target.value);A("")}}><option value="">Toàn Việt Nam</option>{regions.map(r=><option key={r}>{r}</option>)}</select>
+<select aria-label="Vùng" value={region} onChange={e=>{setRegion(e.target.value);A("")}}><option value="">Toàn Việt Nam</option>{regions.map(r=><option key={r}>{r}</option>)}</select>
             <select
               aria-label="Khu vực"
               value={area}

@@ -52,3 +52,16 @@ console.log("RLS and constraints OK");
 const summits=JSON.parse(read("trails.json","utf8"));
 assert.equal(new Set(summits.map(({x,y})=>[x,y].join(","))).size,summits.length,"Duplicate terrain centers");
 for(const t of summits)assert(t.x>8&&t.x<24&&t.y>102&&t.y<110&&t.coordinateSource.startsWith("https://"),t.name);
+
+import {matchesQuery} from "./components/search.mjs";
+const offersForSearch=JSON.parse(read("catalog.json","utf8")).packages;
+const searchIds=q=>offersForSearch.filter(p=>matchesQuery(q,summits.find(t=>t.id===p.destination_id),p)).map(p=>p.id);
+assert(searchIds("Tà Chì Nhù Nậm Nghiệp").includes(7));
+assert(!searchIds("Tà Chì Nhù Nậm Nghiệp").includes(4));
+assert(searchIds("UPTRAIL ta chi nhu 2n1d").includes(7));
+assert(!searchIds("uptrail ta chi nhu").includes(26));
+assert(searchIds("#bachmocluongtu").includes(3));
+assert(searchIds("pu ta leng").includes(14));
+assert(searchIds("Ba Den").includes(31));
+assert.equal(searchIds("").length,offersForSearch.length);
+assert(!searchIds("ta chi nhu tram tau").includes(7));

@@ -34,12 +34,7 @@ const db = process.env.NEXT_PUBLIC_SUPABASE_URL
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     )
   : null;
-const norm = (x: string) =>
-  x
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replaceAll("đ", "d");
+import {matchesQuery} from "../components/search.mjs";
 const regions = Array.from(new Set(trails.map(t=>t.region)));
 type Entry = {
   id: string;
@@ -73,7 +68,7 @@ export default function Home() {
   const levels=["Dễ","Trung bình","Khó","Rất khó"];
   const origins=["Hà Nội","Huế","Đà Nẵng","Đà Lạt","TP.HCM"];
   const originPicker=<select aria-label="Nơi khởi hành" value={origin} onChange={e=>setOrigin(e.target.value)}><option value="">Nơi khởi hành</option>{origins.map(n=><option key={n}>{n}</option>)}</select>;
-  const matched=packs.filter(p=>(!days || p.days===+days) && (!budget || p.quote.price<=+budget) && (!origin||p.departure?.includes(origin)) && (!level || (level==="unknown"?!p.difficulty:p.difficulty===level)) && (!tag || p.tags?.includes(tag)));
+  const matched=packs.filter(p=>matchesQuery(q,trails[p.destination_id-1],p)&&(!days || p.days===+days) && (!budget || p.quote.price<=+budget) && (!origin||p.departure?.includes(origin)) && (!level || (level==="unknown"?!p.difficulty:p.difficulty===level)) && (!tag || p.tags?.includes(tag)));
   const t = trails[idx],
     admin = user?.app_metadata.role === "admin";
   const [page,setPage]=useState(0),[tab,T]=useState(0);
@@ -223,9 +218,7 @@ export default function Home() {
       (!region || region===a.region) && ((page!==3 && !origin && !days && !budget && !level && !tag) || matched.some(p=>p.destination_id===a.id)) && (!only || saved.includes(a.id)) &&
       (!area || a.area === area) &&
       (!high || (high === "up") === a.h >= 3000) &&
-      norm(
-        a.name + " " + a.area + " " + a.region + (a.id===20?" Langbiang":"") + (a.id === 4 ? " Bạch Mộc Lương Tử" : ""),
-      ).includes(norm(q.trim())),
+      ((!packs.some(p=>p.destination_id===a.id)&&matchesQuery(q,a))||matched.some(p=>p.destination_id===a.id)),
   );
   const cardFav = (id: number) => (
     <button
@@ -430,7 +423,7 @@ export default function Home() {
             <Search />
             <input
               aria-label="Tìm cung"
-              placeholder="Tên núi hoặc khu vực, có thể để trống"
+              placeholder="Tên cung, khu vực hoặc nhà tour"
               value={q}
               onChange={(e) => Q(e.target.value)}
             />
@@ -458,7 +451,7 @@ export default function Home() {
 <p>{visible.length} cung · {matched.filter(p=>visible.some(v=>v.id===p.destination_id)).length} gói phù hợp</p>{page===3&&<p>Chỉ so sánh các điểm đã có gói tour và giá.</p>}</div>
 <div className="filterTT">
 <div className="flex flex-wrap items-center justify-between gap-4">
-<input aria-label="Tìm tên cung hoặc khu vực" placeholder="Tên cung hoặc khu vực…" value={q} onChange={e=>Q(e.target.value)}/>
+<input aria-label="Tìm cung, tuyến đường hoặc nhà tour" placeholder="Tên cung, tuyến đường, nhà tour…" value={q} onChange={e=>Q(e.target.value)}/>
 <button aria-pressed={only} onClick={()=>O(!only)}><Heart fill={only?"currentColor":"none"}/> Yêu thích ({saved.length})</button>
           <div className="flex flex-wrap gap-2 items-center">
             <SlidersHorizontal size={17} />
@@ -528,7 +521,7 @@ export default function Home() {
                   {!packs.some(p=>p.destination_id===a.id)&&<div className="quote">Điểm tham khảo · Chưa có giá tour</div>}{score(a.id)}
                 </div>
               </button>
-              {matched.filter(p=>p.destination_id===a.id).length>1&&<button className="compareLink" onClick={()=>compareTrail(a.id)}>So sánh nhà tour →</button>}
+              {matched.filter(p=>p.destination_id===a.id).length>1&&<button className="compareLink" onClick={()=>compareTrail(a.id)}>So sánh các gói →</button>}
               {cardFav(a.id)}
             </article>
           ))}

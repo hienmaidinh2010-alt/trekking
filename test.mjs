@@ -151,3 +151,11 @@ for(const [tag,plain] of [["#Fansipan2N1Đ","Fansipan 2 ngày 1 đêm"],["#TaChi
  assert.deepEqual(searchIds(tag),searchIds(plain),tag);
 }
 assert.deepEqual(searchIds("Núi Bạch Mã"),offersForSearch.filter(p=>p.destination_id===18).map(p=>p.id));
+
+for(const query of ["Núi Fansipan 2N1Đ","Đỉnh Fansipan 2N1Đ","#NuiFansipan2N1D","#DinhFansipan2N1D"]){
+ assert.deepEqual(searchIds(query),searchIds("Fansipan 2N1Đ"),query);
+}
+for(const query of ["Núi Lảo Thẩn","#dinhlaothan","leo núi Lảo Thẩn"]){
+ assert.deepEqual(searchIds(query),searchIds("Lảo Thẩn"),query);
+}
+assert.deepEqual(searchIds("Đỉnh Sa Mu"),offersForSearch.filter(p=>p.destination_id===14).map(p=>p.id));

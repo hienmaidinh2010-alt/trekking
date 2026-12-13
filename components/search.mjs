@@ -20,6 +20,12 @@ export function matchesQuery(query,trail,offer=null){
  if(!search)return !!offer;
  if(!trail)return false;
  const parts=[trail.name,offer?.tour_area||trail.area,trail.region,aliases[trail.id]];
+ // Keep the place name intact when a hashtag includes a mountain prefix.
+ const summit=clean(trail.name).replace(/^(?:nui|dinh) /,"");
+ const compact=summit.replaceAll(" ","");
+ if(search.replaceAll(" ","").includes(compact)){
+  parts.push("nui "+summit,"dinh "+summit,"leo nui "+summit);
+ }
  if(offer?.departure==="TP.HCM")parts.push("TP Hồ Chí Minh Sài Gòn","TPHCM");
  if(offer?.departure==="Sa Pa")parts.push("Sapa");
  if(offer)parts.push(offer.operator,offer.quote?.tour,offer.departure,offer.tags,offer.operator==="Fansipan Vietnam"?offer.notes?.split(" · ")[0]:offer.notes?.startsWith("Độ cao")?"":offer.notes,offer.days==null?"":offer.days+" ngày",offer.nights==null?"":offer.nights+" đêm");

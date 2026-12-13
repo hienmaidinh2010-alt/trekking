@@ -3,7 +3,7 @@ body {
   background: #faf9f3;
   color: #153f33;
   font:
-    15px/1.55 Arial,
+    15px/1.6 "Be Vietnam Pro",Arial,
     sans-serif;
 }
 nav,
@@ -602,3 +602,46 @@ dialog.detailTT[open]{display:grid;grid-template-columns:38% minmax(0,1fr);grid-
 .pair select{padding:8px 3px;font-size:12px}
 .earthTools select{margin-left:0}
 }
+
+button,input,select,textarea{font-family:inherit}
+.outlook{min-width:0;max-width:100%;overflow-wrap:normal}
+.outlook .weektt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(76px,100%),1fr));gap:7px}
+.outlook .weektt button{display:flex;align-items:center;justify-content:center;flex-direction:column;white-space:nowrap;gap:4px;padding:12px 0;margin:0;background:#ffffff13;color:white;font-size:12px;line-height:1.5;border-radius:12px}
+.outlook .weektt button[aria-pressed=true],.outlook .weektt button:hover{background:#ffffff30}
+.outlook .weektt button span{color:#c9f0ff;font-size:11px}
+.outlook .weektt button svg{flex-shrink:0}
+.outlook .rowtt{flex-wrap:wrap;gap:8px}
+.outlook .rowtt span{flex-wrap:wrap}
+.dates button,.workspaceTT .dates button{justify-content:center;font-size:13px;gap:2px;margin:0;padding:10px 2px;flex-wrap:wrap}
+@media(max-width:580px){.dates{grid-template-columns:repeat(2,minmax(0,1fr))}.outlook .weektt{grid-template-columns:repeat(auto-fit,minmax(68px,1fr))}}
+dialog.authTT{width:min(94vw,460px);padding:26px;border:0;max-height:92dvh;box-shadow:0 20px 90px #021b2444}
+.authTT .access,.authTT button{margin:0}
+.authTT .close{top:12px;right:12px}
+.authHero{background-size:cover;background-position:center;margin:-26px -26px 20px;padding:58px 24px 22px;color:white}
+.authHero small,.crew small{font-size:11px;font-weight:700;letter-spacing:.14em}
+.authHero h2{margin:8px 0 0;line-height:1.3;font-size:27px;padding:0}
+.authSwitch,.crewTabs{display:flex;gap:5px;flex-wrap:wrap}
+.authSwitch{background:#f0f3ed;border-radius:14px;padding:4px}
+.authSwitch button,.crewTabs button{justify-content:center;border-radius:11px;padding:10px 14px;font-size:14px;font-weight:600}
+.authSwitch button{flex:1}
+.authSwitch button[aria-pressed=true]{background:white;box-shadow:0 2px 6px #173d3022}
+.authTT .authlinks{margin:14px 0;font-size:13px}
+.authTT .green{margin:18px 0 10px;border-radius:13px}
+.authTT input:focus,.crew :focus-visible{outline:2px solid #318575;outline-offset:2px}
+.crew{overflow-wrap:anywhere}
+.crew h2{margin:6px 0 16px}
+.crewTabs button{background:#f0f4ec;margin:0 0 10px}
+.crewTabs button[aria-pressed=true]{background:#174c3e;color:white}
+.crewWelcome,.crewBox{padding:clamp(15px,3vw,26px);border-radius:18px;border:1px solid #dbe6dc;margin-top:14px;background:#f7f9f4;min-width:0}
+.crewWelcome{background:linear-gradient(115deg,#e4f1e6,#faf3de)}
+.crewBox label{display:block;margin:14px 0;font-weight:600}
+.crewBox select,.crewBox textarea,.crewFilters select{border-radius:14px;display:block;width:100%;margin-top:6px;font-size:16px;font-weight:400}
+.crewFilters{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.crewFilters select,.crewFilters input{flex:1 1 160px;min-width:0}
+.crewGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:12px}
+.crewAvatar{display:grid;place-items:center;border-radius:50%;width:44px;height:44px;background:#cce6d9;color:#154a39;font:700 22px "Lora Variable",serif}
+.crewLog{display:flex;flex-direction:column;max-height:45vh;overflow:auto;gap:9px;margin:16px 0}
+.crewLog>div{background:white;border-radius:14px 14px 14px 0;align-self:flex-start;padding:10px 15px;max-width:85%;white-space:pre-wrap}
+.crewLog>div[data-mine=true]{align-self:flex-end;background:#175345;color:white;border-radius:14px 14px 0 14px}
+.crewLog time{display:block;font-size:11px;opacity:.8;margin-top:5px}
+@media(max-width:1150px){.siteTop nav{flex-wrap:wrap;height:auto;padding:10px 0 0;gap:5px}.siteTop nav>div{order:3;width:100%;gap:20px}}

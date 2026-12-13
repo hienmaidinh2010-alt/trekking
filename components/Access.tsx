@@ -98,7 +98,9 @@ export default function Access({
   }
   return (
     <form className="access" onSubmit={submit}>
-      <h2>
+      <div className="authHero" style={{backgroundImage:"linear-gradient(15deg,#082f28ed,transparent),url("+(process.env.NEXT_PUBLIC_BASE_PATH||"")+"/hero.webp)"}}><small>TREK & TALES</small><h2>{login?"Mừng bạn trở lại":forgot||reset?"Khôi phục tài khoản":"Cùng nhau lên đường"}</h2></div>
+      {!forgot&&!reset&&<div className="authSwitch">{(["login","register"] as const).map(k=><button type="button" key={k} disabled={busy} aria-pressed={mode===k} onClick={()=>switchTo(k)}>{titles[k]}</button>)}</div>}
+      <h2 className="sr-only">
         {forgot ? "Quên mật khẩu" : reset ? "Đặt lại mật khẩu" : titles[mode]}
       </h2>
       {!reset && (
@@ -111,7 +113,7 @@ export default function Access({
             onChange={(e) => setEmail(e.target.value)}
             autoComplete="username"
             required
-            placeholder="Email đăng ký Trek & Tales"
+            placeholder="ban@example.com"
           />
         </label>
       )}
@@ -127,7 +129,7 @@ export default function Access({
               minLength={login ? undefined : 8}
               required
               placeholder={
-                login ? "Nhập mật khẩu Trek & Tales" : "Tối thiểu 8 ký tự"
+                login ? "Nhập mật khẩu" : "Tối thiểu 8 ký tự"
               }
             />
           </label>
@@ -151,7 +153,7 @@ export default function Access({
         {busy ? "Đang xử lý…" : titles[mode]}
       </button>
       {note && <p role="alert">{note}</p>}
-      {!reset && (
+      {forgot && (
         <button
           type="button"
           disabled={busy}

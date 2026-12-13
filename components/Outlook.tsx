@@ -82,7 +82,7 @@ export function Outlook({id,date,cached}:{id:number,date?:string,cached?:()=>Pro
  const d=data.daily,selected=focus||date||"",idx=d?.time.indexOf(selected)??-1;
  const [Icon,label,color]=sky(idx>=0?d?.weather_code[idx]:data.weather_code,idx<0&&data.is_day===0);
  return <div className="outlook">
- <div className="rowtt"><b>{t.area} · {idx>=0?fmt(selected):"Hiện tại"}</b><span>{status}{data.time.replace("T"," ").slice(5)}</span></div>
+ <div className="rowtt"><b>{t.area} · {idx>=0?fmt(selected):"Hiện tại"}</b><span>{status}{data.time.slice(8,10)+"/"+data.time.slice(5,7)+" · "+data.time.slice(11,16)}</span></div>
  <div className="nowtt"><Icon size={48} color={color}/><div><b>{idx>=0?num(d?.temperature_2m_min[idx])+" – "+num(d?.temperature_2m_max[idx],"°C"):num(data.temperature_2m,"°C")}</b><div>{label}</div></div></div>
  <div className="rowtt"><span><Wind size={18}/>{idx>=0?"Gió tối đa":"Gió"} {num(idx>=0?d?.wind_speed_10m_max[idx]:data.wind_speed_10m," km/h")}</span><span><Droplets size={17}/>{idx>=0?"Mưa "+num(d?.precipitation_probability_max[idx],"%"):"Độ ẩm "+num(data.relative_humidity_2m,"%")}</span></div>
  {date&&!d?.time.includes(date)&&<div className="notice">Chưa có dự báo cho {fmt(date)}. Bên dưới là các ngày gần nhất.</div>}

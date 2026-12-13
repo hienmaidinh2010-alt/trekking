@@ -1,3 +1,4 @@
+import Crew from "../components/Crew";
 import {Insights} from "../components/Insights";
 import Globe from "../components/Globe";
 import {Cover,Photo,Atlas,Compare,TourPicker} from "../components/Explore";
@@ -70,7 +71,7 @@ export default function Home() {
   const matched=packs.filter(p=>(!days || p.days===+days) && (!budget || p.quote.price<=+budget) && (!level || p.difficulty===level) && (!tag || p.tags?.includes(tag)));
   const t = trails[idx],
     admin = user?.app_metadata.role === "admin";
-  const sections=[["home","Trang chủ"],["explore","Khám phá"],["atlas","Atlas"],["compare","So sánh"],["plan","Lên lịch"],["community","Cộng đồng"],["journey","Của tôi"]];
+  const sections=[["home","Trang chủ"],["explore","Khám phá"],["atlas","Atlas"],["compare","So sánh"],["plan","Lên lịch"],["community","Cộng đồng"],["journey","Của tôi"],["crew","Ghép đội"]];
   const [page,setPage]=useState(0),[tab,T]=useState(0);
   function go(n:number){
     if(n===0)clear();
@@ -485,7 +486,8 @@ export default function Home() {
           ))}
         </div>}
 </>}
-{page>=4&&<div className={"workspaceTT p"+page}>
+{page===7&&<div className="workspaceTT"><Crew key={user?.id||"guest"} db={db} user={user} login={()=>open("auth")}/></div>}
+{page>=4&&page<=6&&<div className={"workspaceTT p"+page}>
 {page===6&&<div className="tripbar"><button onClick={()=>open("diary")}><BookOpen/>Nhật ký riêng</button><button onClick={()=>{clear();O(true);go(1)}}><Heart/>Cung đã lưu ({saved.length})</button></div>}
 <Trips key={page+(user?.id||"guest")} chosenDay="" scope={user?.id||"guest"} initial={matched[0]?.id||packs[0].id} mode={page===4?"plan":page===5?"feed":"passport"} packs={packs} posts={rows} visit={visit}/>
 </div>}
@@ -495,7 +497,7 @@ export default function Home() {
           · UpTrail · Viettrekking · Yêu thích khi chưa đăng nhập được lưu trên thiết bị.
         </footer>
       </main>
-      <dialog className={panel==="detail"?"detailTT":""} ref={dialog} onClose={() => P("")}>
+      <dialog className={panel==="detail"?"detailTT":panel==="auth"?"authTT":""} ref={dialog} onClose={() => P("")}>
         <button
           aria-label="Đóng"
           className="close"
@@ -510,7 +512,7 @@ export default function Home() {
               <>
                 <h2>Tài khoản</h2>
                 <>
-                  <p>{user.email}</p>
+                  <p>{user.email}</p><button className="green" onClick={()=>{dialog.current?.close();go(7)}}>Hồ sơ · Ghép đội · Tin nhắn</button>
                   {admin && (
                     <button className="green" onClick={() => open("admin")}>
                       Quản trị
@@ -526,7 +528,7 @@ export default function Home() {
                 key={String(recovery)}
                 done={(message) => {
                   setRecovery(false);
-                  M(message);
+                  if(page===7)dialog.current?.close(); M(message);
                 }}
               />
             ) : (

@@ -1,3 +1,4 @@
+import {areaPins} from "./areaPins.mjs";
 import {Itinerary} from "./Itinerary";
 import {Specs} from "./Field";
 import {useState,useRef,useEffect} from "react";
@@ -27,7 +28,7 @@ export function Atlas({list,visit}:{list:Trail[],visit?:(id:number)=>void}){
  const [zoom,Z]=useState(visit?8:10),[area,A]=useState(list[0].area),[broken,B]=useState(false);
  const ref=useRef<HTMLDivElement>(null),[width,W]=useState(0);
  useEffect(()=>{const observer=new ResizeObserver(([e])=>W(e.contentRect.width));observer.observe(ref.current!);return()=>observer.disconnect()},[]);
- const groups=Array.from(new Map(list.map(t=>[t.area,t])).values());
+ const groups:Trail[]=areaPins(list);
  const selected=groups.find(t=>t.area===area)||groups[0];
  const n=2**zoom;
  function point(t:Trail){return [(t.y+180)/360*n,(1-Math.asinh(Math.tan(t.x*Math.PI/180))/Math.PI)/2*n]}
@@ -43,7 +44,7 @@ export function Atlas({list,visit}:{list:Trail[],visit?:(id:number)=>void}){
  {groups.map(g=>{const [x,y]=point(g);return <button className="pinTT" aria-pressed={g.area===selected.area} key={g.area} onClick={()=>A(g.area)} style={{left:width/2+(x-cx)*256,top:height/2+(y-cy)*256}}><MapPin size={15}/>{g.area}</button>})}
  <div className="zoomTT"><button aria-label="Phóng to" disabled={zoom>=14} onClick={()=>{Z(zoom+1);B(false)}}><Plus/></button><button aria-label="Thu nhỏ" disabled={zoom<=7} onClick={()=>{Z(zoom-1);B(false)}}><Minus/></button></div>
  <a className="creditTT" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></div>
- <p>{broken?"Một phần bản đồ chưa tải được. ":""}Vị trí đại diện khu vực, không dùng dẫn đường. <a href={"https://www.google.com/maps/search/?api=1&query="+selected.x+","+selected.y} target="_blank" rel="noreferrer">Google Maps ↗</a></p>
+ <p>{broken?"Một phần bản đồ chưa tải được. ":""}Vị trí đại diện của {selected.name}, không dùng dẫn đường. <a href={"https://www.google.com/maps/search/?api=1&query="+selected.x+","+selected.y} target="_blank" rel="noreferrer">Google Maps ↗</a></p>
  {visit&&<div className="nearTT">{list.filter(t=>t.area===selected.area).map(t=><button key={t.id} onClick={()=>visit(t.id)}><Photo trail={t}/><b>{t.name}</b>{t.h} m <ArrowUpRight/></button>)}</div>}</div>
 }
 export function Compare({list,packs,visit}:{list:Trail[],packs:Pack[],visit:(id:number)=>void}){

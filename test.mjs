@@ -179,3 +179,11 @@ for(const route of routesTT){
  assert.equal(canMarkTrek(route,"","2026-12-31"),false);
 }
 assert.equal(canMarkTrek(undefined,"2026-12-31","2026-12-31"),true);
+
+import {areaPins} from "./components/areaPins.mjs";
+for(const chosen of summits){
+ const ordered=[chosen,...summits.filter(t=>t!==chosen)];
+ const pins=areaPins(ordered);
+ assert.equal(pins.find(t=>t.area===chosen.area),chosen);
+ assert.deepEqual(pins.map(t=>t.area),[...new Set(ordered.map(t=>t.area))]);
+}

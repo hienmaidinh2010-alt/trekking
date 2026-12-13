@@ -1,6 +1,6 @@
 import {useState,useEffect} from "react";
 import trails from "../trails.json";
-type Entry={id:string,name:string,date:string,note:string,pic:string,medal:string};
+type Entry={id:string,name:string,date:string,note:string,pic:string,medal:string,extra?:string[]};
 const today=()=>new Date(Date.now()+25200000).toISOString().slice(0,10);
 const blank=():Entry=>({id:"",name:"",date:"",note:"",pic:"",medal:""});
 function access(key:string,save?:Entry[]){
@@ -32,7 +32,7 @@ export default function Passport({scope,completed}:{scope:string,completed:{id:s
  B(true);try{await access(scope,next);set(next);go(id);edit(null);N(msg)}catch{N("Chưa lưu được. Kiểm tra dung lượng trình duyệt rồi thử lại.")}finally{B(false)}
  }
  const linked=completed.some(x=>x.id===draft?.id);
- return <section className="ttPass">
+ return <div className="ttPass">
  <div className="noticeTT"><b>{count} địa điểm · {list.length} chuyến đã đi</b><button className="green" disabled={!ready||busy||!!draft} onClick={()=>{edit(blank());N("")}}>＋ Thêm chuyến đã đi</button></div>
  {notice&&<p role="status"><b>{notice}</b></p>}
  {draft?<form className="trip" onSubmit={e=>{
@@ -50,6 +50,11 @@ export default function Passport({scope,completed}:{scope:string,completed:{id:s
  const f=e.target.files?.[0];e.target.value="";if(!f)return;
  B(true);N("");try{const url=await photo(f);edit(d=>d?{...d,[k]:url}:null)}catch{N("Không đọc được ảnh. Chọn ảnh JPG, PNG hoặc WebP.")}finally{B(false)}}}/></label>
  {draft[k]&&<><img src={draft[k]} alt="Xem trước" width="105"/><button type="button" disabled={busy} onClick={()=>edit({...draft,[k]:""})}>Gỡ ảnh</button></>}</div>)}
+ <label>Album chuyến đi · tối đa 6 ảnh thêm<input type="file" multiple accept="image/jpeg,image/png,image/webp" disabled={busy||(draft.extra?.length||0)>=6} onChange={async e=>{
+ const files=Array.from(e.target.files||[]);e.target.value="";const extra=[...(draft.extra||[])];
+ if(files.length+extra.length>6)return N("Bạn còn có thể chọn "+(6-extra.length)+" ảnh.");
+ B(true);N("");try{for(const f of files)extra.push(await photo(f));edit(d=>d?{...d,extra}:null)}catch{N("Không đọc được album. Hãy chọn ảnh JPG, PNG hoặc WebP.")}finally{B(false)}}}/></label>
+ <div className="albumTT">{draft.extra?.map((src,j)=><button type="button" key={j} disabled={busy} onClick={()=>edit({...draft,extra:draft.extra?.filter((_,n)=>j!==n)})}><img src={src} alt={"Ảnh "+(j+1)}/>Gỡ ảnh {j+1}</button>)}</div>
  <button disabled={busy} className="green">{busy?"Đang xử lý…":"Lưu vào hộ chiếu"}</button> <button type="button" disabled={busy} onClick={()=>{edit(null);N("")}}>Hủy</button>
  {data.some(x=>x.id===draft.id)&&<button type="button" disabled={busy} onClick={()=>{if(confirm("Xóa kỷ niệm và ảnh đã lưu trên thiết bị?"))update(data.filter(x=>x.id!==draft.id),"","Đã xóa kỷ niệm.")}}>{linked?"Xóa ảnh và ghi chú":"Xóa chuyến"}</button>}</form>:
  <><div className="ttBook"><div><small>VIỆT NAM • TREK TALES</small>
@@ -62,7 +67,8 @@ export default function Passport({scope,completed}:{scope:string,completed:{id:s
  <div className="ttPrints">{(["pic","medal"] as const).map(k=><figure key={k}>{v?.[k]?<img src={v[k]} alt={k==="pic"?"Kỷ niệm":"Huy chương"}/>:<svg viewBox="0 0 80 70" width="70" stroke="#987345" fill="none" strokeWidth="2"><path d={k==="pic"?"M5 9h70v52H5Z M6 54l20-23 17 16 9-10 22 19 M55 23a6 6 0 1 0 .1 0":"M15 3h15l13 21 M65 3H50L36 24 M40 23a21 21 0 1 0 .1 0 M40 31l4 8 9 1-7 7 1 9-7-5-8 5 2-9-7-7 9-1Z"}/></svg>}<figcaption>{k==="pic"?"Ảnh chuyến đi":"Huy chương"}</figcaption></figure>)}</div>
  <p>{v?.note||(v?"Thêm ảnh và ghi chú cho chuyến đi này.":"Từng đi trek rồi? Thêm địa điểm và ngày đi để nhận dấu đầu tiên.")}</p>
  {v&&<button disabled={!ready} onClick={()=>{edit(v);N("")}}>Thêm ảnh / Sửa kỷ niệm</button>}</div></div>
+ {!!v?.extra?.length&&<div className="albumTT">{v.extra.map((src,j)=><a key={j} href={src} download={"trek-"+j+".jpg"}><img src={src} alt={"Ảnh chuyến đi "+(j+1)}/>Tải ảnh {j+1}</a>)}</div>}
  {list.length>1&&<div className="noticeTT"><button disabled={!i} onClick={()=>go(list[i-1].id)}>← Trước</button>{i+1} / {list.length}<button disabled={i===list.length-1} onClick={()=>go(list[i+1].id)}>Sau →</button></div>}</>}
  <p>Ảnh và dấu tự ghi chỉ lưu trên trình duyệt này {scope==="guest"?"ở chế độ khách":"theo tài khoản"}. Xóa dữ liệu trình duyệt sẽ mất kỷ niệm. Hãy giữ ảnh gốc.</p>
- </section>
+ </div>
 }

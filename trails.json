@@ -1,5 +1,6 @@
 [
   {
+    "region": "Tây Bắc",
     "id": 1,
     "name": "Fansipan",
     "area": "Sa Pa",
@@ -10,6 +11,7 @@
     "source": "https://en.wikipedia.org/wiki/Sa_Pa"
   },
   {
+    "region": "Tây Bắc",
     "id": 2,
     "name": "Pusilung",
     "area": "Mường Tè",
@@ -20,6 +22,7 @@
     "source": "https://en.wikipedia.org/wiki/Mường_Tè"
   },
   {
+    "region": "Tây Bắc",
     "id": 3,
     "name": "Putaleng",
     "area": "Tam Đường",
@@ -30,6 +33,7 @@
     "source": "https://vi.wikipedia.org/wiki/Tam_Đường"
   },
   {
+    "region": "Tây Bắc",
     "id": 4,
     "name": "Ky Quan San",
     "area": "Bát Xát",
@@ -40,6 +44,7 @@
     "source": "https://en.wikipedia.org/wiki/Bát_Xát_district"
   },
   {
+    "region": "Tây Bắc",
     "id": 5,
     "name": "Khang Su Văn",
     "area": "Phong Thổ",
@@ -50,6 +55,7 @@
     "source": "https://en.wikipedia.org/wiki/Phong_Thổ_district"
   },
   {
+    "region": "Tây Bắc",
     "id": 6,
     "name": "Tả Liên Sơn",
     "area": "Tam Đường",
@@ -60,6 +66,7 @@
     "source": "https://vi.wikipedia.org/wiki/Tam_Đường"
   },
   {
+    "region": "Tây Bắc",
     "id": 7,
     "name": "Tà Chì Nhù",
     "area": "Trạm Tấu",
@@ -70,6 +77,7 @@
     "source": "https://en.wikipedia.org/wiki/Trạm_Tấu_district"
   },
   {
+    "region": "Tây Bắc",
     "id": 8,
     "name": "Pờ Ma Lung",
     "area": "Phong Thổ",
@@ -80,6 +88,7 @@
     "source": "https://en.wikipedia.org/wiki/Phong_Thổ_district"
   },
   {
+    "region": "Tây Bắc",
     "id": 9,
     "name": "Nhìu Cồ San",
     "area": "Bát Xát",
@@ -90,6 +99,7 @@
     "source": "https://en.wikipedia.org/wiki/Bát_Xát_district"
   },
   {
+    "region": "Tây Bắc",
     "id": 10,
     "name": "Chung Nhía Vũ",
     "area": "Phong Thổ",
@@ -100,6 +110,7 @@
     "source": "https://en.wikipedia.org/wiki/Phong_Thổ_district"
   },
   {
+    "region": "Tây Bắc",
     "id": 11,
     "name": "Phu Sa Phìn",
     "area": "Trạm Tấu",
@@ -110,6 +121,7 @@
     "source": "https://en.wikipedia.org/wiki/Trạm_Tấu_district"
   },
   {
+    "region": "Tây Bắc",
     "id": 12,
     "name": "Lùng Cúng",
     "area": "Mù Cang Chải",
@@ -120,6 +132,7 @@
     "source": "https://en.wikipedia.org/wiki/M%C3%B9_Cang_Ch%E1%BA%A3i"
   },
   {
+    "region": "Tây Bắc",
     "id": 13,
     "name": "Lảo Thẩn",
     "area": "Bát Xát",
@@ -130,6 +143,7 @@
     "source": "https://en.wikipedia.org/wiki/Bát_Xát_district"
   },
   {
+    "region": "Tây Bắc",
     "id": 14,
     "name": "Đỉnh Sa Mu",
     "area": "Bắc Yên",
@@ -140,6 +154,7 @@
     "source": "https://en.wikipedia.org/wiki/B%E1%BA%AFc_Y%C3%AAn"
   },
   {
+    "region": "Tây Bắc",
     "id": 15,
     "name": "Ngũ Chỉ Sơn",
     "area": "Tam Đường",
@@ -150,6 +165,7 @@
     "source": "https://vi.wikipedia.org/wiki/Tam_Đường"
   },
   {
+    "region": "Tây Bắc",
     "id": 16,
     "name": "Nam Kang Ho Tao",
     "area": "Văn Bàn",
@@ -158,5 +174,82 @@
     "y": 104.35913,
     "img": 0,
     "source": "https://en.wikipedia.org/wiki/V%C4%83n_B%C3%A0n"
+  },
+  {
+    "region": "Đông Bắc",
+    "id": 17,
+    "name": "Yên Tử",
+    "area": "Uông Bí · Quảng Ninh",
+    "h": 1068,
+    "x": 21.1617,
+    "y": 106.7171,
+    "img": 4,
+    "source": "https://en.wikipedia.org/wiki/Y%C3%AAn_T%E1%BB%AD_Mountain"
+  },
+  {
+    "region": "Miền Trung",
+    "id": 18,
+    "name": "Bạch Mã",
+    "area": "Phú Lộc · Huế",
+    "h": 1450,
+    "x": 16.2,
+    "y": 107.86667,
+    "img": 5,
+    "source": "https://govietnam.travel/destination/bach-ma-national-park/"
+  },
+  {
+    "region": "Tây Nguyên",
+    "id": 19,
+    "name": "Ngọc Linh",
+    "area": "Khối núi Ngọc Linh · Kon Tum – Quảng Nam",
+    "h": 2598,
+    "x": 15.06917,
+    "y": 107.975,
+    "img": 0,
+    "source": "https://en.wikipedia.org/wiki/Ng%E1%BB%8Dc_Linh"
+  },
+  {
+    "region": "Tây Nguyên",
+    "id": 20,
+    "name": "Lang Biang",
+    "area": "Đà Lạt · Lâm Đồng",
+    "h": 2167,
+    "x": 12.008665,
+    "y": 108.41904,
+    "img": 1,
+    "source": "https://dalatdiary.com/vn/leo-nui-langbiang/"
+  },
+  {
+    "region": "Đông Nam Bộ",
+    "id": 21,
+    "name": "Bà Đen",
+    "area": "Tây Ninh",
+    "h": 996,
+    "x": 11.367,
+    "y": 106.167,
+    "img": 2,
+    "source": "https://en.wikipedia.org/wiki/Black_Virgin_Mountain"
+  },
+  {
+    "region": "Đông Nam Bộ",
+    "id": 22,
+    "name": "Bà Rá",
+    "area": "Phước Long · Đồng Nai",
+    "h": 723,
+    "x": 11.817,
+    "y": 107.001,
+    "img": 3,
+    "source": "https://dongnai.nssc.gov.vn/nui-ba-ra-phuoc-long/"
+  },
+  {
+    "region": "Tây Nam Bộ",
+    "id": 23,
+    "name": "Núi Cấm",
+    "area": "Tịnh Biên · An Giang",
+    "h": 705,
+    "x": 10.483,
+    "y": 104.983,
+    "img": 4,
+    "source": "https://csdl.vietnamtourism.gov.vn/dest/?item=4"
   }
 ]

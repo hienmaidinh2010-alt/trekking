@@ -15,15 +15,15 @@ function resources(){
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(v,b));
 const color=(h:number)=>h>=3000?"#ffac6e":h>=2900?"#f5da76":"#6fe3ca";
 export default function Globe({list,packs,visit}:{list:Trail[],packs:ReturnType<typeof packages>,visit:(n:number)=>void}){
- const [id,set]=useState(list[0].id),[local,L]=useState(false),[playing,P]=useState(false),[zoom,Z]=useState(1),[sort,S]=useState("height"),[failed,F]=useState(false);
+ const [id,set]=useState(list[0].id),[local,L]=useState(false),[playing,P]=useState(false),[zoom,Z]=useState(6),[sort,S]=useState("height"),[failed,F]=useState(false);
  const [layer,layerSet]=useState("height");
  const canvas=useRef<HTMLCanvasElement>(null),side=useRef<HTMLDivElement>(null);
- const price=(t:Trail)=>packs.find(p=>p.destination_id===t.id)!.quote.price;
+ const price=(t:Trail)=>packs.find(p=>p.destination_id===t.id)?.quote.price??Infinity;
  const metric=(a:Trail)=>layer==="price"?price(a):layer==="count"?packs.filter(p=>p.destination_id===a.id).length:a.h;
- const shade=(v:number)=>layer==="height"?color(v):color(layer==="price"?(v<3000000?2800:v<4000000?2900:3000):(v===1?2800:v===2?2900:3000));
+ const shade=(v:number)=>!Number.isFinite(v)||v===0?"#afbac6":layer==="height"?color(v):color(layer==="price"?(v<3000000?2800:v<4000000?2900:3000):(v===1?2800:v===2?2900:3000));
  const rows=[...list].sort((a,b)=>sort==="price"?price(a)-price(b):b.h-a.h);
  const pos=Math.max(0,rows.findIndex(t=>t.id===id)),t=rows[pos];
- const [center,C]=useState([104,18]);
+ const [center,C]=useState([106,16]);
  const drag=useRef<number[]|null>(null),hits=useRef<number[][]>([]);
  function select(i:number,manual=true){
  const next=rows[(i+rows.length)%rows.length];if(manual)P(false);set(next.id);
@@ -100,15 +100,15 @@ export default function Globe({list,packs,visit}:{list:Trail[],packs:ReturnType<
  onPointerUp={e=>{const a=drag.current;drag.current=null;if(!a||Math.hypot(e.clientX-a[0],e.clientY-a[1])>5)return;
  const rect=e.currentTarget.getBoundingClientRect();const hit=[...hits.current].reverse().find(([x,y])=>Math.hypot(x+rect.left-e.clientX,y+rect.top-e.clientY)<15);if(hit)select(hit[2])}}/>
  <div className="earthZoom"><button aria-label="Phóng to" onClick={()=>zoomBy(2)}><Plus/></button><button aria-label="Thu nhỏ" onClick={()=>zoomBy(.5)}><Minus/></button><button aria-label="Toàn cầu" onClick={()=>{P(false);C([104,18]);Z(1)}}><RotateCcw/></button></div>
- <div className="earthLoc"><button onClick={()=>{P(false);C([106,16]);Z(5)}}>Việt Nam</button><button onClick={()=>{P(false);C([103.7,22]);Z(95)}}>Tây Bắc</button></div>
+ <div className="earthLoc"><button onClick={()=>{P(false);C([106,16]);Z(6)}}>Việt Nam</button><button onClick={()=>{P(false);C([t.y,t.x]);Z(95)}}>Đến điểm chọn</button></div>
  </div>
- <div className="earthLegend"><b>{layer==="price"?"Giá từ":layer==="count"?"Số gói":"Độ cao"}</b>{(layer==="price"?["< 3 triệu","3 đến dưới 4 triệu","≥ 4 triệu"]:layer==="count"?["1 gói","2 gói","≥ 3 gói"]:["< 2.900 m","2.900–2.999 m","≥ 3.000 m"]).map((v,i)=><div key={v}><i style={{background:color(2800+i*100)}}/>{v}</div>)}</div>
+ <div className="earthLegend">{layer!=="height"&&<div><i style={{background:"#afbac6"}}/>Chưa có tour</div>}<b>{layer==="price"?"Giá từ":layer==="count"?"Số gói":"Độ cao"}</b>{(layer==="price"?["< 3 triệu","3 đến dưới 4 triệu","≥ 4 triệu"]:layer==="count"?["1 gói","2 gói","≥ 3 gói"]:["< 2.900 m","2.900–2.999 m","≥ 3.000 m"]).map((v,i)=><div key={v}><i style={{background:color(2800+i*100)}}/>{v}</div>)}</div>
  <div className="earthPlay"><button aria-label="Cung trước" onClick={()=>select(pos-1)}><ChevronLeft/></button>
  <button disabled={rows.length<2} onClick={toggle}>{playing?<Pause/>:<Play/>}{playing?"Dừng":"Phát"}</button>
  <input aria-label="Chọn cung theo thứ tự" type="range" min="0" max={rows.length-1} value={pos} onChange={e=>select(+e.target.value)}/>
  {pos+1}/{rows.length}<button aria-label="Cung sau" onClick={()=>select(pos+1)}><ChevronRight/></button></div>
- <button className="earthCard" onClick={()=>visit(t.id)}><Photo key={t.id} trail={t}/><div><b>{t.name}</b><div>{t.area} · {t.h} m · Từ {price(t).toLocaleString("vi-VN")} ₫</div></div><ChevronRight/></button>
+ <button className="earthCard" onClick={()=>visit(t.id)}><Photo key={t.id} trail={t}/><div><b>{t.name}</b><div>{t.area} · {t.h} m · {Number.isFinite(price(t))?"Từ "+price(t).toLocaleString("vi-VN")+" ₫":"Chưa có giá"}</div></div><ChevronRight/></button>
  </div></div>}
- <p>Kéo để xoay, chọn Tây Bắc để xem các khu vực. Điểm đang chọn thể hiện cung hiện tại. Các điểm khác hiển thị đỉnh cao nhất, giá thấp nhất hoặc số gói nhiều nhất của một cung trong khu vực. Nền địa lý khái quát từ <a href="https://github.com/johan/world.geo.json">Natural Earth</a>. Không dùng để dẫn đường.</p>
+ <p>Kéo để xoay, chọn một địa danh để phóng to. Điểm đang chọn thể hiện cung hiện tại. Các điểm khác hiển thị đỉnh cao nhất, giá thấp nhất hoặc số gói nhiều nhất của một cung trong khu vực. Nền địa lý khái quát từ <a href="https://github.com/johan/world.geo.json">Natural Earth</a>. Không dùng để dẫn đường.</p>
  </div>
 }

@@ -313,6 +313,10 @@ for (const t of internationalTrips){
  }
  assert.equal(lookup("  everest  base camp ").key,lookup("EBC").key)
  assert.equal(lookup("fansipan").h,lookup("Fansipan").h)
+ for(const [alias,name] of [["Phan Xi Păng","Fansipan"],["Bạch Mộc Lương Tử","Ky Quan San"],["Ta Chi Nhu","Tà Chì Nhù"],["Thien Cam Son","Núi Cấm"]]){
+  assert.deepEqual(lookup(alias),lookup(name))
+  assert.equal(lookup(alias).country,"Việt Nam")
+ }
  assert.equal(lookup().country,"")
  assert.equal(lookup("Everest").country,"")
 }

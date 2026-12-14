@@ -1,4 +1,4 @@
-const aliases = {1:"Phan Xi Păng|Fan Si Pan",2:"Pu Si Lung",3:"Pu Ta Leng",4:"Bạch Mộc Lương Tử|Kỳ Quan San",8:"Pơ Ma Lung",14:"Sa Mu U Bò",20:"Langbiang",23:"Thiên Cấm Sơn"};
+export const aliases = {1:"Phan Xi Păng|Fan Si Pan",2:"Pu Si Lung",3:"Pu Ta Leng",4:"Bạch Mộc Lương Tử|Kỳ Quan San",8:"Pơ Ma Lung",14:"Sa Mu U Bò",20:"Langbiang",23:"Thiên Cấm Sơn"};
 const clean = s => String(s??"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replaceAll("đ","d").replace(/[^a-z0-9]+/g," ").trim();
 export function matchesQuery(query,trail,offer=null){
  // Separate common social tags and attached durations before applying filters.

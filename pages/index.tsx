@@ -1,3 +1,4 @@
+import {Shared,Attach,attach} from "../components/Shared";
 import type {EstimateDraft} from "../components/Trips";
 import {packageName} from "../components/selection.mjs";
 import {Field,Specs} from "../components/Field";
@@ -323,6 +324,8 @@ export default function Home() {
                     const form = e.currentTarget,
                       f = new FormData(form),
                       stars = Number(f.get("stars"));
+                    let content:string;
+                    try{content=await attach(form,String(f.get("body")).trim(),panel==="detail"?2970-label(reviewId).length:3000)}catch(err){M(err instanceof Error?err.message:"Chưa đọc được ảnh.");return}
                     const { error } = await db!.from("entries").insert({
                       trail: t.id,
                       kind:
@@ -332,7 +335,7 @@ export default function Home() {
                             ? "review"
                             : "comment",
                       stars: reviewId?null:stars || null,
-                      body: (panel==="detail"?label(reviewId):"")+(panel==="detail"&&reviewId&&stars?"Dịch vụ "+stars+"/5 · ":"")+String(f.get("body")).trim(),
+                      body: (panel==="detail"?label(reviewId):"")+(panel==="detail"&&reviewId&&stars?"Dịch vụ "+stars+"/5 · ":"")+content,
                     });
                     M(
                       error
@@ -367,7 +370,7 @@ export default function Home() {
                         : "Viết chia sẻ công khai…"
                     }
                   />
-                  <button className="green">Lưu bài</button>
+                  <Attach/><button className="green">Lưu bài</button>
                 </form>
               )
             )}
@@ -376,7 +379,7 @@ export default function Home() {
                 {trails[e.trail - 1].name} · {e.created.slice(0, 10)}{" "}
                 {"★".repeat(e.stars || 0)}
                 <br />
-                {e.body}{" "}
+                <Shared body={e.body}/>{" "}
                 {(user?.id === e.author || admin) && (
                   <button
                     onClick={async () => {
@@ -492,7 +495,7 @@ export default function Home() {
 </div>
 <div className="finderTT">{page!==3&&<><button aria-pressed={page===1} onClick={()=>go(1)}>Danh sách</button><button aria-pressed={page===2} onClick={()=>go(2)}>Bản đồ</button></>}<details><summary>Chọn độ khó thế nào?</summary><p>Quy đổi theo nhà tour · Dễ (2/5), Trung bình (3/5), Khó (4/5 hoặc trung bình đến khó), Rất khó (5/5). Chưa xếp loại nghĩa là thiếu dữ liệu. Xem cả thời gian đi và tổng leo lên trước khi chọn.</p></details></div>
 {page===2&&visible.length>0&&<><Globe key={region+area} list={visible} packs={matched} visit={visit}/><button className="green moreTT" onClick={()=>go(3)}>So sánh các cung đang lọc <ArrowRight/></button></>}
-{page===3&&visible.length>0&&<Insights rating={serviceStars} ids={compareIds} setIds={setCompare} guests={guests} G={setGuests} showOffer={id=>{const p=packs.find(k=>k.id===id);if(p){visit(p.destination_id);setPack(id);setReviewId(id);switchTab(1)}}} comments={id=>rows.filter(e=>["review","comment"].includes(e.kind)&&e.trail===packs.find(p=>p.id===id)?.destination_id&&e.body.startsWith(label(id))).map(e=>e.body.slice(label(id).length))} review={review} choose={(id,people)=>{setDraft(undefined);setGuests(people);chooseDay("");setPack(id);const k=packs.find(p=>p.id===id)!;I(k.destination_id-1);plan(id);open("plan")}} list={visible} packs={matched} visit={visit}/>}
+{page===3&&visible.length>0&&<Insights rating={serviceStars} ids={compareIds} setIds={setCompare} guests={guests} G={setGuests} showOffer={id=>{const p=packs.find(k=>k.id===id);if(p){visit(p.destination_id);setPack(id);setReviewId(id);switchTab(1)}}} comments={id=>rows.filter(e=>["review","comment"].includes(e.kind)&&e.trail===packs.find(p=>p.id===id)?.destination_id&&e.body.startsWith(label(id))).map(e=>e.body.slice(label(id).length).split("data:image/webp;")[0])} review={review} choose={(id,people)=>{setDraft(undefined);setGuests(people);chooseDay("");setPack(id);const k=packs.find(p=>p.id===id)!;I(k.destination_id-1);plan(id);open("plan")}} list={visible} packs={matched} visit={visit}/>}
         {!visible.length && (<>
           <p role="status">
             {page===3||origin||days||budget||level||tag?"Chưa tìm thấy gói khớp tất cả điều kiện.":"Chưa có điểm đến phù hợp."} </p>

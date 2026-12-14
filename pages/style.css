@@ -790,3 +790,21 @@ dialog.authTT{width:min(94vw,460px);padding:26px;border:0;max-height:92dvh;box-s
 .budgetViz>div:nth-child(8) i,.budgetViz>div:first-child i:nth-child(7){background:#dda32d}
 .tt .depart{padding:12px;font-size:14px}
 .tt .depart .dates button{padding:8px 4px;font-size:13px}
+
+.rankTrail .rankPhoto span{display:grid;place-items:center;width:26px;height:26px;line-height:1;font-family:inherit;font-variant-numeric:tabular-nums;letter-spacing:0;padding:0;box-sizing:border-box}
+.rankTrail b small,.routeDaysTT small,.costBox small,.routeDaysTT time,.costLine b{letter-spacing:normal;text-transform:none;font-weight:400;font-family:inherit}
+.routeDaysTT strong,.costBox strong{display:inline;font:700 16px/1.55 "Be Vietnam Pro",sans-serif;letter-spacing:normal;margin:0}
+.routeDaysTT li div strong{display:inline-block;font:700 15px/1.6 "Be Vietnam Pro",sans-serif;color:#11614b}
+.routeDaysTT .legTabs button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px}
+.routeDaysTT .legTabs button small,.costBox small,.rankTrail b small{border:0;padding:0;margin:0;letter-spacing:normal}
+.tt .costBox .gearItem{background:white;color:#163d33;border:1px solid #dee8e1;border-radius:14px;padding:12px;margin:10px 0}
+.tt .gearItem .costLine{grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr);font-variant-numeric:tabular-nums}
+.tt .costBox .costLine a{color:#145840}
+.sharedTT{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.sharedTT a{text-decoration:underline;color:inherit}
+.sharedTT img,.postCover img{display:block;width:100%;max-width:480px;max-height:270px;object-fit:contain;border-radius:14px;margin:10px 0}
+.postCover img{object-fit:cover;height:155px;max-width:none}
+.sharedTT img{width:auto;max-width:100%}
+.crewBox input[type=file]{max-width:100%;min-width:0}
+
+.crewBox form:has(.costBox){display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.crewBox form .costBox{margin:0}.sharedTT img{min-width:min(180px,100%)}.feedTT .sharedTT img{width:min(100%,360px)}.routeDaysTT .legTabs button{min-width:110px}.tt .postCover small{letter-spacing:normal}

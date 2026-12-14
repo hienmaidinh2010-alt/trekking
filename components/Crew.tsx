@@ -1,3 +1,4 @@
+import {Shared,Attach,attach} from "./Shared";
 import {useEffect,useState,useRef} from "react";
 import type {SupabaseClient,User} from "@supabase/supabase-js";
 import {Users,MessageCircle,UserRound,Send} from "lucide-react";
@@ -52,11 +53,13 @@ export default function Crew({db,user,login,book}:{book:()=>void,db:SupabaseClie
  <div className="crewFilters"><select aria-label="Chọn cung" value={filter} onChange={e=>F(e.target.value)}><option value="">Tất cả cung đường</option>{trails.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select>
  <select aria-label="Tháng đi" value={day} onChange={e=>D(e.target.value)}><option value="">Tất cả thời gian</option>{months.map(m=><option key={m} value={m}>Tháng {date(m)}</option>)}</select><button className="green" onClick={()=>{switchTo(1);setPublish(true)}}>{me?.seeking?"Sửa tin của tôi":"+ Đăng tin tìm đội"}</button></div>
  {!list.length&&<p>Chưa có ai tìm đội theo lựa chọn này. Bạn có thể đăng lịch của mình trước.</p>}
- <div className="crewFeed">{list.map(p=><div className="crewBox" key={p.id}><div className="noticeTT">{avatar(p)}<b>{p===me?"Tin của bạn · Đang hiển thị":p.nickname+" đang tìm bạn"}</b>{p!==me&&!seen.includes(stamp(p))&&<em>Mới</em>}</div><h3>{trails[p.trail!-1]?.name} · {date(p.departure!)}</h3><p>{p.pace} {p.bio&&" · "+p.bio}</p>{p===me?<button className="green" onClick={()=>switchTo(1)}>Sửa hoặc ẩn tin</button>:<><button className="green" onClick={()=>chat(p.id)}>Nhắn tin</button><button onClick={()=>{chat(p.id);S("Chào bạn, mình muốn tham gia chuyến "+trails[p.trail!-1].name+" ngày "+date(p.departure!)+". Nhóm còn chỗ không?")}}>Soạn lời xin tham gia →</button></>}</div>)}</div></>}
+ <div className="crewFeed">{list.map(p=><div className="crewBox" key={p.id}><div className="noticeTT">{avatar(p)}<b>{p===me?"Tin của bạn · Đang hiển thị":p.nickname+" đang tìm bạn"}</b>{p!==me&&!seen.includes(stamp(p))&&<em>Mới</em>}</div><h3>{trails[p.trail!-1]?.name} · {date(p.departure!)}</h3><p>{p.pace}<Shared body={p.bio||""}/></p>{p===me?<button className="green" onClick={()=>switchTo(1)}>Sửa hoặc ẩn tin</button>:<><button className="green" onClick={()=>chat(p.id)}>Nhắn tin</button><button onClick={()=>{chat(p.id);S("Chào bạn, mình muốn tham gia chuyến "+trails[p.trail!-1].name+" ngày "+date(p.departure!)+". Nhóm còn chỗ không?")}}>Soạn lời xin tham gia →</button></>}</div>)}</div></>}
  {ready&&tab===1&&<form className="crewBox" key={me?.id||"new"} onSubmit={async e=>{
  e.preventDefault();if(!db||busy)return;
  const f=new FormData(e.currentTarget),val=(k:string)=>String(f.get(k)||"").trim();
- const p={id:user.id,nickname:val("nick"),bio:val("bio"),pace:val("pace"),trail:+val("trail")||null,departure:val("date")||null,seeking:f.has("seek")};
+ const p={id:user.id,nickname:val("nick"),bio:[val("bio"),val("invite"),val("resource")].filter(Boolean).join("\n"),pace:val("pace"),trail:+val("trail")||null,departure:val("date")||null,seeking:f.has("seek")};
+ if(p.bio.length>240)return N("Giới thiệu, lời nhắn và link tối đa 240 ký tự.");
+ if(val("resource")&&!/^https:\/\//.test(val("resource")))return N("Dùng đường dẫn https://");
  if(!p.nickname)return N("Nhập tên hiển thị.");
  if(p.seeking&&(!p.trail||!p.departure||p.departure<today()))return N("Chọn cung và ngày từ hôm nay để tìm đội.");
  B(true);N("");
@@ -70,7 +73,9 @@ export default function Crew({db,user,login,book}:{book:()=>void,db:SupabaseClie
  }catch{N("Chưa xác nhận được kết quả lưu. Hãy kiểm tra kết nối và thử lại.")}finally{B(false)}
  }}>
  <label>Tên hiển thị<input name="nick" maxLength={40} required defaultValue={me?.nickname}/></label>
- <label>Giới thiệu và lời rủ<textarea name="bio" placeholder="Ví dụ, xuất phát Hà Nội, đã có 2 người, tìm thêm 3 bạn, đi tour, dự kiến 2 triệu/người…" maxLength={240} defaultValue={me?.bio}/></label>
+ <label>Giới thiệu<textarea name="bio" placeholder="Ví dụ, xuất phát Hà Nội, đã có 2 người, tìm thêm 3 bạn, đi tour, dự kiến 2 triệu/người…" maxLength={240} defaultValue={me?.bio?.split("\n")[0]}/></label>
+ <label>Lời nhắn tìm đội<textarea name="invite" maxLength={240} defaultValue={me?.bio?.split("\n").slice(1).join("\n")} placeholder="Nhóm còn mấy chỗ, hẹn ở đâu…"/></label>
+ <label>Link ảnh hoặc tài liệu chia sẻ<input type="url" name="resource" placeholder="https://…"/></label><p>Tổng tối đa 240 ký tự. Người xem hồ sơ có thể đọc nội dung này. Gửi ảnh riêng trong Tin nhắn.</p>
  <label>Nhịp đi<select name="pace" defaultValue={me?.pace}>{paces.map(s=><option key={s}>{s}</option>)}</select></label>
  <label>Cung muốn đi<select name="trail" defaultValue={me?.trail||filter}><option value="">Chưa chọn</option>{trails.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
  <label>Ngày dự kiến<input type="date" name="date" defaultValue={me?.departure||""}/></label>
@@ -81,13 +86,13 @@ export default function Crew({db,user,login,book}:{book:()=>void,db:SupabaseClie
  <p>Hiển thị 500 tin gần nhất trong hộp thư.</p>
  <div className="crewTabs">{chats.map(id=><button key={id} aria-pressed={peer===id} onClick={()=>chat(id)}>{people.find(p=>p.id===id)?.nickname||"Thành viên"}</button>)}</div>
  {!other?<button onClick={()=>switchTo(0)}>{chats.length?"Chọn cuộc trò chuyện hoặc tìm thêm bạn":"Tìm bạn để bắt đầu trò chuyện"} →</button>:<div className="crewBox">
- <h3>{avatar(other)}{other.nickname}</h3><p>{other.pace} · {other.bio}</p>
- <div className="crewLog" ref={log} role="log">{messages.filter(m=>m.sender===peer||m.recipient===peer).map(m=><div key={m.id} data-mine={m.sender===user.id}>{m.body}<time>{new Date(m.created).toLocaleString("vi-VN")}</time></div>)}</div>
- <form onSubmit={async e=>{e.preventDefault();if(!db||busy||!draft.trim())return;
- B(true);const res=await db.from("trek_messages").insert({recipient:peer,body:draft.trim()});B(false);
+ <h3>{avatar(other)}{other.nickname}</h3><p>{other.pace} · <Shared body={other.bio||""}/></p>
+ <div className="crewLog" ref={log} role="log">{messages.filter(m=>m.sender===peer||m.recipient===peer).map(m=><div key={m.id} data-mine={m.sender===user.id}><Shared body={m.body}/><time>{new Date(m.created).toLocaleString("vi-VN")}</time></div>)}</div>
+ <form key={peer} onSubmit={async e=>{e.preventDefault();if(!db||busy)return;const form=e.currentTarget;
+ B(true);try{const body=await attach(form,draft.trim(),1500);if(!body)return N("Nhập lời nhắn hoặc chọn tệp.");const res=await db.from("trek_messages").insert({recipient:peer,body});
  if(res.error)return N("Chưa gửi được. Kiểm tra kết nối hoặc trạng thái tìm đội.");
- S("");N("");await refresh();
- }}><textarea aria-label="Tin nhắn" disabled={busy} placeholder="Nhắn cho bạn đồng hành…" maxLength={1500} required value={draft} onChange={e=>S(e.target.value)}/><button disabled={busy||!draft.trim()} className="green"><Send/>Gửi</button></form></div>}</>}
+ form.reset();S("");N("");await refresh();}catch(err){N(err instanceof Error?err.message:"Không thể gửi tệp.")}finally{B(false)}
+ }}><textarea aria-label="Tin nhắn" disabled={busy} placeholder="Nhắn cho bạn đồng hành…" maxLength={1500} value={draft} onChange={e=>S(e.target.value)}/><Attach chat/><button disabled={busy} className="green"><Send/>Gửi</button></form></div>}</>}
  </>}
  </div>
 }

@@ -1,3 +1,5 @@
+import {Shared} from "./Shared";
+import {Photo} from "./Explore";
 import {firstTrekDate,canMarkTrek} from "./routeDays.mjs";
 import {meanFare,breakdown,supplies,estimateInputs} from "./budget.mjs";
 import {returnPreview} from "./dates.mjs";
@@ -55,7 +57,7 @@ export function Trips({draft:previousEstimate,back,guests=1,mode,packs,posts,vis
      <select aria-label="Lọc bài theo cung" value={filter} onChange={e=>choose(+e.target.value)}><option value={0}>Tất cả các cung</option>{trails.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select>
      <h3>Thành viên chia sẻ</h3>
      {!publicPosts.length && <p>Chưa có bài công khai ở đây. Mở một cung để viết đánh giá đầu tiên.</p>}
-     {publicPosts.map(p=><div className="trip" key={p.id}><button onClick={()=>visit(p.trail)}>{trails[p.trail-1].name} ↗</button><p>{p.created.slice(0,10)} {p.stars ? " · "+p.stars+" ★":""}</p><p style={{whiteSpace:"pre-wrap"}}>{p.body}</p></div>)}
+     {publicPosts.map(p=><div className="trip" key={p.id}><button onClick={()=>visit(p.trail)}>{trails[p.trail-1].name} ↗</button><p>{p.created.slice(0,10)} {p.stars ? " · "+p.stars+" ★":""}</p>{!p.body.includes("data:image/webp;base64,")&&<div className="postCover"><Photo trail={trails[p.trail-1]}/><small>Ảnh minh họa</small></div>}<Shared body={p.body}/></div>)}
      <Field id={filter} visit={visit}/></div>
  }
  if(draft){
@@ -75,10 +77,10 @@ export function Trips({draft:previousEstimate,back,guests=1,mode,packs,posts,vis
      <label>Số người<input required type="number" min={k.id===30?5:1} max={100} value={d.people||""} onChange={e=>edit({...d,people:+e.target.value})}/></label>
      <details className="costBox" open><summary>Hành trang & porter · {d.span} ngày</summary>
      <p>Nhập số lượng cho cả nhóm. Đã có hoặc tour bao gồm thì để 0. Giá thuê nhân theo ngày, mua chỉ tính một lần.</p>
-     {supplies.map((s,i)=><section key={i}><strong>{s.name}</strong>
+     {supplies.map((s,i)=><div className="gearItem" key={i}><strong>{s.name}</strong>
      {["r","b"].map(m=>{const buy=m==="b",unit=buy?s.buy:s.rent,key=i+m,q=d.qty?.[key]||0;if(!unit)return null;
      return <div className="costLine" key={m}><a href={buy||!i?s.url:"https://uptrail.vn/"} target="_blank" rel="noreferrer">{buy?"Mua":"Thuê"} ↗<small>{money(unit)}{buy?"":" / ngày"}</small></a>
-     <input aria-label={(buy?"Mua ":"Thuê ")+s.name} type="number" min={0} max={100} placeholder="0" value={q||""} onChange={e=>edit({...d,qty:{...d.qty,[key]:+e.target.value}})}/><b>{money(unit*q*(buy?1:d.span))}</b></div>})}</section>)}
+     <input aria-label={(buy?"Mua ":"Thuê ")+s.name} type="number" min={0} max={100} placeholder="0" value={q||""} onChange={e=>edit({...d,qty:{...d.qty,[key]:+e.target.value}})}/><b>{money(unit*q*(buy?1:d.span))}</b></div>})}</div>)}
      <small>Giá mẫu 14/12/2026 · Thuê theo UpTrail, mua theo WeTrek, porter theo Wild Adventure tại Fansipan. Các tuyến khác dùng chung mức tham khảo. Kiểm tra mẫu, phí giao hàng và giá thực tế tại nguồn.</small></details>
      <details className="costBox" open={!!(d.extra||d.porter||d.gear)}><summary>Khoản khác chưa có trong tour</summary>
      {(["extra","porter","gear"] as const).map((f,i)=><label key={f}>{["Đi lại, ăn uống khác / người (₫)","Phụ phí porter cả nhóm (₫)","Dụng cụ khác cả nhóm (₫)"][i]}<input type="number" min={0} max={100000000} value={d[f]||""} placeholder="0" onChange={e=>edit({...d,[f]:+e.target.value})}/></label>)}</details>

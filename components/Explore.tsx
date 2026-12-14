@@ -36,15 +36,15 @@ export function Atlas({list,visit}:{list:Trail[],visit?:(id:number)=>void}){
  const tiles=[];
  if(width>0)for(let x=Math.floor(cx-width/512);x<=Math.floor(cx+width/512);x++)
  for(let y=Math.floor(cy-height/512);y<=Math.floor(cy+height/512);y++)
- tiles.push(<img key={[zoom,x,y].join()} alt="" onError={()=>B(true)} style={{left:Math.round(width/2+256*(x-cx)),top:Math.round(height/2+256*(y-cy))}} src={"https://tile.openstreetmap.org/"+zoom+"/"+x+"/"+y+".png"}/>);
+ tiles.push(<img key={[zoom,x,y].join()} alt="" onError={e=>{const img=e.currentTarget;if(!img.dataset.retry){img.dataset.retry="1";img.src=`https://a.basemaps.cartocdn.com/light_all/${zoom}/${x}/${y}.png`}else{img.style.visibility="hidden";B(true)}}} style={{left:Math.round(width/2+256*(x-cx)),top:Math.round(height/2+256*(y-cy))}} src={"https://tile.openstreetmap.org/"+zoom+"/"+x+"/"+y+".png"}/>);
  return <div className="atlasTT">
  {visit&&<div className="locationsTT">{groups.map(g=><button key={g.area} aria-pressed={g.area===selected.area} onClick={()=>A(g.area)}>{g.area}</button>)}</div>}
  <div className="tilesTT" ref={ref} style={{height}}>
- {tiles}
- {groups.map(g=>{const [x,y]=point(g);return <button className="pinTT" aria-pressed={g.area===selected.area} key={g.area} onClick={()=>A(g.area)} style={{left:width/2+(x-cx)*256,top:height/2+(y-cy)*256}}><MapPin size={15}/>{g.area}</button>})}
- <div className="zoomTT"><button aria-label="Phóng to" disabled={zoom>=14} onClick={()=>{Z(zoom+1);B(false)}}><Plus/></button><button aria-label="Thu nhỏ" disabled={zoom<=7} onClick={()=>{Z(zoom-1);B(false)}}><Minus/></button></div>
- <a className="creditTT" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></div>
- <p>{broken?"Một phần bản đồ chưa tải được. ":""}Vị trí đại diện của {selected.name}, không dùng dẫn đường. <a href={"https://www.google.com/maps/search/?api=1&query="+selected.x+","+selected.y} target="_blank" rel="noreferrer">Google Maps ↗</a></p>
+ {broken?<iframe title={"Bản đồ "+selected.area} style={{border:0,width:"100%",height}} src={`https://maps.google.com/maps?q=${selected.x},${selected.y}&z=${zoom}&output=embed`}/>:tiles}
+ {!broken&&groups.map(g=>{const [x,y]=point(g);return <button className="pinTT" aria-pressed={g.area===selected.area} key={g.area} onClick={()=>A(g.area)} style={{left:width/2+(x-cx)*256,top:height/2+(y-cy)*256}}><MapPin size={15}/>{g.area}</button>})}
+ {!broken&&<div className="zoomTT"><button aria-label="Phóng to" disabled={zoom>=14} onClick={()=>{Z(zoom+1);B(false)}}><Plus/></button><button aria-label="Thu nhỏ" disabled={zoom<=7} onClick={()=>{Z(zoom-1);B(false)}}><Minus/></button></div>}
+ {!broken&&<a className="creditTT" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · CARTO</a>}</div>
+ <p>{broken?"Đang dùng bản đồ dự phòng. ":""}Vị trí đại diện của {selected.name}, không dùng dẫn đường. <a href={"https://www.google.com/maps/search/?api=1&query="+selected.x+","+selected.y} target="_blank" rel="noreferrer">Google Maps ↗</a></p>
  {visit&&<div className="nearTT">{list.filter(t=>t.area===selected.area).map(t=><button key={t.id} onClick={()=>visit(t.id)}><Photo trail={t}/><b>{t.name}</b>{t.h} m <ArrowUpRight/></button>)}</div>}</div>
 }
 export function Compare({list,packs,visit}:{list:Trail[],packs:Pack[],visit:(id:number)=>void}){

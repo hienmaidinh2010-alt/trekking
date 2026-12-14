@@ -198,3 +198,7 @@ assert.equal(totalCost(kitCase),3628900);
 assert.equal(totalCost({...kitCase,span:1,reserve:0}),3099000);
 assert.ok(budgetError({...kitCase,qty:{"1r":-1}}));
 assert.equal(meanFare({id:1,destination_id:2,days:2},[2,3,4].map(id=>({id,destination_id:2,days:id===4?3:2,tour_url:String(id)})),new Map([["2",{price:100}],["3",{price:200}],["4",{price:500}]])),150);
+
+assert.doesNotMatch(read("components/Trips.tsx","utf8"),/<section key=\{i\}><strong>/);
+assert.match(read("components/Explore.tsx","utf8"),/img\.dataset\.retry/);
+assert.match(read("components/Shared.tsx","utf8"),/text\.length\+1\+src\.length<=max/);

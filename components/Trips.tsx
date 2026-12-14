@@ -102,7 +102,7 @@ export function Trips({draft:previousEstimate,back,guests=1,mode,packs,posts,vis
      <label>Dự phòng (% trên tổng chi phí)<input type="number" min={0} max={100} value={d.reserve??0} onChange={e=>edit({...d,reserve:+e.target.value})}/></label>
      <p>Chưa tính các khoản để 0, bao gồm chi phí tự đến điểm đón nếu chưa nhập.</p>
      {d.date&&!fits(k.id,d.date)&&<p role="alert">Ngày này ngoài lịch thường lệ. Tổng dưới đây dùng giá tham khảo của gói, chưa gồm phụ phí đi riêng. Chọn ngày phù hợp để lưu hoặc đặt tour.</p>}
-     {issue?<p role="alert">{issue}</p>:<><div className="trip" aria-live="polite">{fareBasis(k)||"Giá dự tính"} {money(d.price)} × {d.people}<h3>{money(amount(d))}</h3>{d.people>0 && money(Math.round(amount(d)/d.people))+" / người"}
+     {issue?<p role="alert">{issue}</p>:<><div className="trip" aria-live="polite">Giá dự tính {money(d.price)} × {d.people}{fareBasis(k)&&<p>{fareBasis(k)}</p>}<h3>{money(amount(d))}</h3>{d.people>0 && money(Math.round(amount(d)/d.people))+" / người"}
      {amount(d)>0&&<div className="budgetViz"><div>{parts.map((v,i)=><i key={i} style={{width:100*v/amount(d)+"%"}}/>)}</div>
      {["Tour","Đi lại & chi khác","Porter","Đồ khác","Thuê đồ","Mua đồ","Dự phòng"].map((n,i)=><div key={n}><i/>{n}<b>{money(parts[i])}</b></div>)}</div>}
      {d.price!==k.quote.price && <button type="button" onClick={()=>edit({...d,price:k.quote.price})}>Dùng giá mới · {comparisonFare(k,1,money)}</button>}</div>

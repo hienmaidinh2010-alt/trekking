@@ -22,6 +22,11 @@ export function packageName(p){
  return Array.from(new Set([p.peak_name,p.operator,...p.quote.tour.split("·")].map(v=>v.trim()).filter(Boolean))).join(" · ");
 }
 
+export function fareBasis(pack){
+ if(pack.average)return "Ước tính theo giá trung bình";
+ return pack.price_basis==="Giá từ"?"Tính theo giá khởi điểm":"";
+}
+
 export function comparisonFare(pack, guests, money){
- return (pack.price_basis==="Giá từ"?"Từ ":"")+money(pack.quote.price*guests);
+ return (pack.average?"≈ ":pack.price_basis==="Giá từ"?"Từ ":"")+money(pack.quote.price*guests);
 }

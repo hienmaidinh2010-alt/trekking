@@ -9,7 +9,7 @@ import {meanFare,breakdown,supplies,estimateInputs} from "./budget.mjs";
 import {returnPreview} from "./dates.mjs";
 import {Itinerary,routeFor} from "./Itinerary";
 import {budgetError,totalCost,calendarEnd} from "./budget.mjs";
-import {packageName} from "./selection.mjs";
+import {packageName,comparisonFare,fareBasis} from "./selection.mjs";
 import Passport from "./Passport";
 import {Field,Specs} from "./Field";
 import {Dates,Outlook,fits} from "./Outlook";
@@ -71,11 +71,11 @@ export function Trips({draft:previousEstimate,back,guests=1,mode,packs,posts,vis
    return <div className="tt"><h2>Dự toán chuyến đi</h2>
      <form onSubmit={e=>{e.preventDefault();if(issue||!fits(k.id,d.date))return;save([d,...plans.filter(p=>p.id!==d.id)],"Đã lưu kế hoạch "+k.peak_name+" ngày "+d.date.split("-").reverse().join("/")+" trên trình duyệt này.");e.currentTarget.closest("dialog")?.scrollTo(0,0);if(!back)window.scrollTo(0,0)}}>
      <label>Chọn tour<select value={k.id} onChange={e=>{const n=packs.find(p=>p.id===+e.target.value)!;edit({...d,pack:n.id,span:n.days||1,price:n.quote.price,done:false,date:""})}}>
-     {packs.map(p=><option value={p.id} key={p.id}>{packageName(p)} · {money(p.quote.price)}</option>)}</select></label>
+     {packs.map(p=><option value={p.id} key={p.id}>{packageName(p)} · {comparisonFare(p,1,money)}</option>)}</select></label>
      <p>{[k.departure,k.days && k.days+" ngày",k.nights && k.nights+" đêm",k.schedule].filter(Boolean).join(" · ")}</p>
      <Specs p={k}/><p>{k.notes}</p><p>{k.average?"Ước tính trung bình các gói cùng cung, cùng số ngày. Chưa có giá riêng":"Giá tham khảo từ "+k.operator} · {k.quote.day.split("-").reverse().join("/")}</p>
      <label>Số người<input required type="number" min={k.id===30?5:1} max={100} value={d.people||""} onChange={e=>edit({...d,people:+e.target.value})}/></label>
-     {!issue&&<div className="liveCost" aria-live="polite"><b>{money(amount(d))} cả nhóm</b><span>{money(Math.round(amount(d)/d.people))} / người</span><small>Đã tính {d.reserve??0}% dự phòng · Chưa gồm khoản để 0</small></div>}
+     {!issue&&<div className="liveCost" aria-live="polite"><b>{money(amount(d))} cả nhóm</b><span>{money(Math.round(amount(d)/d.people))} / người</span><small>{fareBasis(k)&&fareBasis(k)+" · "}Đã tính {d.reserve??0}% dự phòng · Chưa gồm khoản để 0</small></div>}
      <Dates key={k.id} id={k.id} value={d.date} pick={day=>edit({...d,date:day,done:false})}/>
      <label>Ngày khởi hành dự kiến<input required type="date" min={d.done?"2000-01-01":today()} max="2099-12-31" value={d.date} onChange={e=>edit({...d,date:e.target.value,done:d.done&&(e.target.value===d.date||canMarkTrek(routeFor(k),e.target.value,today()))})}/></label>
      <Itinerary p={k} start={d.date}/>
@@ -102,13 +102,13 @@ export function Trips({draft:previousEstimate,back,guests=1,mode,packs,posts,vis
      <label>Dự phòng (% trên tổng chi phí)<input type="number" min={0} max={100} value={d.reserve??0} onChange={e=>edit({...d,reserve:+e.target.value})}/></label>
      <p>Chưa tính các khoản để 0, bao gồm chi phí tự đến điểm đón nếu chưa nhập.</p>
      {d.date&&!fits(k.id,d.date)&&<p role="alert">Ngày này ngoài lịch thường lệ. Tổng dưới đây dùng giá tham khảo của gói, chưa gồm phụ phí đi riêng. Chọn ngày phù hợp để lưu hoặc đặt tour.</p>}
-     {issue?<p role="alert">{issue}</p>:<><div className="trip" aria-live="polite">Giá dự tính {money(d.price)} × {d.people}<h3>{money(amount(d))}</h3>{d.people>0 && money(Math.round(amount(d)/d.people))+" / người"}
+     {issue?<p role="alert">{issue}</p>:<><div className="trip" aria-live="polite">{fareBasis(k)||"Giá dự tính"} {money(d.price)} × {d.people}<h3>{money(amount(d))}</h3>{d.people>0 && money(Math.round(amount(d)/d.people))+" / người"}
      {amount(d)>0&&<div className="budgetViz"><div>{parts.map((v,i)=><i key={i} style={{width:100*v/amount(d)+"%"}}/>)}</div>
      {["Tour","Đi lại & chi khác","Porter","Đồ khác","Thuê đồ","Mua đồ","Dự phòng"].map((n,i)=><div key={n}><i/>{n}<b>{money(parts[i])}</b></div>)}</div>}
-     {d.price!==k.quote.price && <button type="button" onClick={()=>edit({...d,price:k.quote.price})}>Dùng giá mới {money(k.quote.price)}</button>}</div>
+     {d.price!==k.quote.price && <button type="button" onClick={()=>edit({...d,price:k.quote.price})}>Dùng giá mới · {comparisonFare(k,1,money)}</button>}</div>
      <p>{k.id===29?"Chưa gồm VAT, tiền tip và chi riêng. ":""}Dự toán chưa giữ chỗ. Xác nhận giá, dịch vụ và ngày khởi hành khi đặt với nhà tour.</p>
      {d.date&&fits(k.id,d.date)&&!k.average&&d.date>=today()&&d.date<="2099-12-31"&&!issue&&d.price===k.quote.price?<a className="green bookTT" href={k.tour_url} target="_blank" rel="noreferrer">Đặt tại {k.operator} ↗</a>:<p>{k.average?"Liên hệ nhà tour để xác nhận giá trước khi đặt.":"Chọn ngày đi, số khách và giá hiện hành để mở liên kết đặt tour."}</p>}</>}
-     {!issue&&<details className="costBox"><summary>Chia sẻ dự toán với nhóm</summary><textarea aria-label="Nội dung chia sẻ" readOnly onFocus={e=>e.target.select()} value={[shareTrip(k,routeFor(k),d.date),d.people+" người · "+money(amount(d))+" · "+money(Math.round(amount(d)/d.people))+"/người",...["Tour","Đi lại & chi khác","Porter","Đồ khác","Thuê","Mua","Dự phòng"].map((n,i)=>n+" "+money(parts[i])),"Dự tính, chưa xác nhận chỗ. "+k.tour_url].join("\n")} rows={7}/><p>Chạm vào nội dung để chọn và sao chép.</p></details>}
+     {!issue&&<details className="costBox"><summary>Chia sẻ dự toán với nhóm</summary><textarea aria-label="Nội dung chia sẻ" readOnly onFocus={e=>e.target.select()} value={[shareTrip(k,routeFor(k),d.date),...(fareBasis(k)?[fareBasis(k)+" "+money(d.price)+"/người"]:[]),d.people+" người · "+money(amount(d))+" · "+money(Math.round(amount(d)/d.people))+"/người",...["Tour","Đi lại & chi khác","Porter","Đồ khác","Thuê","Mua","Dự phòng"].map((n,i)=>n+" "+money(parts[i])),"Dự tính, chưa xác nhận chỗ. "+k.tour_url].join("\n")} rows={7}/><p>Chạm vào nội dung để chọn và sao chép.</p></details>}
      <p>Lưu trên trình duyệt này {scope==="guest"?"ở chế độ khách":"theo tài khoản"}.</p>
      <button className="green" disabled={!loaded||!!issue||!!d.date&&!fits(k.id,d.date)}>Lưu kế hoạch</button><button type="button" onClick={()=>{if(back&&!plans.some(p=>p.id===d.id))back(returnPreview(k.id,d.date,today()),d);else edit(null)}}>{back&&!plans.some(p=>p.id===d.id)?"Quay lại tour này":"Quay lại"}</button><p role="alert">{error}</p></form></div>
  }

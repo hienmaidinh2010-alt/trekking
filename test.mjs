@@ -362,3 +362,11 @@ assert.deepEqual(searchIds("leo"),[]);
   assert.equal(comparisonFare({...p,quote},3,String),(p.price_basis==="Giá từ"?"Từ ":"")+String(quote.price*3));
  }
 }
+
+{
+ const {fareBasis}=await import("./components/selection.mjs");
+ const fan=offersForSearch.find(p=>p.id===17);
+ assert.equal(fareBasis(fan),"Tính theo giá khởi điểm");
+ assert.equal(fareBasis(offersForSearch.find(p=>p.id===25)),"");
+ assert.equal(fareBasis({...fan,average:true}),"Ước tính theo giá trung bình");
+}

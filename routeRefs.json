@@ -1,0 +1,108 @@
+[
+  {
+    "ids": [
+      17,
+      18,
+      21,
+      25
+    ],
+    "km": 23.1,
+    "gain": 1362,
+    "url": "https://mont.vn/en/trails/fansipan-tram-ton-summit",
+    "body": "MONT ghi nhận 23,1 km và tổng leo 1.362 m qua Trạm Tôn. Thời lượng tham khảo 10–14 giờ. Tùy điểm quay đầu và phương tiện xuống núi, gói thực tế có thể ngắn hơn."
+  },
+  {
+    "ids": [
+      19,
+      20
+    ],
+    "km": 20,
+    "gain": 1763,
+    "url": "https://www.vietnamtourism.com/en/fansipan-cable-car-versus-trek-to-the-roof-of-indochina",
+    "body": "Sín Chải cách đỉnh khoảng 9 km, chiều về Trạm Tôn khoảng 11 km. Mức leo tối thiểu lấy 3.143 m trừ cao độ xuất phát 1.380 m, chưa cộng dốc phụ."
+  },
+  {
+    "ids": [
+      29,
+      30
+    ],
+    "km": 7.2,
+    "gain": 95,
+    "url": "https://www.wikiloc.com/trails/outdoor/vietnam/thua-thien-hue/bach-ma",
+    "body": "Vệt Bach Ma NP - Vietnam khoảng 7,2 km, leo 95 m. Nếu xuống tận chân thác Đỗ Quyên, một vệt khác ghi 8,6 km và leo 622 m. Cần hỏi đoàn đi tới đâu."
+  },
+  {
+    "ids": [
+      31,
+      32
+    ],
+    "km": 10.4,
+    "gain": 928,
+    "url": "https://www.wikiloc.com/hiking-trails/nui-ba-den-da-ban-ong-nuoc-cot-246003694",
+    "body": "Vòng Bà Đen trên Wikiloc dài khoảng 10,4 km, leo 928 m. Lối xuống đường chùa trong tour có thể ngắn hơn vòng GPS này."
+  },
+  {
+    "ids": [
+      33
+    ],
+    "km": 9.8,
+    "gain": 696,
+    "url": "https://www.wikiloc.com/hiking-trails/lang-biang-peak-45776469",
+    "body": "Vệt khứ hồi Lang Biang dài khoảng 9,8 km, leo 696 m. Người ghi đường lưu ý đoạn cuối nhiều bùn. Kiểm tra điểm quay đầu của gói đi bộ."
+  },
+  {
+    "ids": [
+      22
+    ],
+    "km": 60,
+    "gain": 2800,
+    "url": "https://uptrail.vn/en/tours/pusilung-trek/",
+    "body": "Dùng gói UpTrail cùng đỉnh Pusilung làm mốc. Điểm đón, đường vòng và vị trí lán có thể khác."
+  },
+  {
+    "ids": [
+      23,
+      34
+    ],
+    "km": 14,
+    "gain": 965,
+    "url": "https://uptrail.vn/en/tours/lao-than-trek/",
+    "body": "Dùng gói UpTrail cùng đỉnh Lảo Thẩn làm mốc. Điểm đón, đường vòng và vị trí lán có thể khác."
+  },
+  {
+    "ids": [
+      24
+    ],
+    "km": 27,
+    "gain": 2485,
+    "url": "https://uptrail.vn/en/tours/ky-quan-san-trek/",
+    "body": "Dùng gói UpTrail cùng đỉnh Ky Quan San làm mốc. Điểm đón, đường vòng và vị trí lán có thể khác."
+  },
+  {
+    "ids": [
+      26
+    ],
+    "km": 18,
+    "gain": 1625,
+    "url": "https://uptrail.vn/en/tours/ta-chi-nhu-trek/",
+    "body": "Dùng gói UpTrail cùng đỉnh Tà Chì Nhù làm mốc. Điểm đón, đường vòng và vị trí lán có thể khác."
+  },
+  {
+    "ids": [
+      27
+    ],
+    "km": 13,
+    "gain": 1651,
+    "url": "https://uptrail.vn/en/tours/nhiu-co-san-trek/",
+    "body": "Dùng gói UpTrail cùng đỉnh Nhìu Cồ San làm mốc. Điểm đón, đường vòng và vị trí lán có thể khác."
+  },
+  {
+    "ids": [
+      28
+    ],
+    "km": 11,
+    "gain": 1128,
+    "url": "https://uptrail.vn/en/tours/ta-lien-son-trek/",
+    "body": "Dùng gói UpTrail cùng đỉnh Tả Liên Sơn làm mốc. Điểm đón, đường vòng và vị trí lán có thể khác."
+  }
+]

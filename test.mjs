@@ -210,3 +210,13 @@ assert.match(read("components/Shared.tsx","utf8"),/text\.length\+1\+src\.length<
  assert.ok(!allows("Tối thứ Sáu trong mùa","2026-12-19"));
  assert.equal(totalCost({...kitCase,price:3200000,qty:{"1r":2},span:2,date:"2026-12-19"}),7260000);
 }
+
+import {metrics,metricText} from "./components/metrics.mjs";
+for(const pack of JSON.parse(read("catalog.json","utf8")).packages){
+ const m=metrics(pack,JSON.parse(read("routeRefs.json","utf8")));
+ for(const key of ["km","gain","hours"]){
+  assert.ok(Number.isFinite(m[key])&&m[key]>0);
+  if(pack[key]!=null)assert.equal(m[key],pack[key]);
+  else {assert.ok(m.ref.url.startsWith("https://"));assert.match(metricText({...pack,metrics:m},key,""),/^[≈≥]/)}
+ }
+}

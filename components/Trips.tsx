@@ -1,3 +1,5 @@
+import refs from "../routeRefs.json";
+import {metrics} from "./metrics.mjs";
 import {Shared} from "./Shared";
 import {Photo} from "./Explore";
 import {firstTrekDate,canMarkTrek} from "./routeDays.mjs";
@@ -22,7 +24,7 @@ export function packages(offers:Offer[]){
     const last=current.get(o.url);
     if(o.price>0&&(!last || last.day<o.day)) current.set(o.url,o);
   }
-  return catalog.packages.map(p=>{const direct=current.get(p.tour_url)||prices.find(o=>o.url===p.tour_url&&o.price>0);const avg=direct?0:meanFare(p,catalog.packages,current);return {...p,average:!!avg,difficulty:({"2/5":"Dễ","3/5":"Trung bình","4/5":"Khó","5/5":"Rất khó","Trung bình đến khó":"Khó"} as Record<string,string>)[p.difficulty||""]||p.difficulty,quote:direct||{url:p.tour_url,price:avg||p.list_vnd||p.price_vnd,day:p.spec_day||"",trail:p.destination_id,tour:p.peak_name}}})
+  return catalog.packages.map(p=>{const direct=current.get(p.tour_url)||prices.find(o=>o.url===p.tour_url&&o.price>0);const avg=direct?0:meanFare(p,catalog.packages,current);return {...p,metrics:metrics(p,refs),average:!!avg,difficulty:({"2/5":"Dễ","3/5":"Trung bình","4/5":"Khó","5/5":"Rất khó","Trung bình đến khó":"Khó"} as Record<string,string>)[p.difficulty||""]||p.difficulty,quote:direct||{url:p.tour_url,price:avg||p.list_vnd||p.price_vnd,day:p.spec_day||"",trail:p.destination_id,tour:p.peak_name}}})
     .sort((a,b)=>a.quote.price-b.quote.price);
 }
 type Pack=ReturnType<typeof packages>[number];

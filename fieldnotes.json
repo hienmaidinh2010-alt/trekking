@@ -1,5 +1,45 @@
 [
   {
+    "trail": 20,
+    "kind": "Vệt GPS tham khảo",
+    "body": "Vệt khứ hồi Lang Biang dài khoảng 9,8 km, leo 696 m. Người ghi đường lưu ý đoạn cuối nhiều bùn. Kiểm tra điểm quay đầu của gói đi bộ.",
+    "date": "",
+    "url": "https://www.wikiloc.com/hiking-trails/lang-biang-peak-45776469",
+    "checked": "14/12/2026"
+  },
+  {
+    "trail": 21,
+    "kind": "Vệt GPS tham khảo",
+    "body": "Vòng Bà Đen trên Wikiloc dài khoảng 10,4 km, leo 928 m. Lối xuống đường chùa trong tour có thể ngắn hơn vòng GPS này.",
+    "date": "",
+    "url": "https://www.wikiloc.com/hiking-trails/nui-ba-den-da-ban-ong-nuoc-cot-246003694",
+    "checked": "14/12/2026"
+  },
+  {
+    "trail": 18,
+    "kind": "Vệt GPS tham khảo",
+    "body": "Vệt Bach Ma NP - Vietnam khoảng 7,2 km, leo 95 m. Nếu xuống tận chân thác Đỗ Quyên, một vệt khác ghi 8,6 km và leo 622 m. Cần hỏi đoàn đi tới đâu.",
+    "date": "",
+    "url": "https://www.wikiloc.com/trails/outdoor/vietnam/thua-thien-hue/bach-ma",
+    "checked": "14/12/2026"
+  },
+  {
+    "trail": 1,
+    "kind": "Đối chiếu hai lối lên Fansipan",
+    "body": "Sín Chải cách đỉnh khoảng 9 km, chiều về Trạm Tôn khoảng 11 km. Mức leo tối thiểu lấy 3.143 m trừ cao độ xuất phát 1.380 m, chưa cộng dốc phụ.",
+    "date": "",
+    "url": "https://www.vietnamtourism.com/en/fansipan-cable-car-versus-trek-to-the-roof-of-indochina",
+    "checked": "14/12/2026"
+  },
+  {
+    "trail": 1,
+    "kind": "Dữ liệu tuyến MONT",
+    "body": "MONT ghi nhận 23,1 km và tổng leo 1.362 m qua Trạm Tôn. Thời lượng tham khảo 10–14 giờ. Tùy điểm quay đầu và phương tiện xuống núi, gói thực tế có thể ngắn hơn.",
+    "date": "",
+    "url": "https://mont.vn/en/trails/fansipan-tram-ton-summit",
+    "checked": "14/12/2026"
+  },
+  {
     "trail": 18,
     "kind": "Nhận xét khách trên Klook",
     "body": "Khách ước tính đã đi bộ khoảng 9 km, có xe hỗ trợ một đoạn. Họ thấy đỡ mệt và hài lòng với bữa trưa cùng áo mưa được phát.",

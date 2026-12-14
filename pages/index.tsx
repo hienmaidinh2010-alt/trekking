@@ -1,3 +1,4 @@
+import {metricText} from "../components/metrics.mjs";
 import {Shared,Attach,attach} from "../components/Shared";
 import type {EstimateDraft} from "../components/Trips";
 import {packageName} from "../components/selection.mjs";
@@ -537,7 +538,7 @@ export default function Home() {
                   </span>
                   {matched.filter(p=>p.destination_id===a.id).slice(0,1).map(p=><div className="quote" key={p.id}>
                   <div>{p.operator} · {p.departure||"Hỏi điểm đón"}</div>
-                  <div>{[p.days && p.days+" ngày"+(p.nights?" "+p.nights+" đêm":""),p.difficulty||"Chưa xếp độ khó",p.km&&p.km+" km",p.tags?.split(" · ")[0]].filter(Boolean).join(" · ")}</div>
+                  <div>{[p.days && p.days+" ngày"+(p.nights?" "+p.nights+" đêm":""),p.difficulty||"Chưa xếp độ khó",metricText(p,"km"," km"),p.tags?.split(" · ")[0]].filter(Boolean).join(" · ")}</div>
                   <b>Từ {p.quote.price.toLocaleString("vi-VN")} ₫/người</b>
                   {p.id===30?<div>Áp dụng từ 5 khách · Đã gồm VAT</div>:p.id===29?<div>Chưa gồm VAT</div>:null}</div>)}
                   {!packs.some(p=>p.destination_id===a.id)&&<div className="quote">Điểm tham khảo · Chưa có giá tour</div>}{score(a.id)}

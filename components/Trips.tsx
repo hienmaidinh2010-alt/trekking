@@ -86,12 +86,13 @@ export function Trips({draft:previousEstimate,back,guests=1,mode,packs,posts,vis
      {(["extra","porter","gear"] as const).map((f,i)=><label key={f}>{["Đi lại, ăn uống khác / người (₫)","Phụ phí porter cả nhóm (₫)","Dụng cụ khác cả nhóm (₫)"][i]}<input type="number" min={0} max={100000000} value={d[f]||""} placeholder="0" onChange={e=>edit({...d,[f]:+e.target.value})}/></label>)}</details>
      <label>Dự phòng (% trên tổng chi phí)<input type="number" min={0} max={100} value={d.reserve??0} onChange={e=>edit({...d,reserve:+e.target.value})}/></label>
      <p>Chưa tính các khoản để 0, bao gồm chi phí tự đến điểm đón nếu chưa nhập.</p>
-     {d.date&&!fits(k.id,d.date)?<p role="alert">Ngày này ngoài lịch thường lệ. Hãy chọn lại ngày gợi ý hoặc hỏi nhà tour về lịch riêng.</p>:issue?<p role="alert">{issue}</p>:<><div className="trip" aria-live="polite">Giá dự tính {money(d.price)} × {d.people}<h3>{money(amount(d))}</h3>{d.people>0 && money(Math.round(amount(d)/d.people))+" / người"}
+     {d.date&&!fits(k.id,d.date)&&<p role="alert">Ngày này ngoài lịch thường lệ. Tổng dưới đây dùng giá tham khảo của gói, chưa gồm phụ phí đi riêng. Chọn ngày phù hợp để lưu hoặc đặt tour.</p>}
+     {issue?<p role="alert">{issue}</p>:<><div className="trip" aria-live="polite">Giá dự tính {money(d.price)} × {d.people}<h3>{money(amount(d))}</h3>{d.people>0 && money(Math.round(amount(d)/d.people))+" / người"}
      {amount(d)>0&&<div className="budgetViz"><div>{parts.map((v,i)=><i key={i} style={{width:100*v/amount(d)+"%"}}/>)}</div>
      {["Tour","Đi lại & chi khác","Porter","Đồ khác","Thuê đồ","Mua đồ","Dự phòng"].map((n,i)=><div key={n}><i/>{n}<b>{money(parts[i])}</b></div>)}</div>}
      {d.price!==k.quote.price && <button type="button" onClick={()=>edit({...d,price:k.quote.price})}>Dùng giá mới {money(k.quote.price)}</button>}</div>
      <p>{k.id===29?"Chưa gồm VAT, tiền tip và chi riêng. ":""}Dự toán chưa giữ chỗ. Xác nhận giá, dịch vụ và ngày khởi hành khi đặt với nhà tour.</p>
-     {d.date&&!k.average&&d.date>=today()&&d.date<="2099-12-31"&&!issue&&d.price===k.quote.price?<a className="green bookTT" href={k.tour_url} target="_blank" rel="noreferrer">Đặt tại {k.operator} ↗</a>:<p>{k.average?"Liên hệ nhà tour để xác nhận giá trước khi đặt.":"Chọn ngày đi, số khách và giá hiện hành để mở liên kết đặt tour."}</p>}</>}
+     {d.date&&fits(k.id,d.date)&&!k.average&&d.date>=today()&&d.date<="2099-12-31"&&!issue&&d.price===k.quote.price?<a className="green bookTT" href={k.tour_url} target="_blank" rel="noreferrer">Đặt tại {k.operator} ↗</a>:<p>{k.average?"Liên hệ nhà tour để xác nhận giá trước khi đặt.":"Chọn ngày đi, số khách và giá hiện hành để mở liên kết đặt tour."}</p>}</>}
      <h3>Hành trang · {d.items.length}/{items.length}</h3>
      {items.map(x=><label key={x} className="tick"><input type="checkbox" checked={d.items.includes(x)} onChange={e=>edit({...d,items:e.target.checked?[...d.items,x]:d.items.filter(t=>t!==x)})}/>{x}</label>)}
      <p>Lưu trên trình duyệt này {scope==="guest"?"ở chế độ khách":"theo tài khoản"}.</p>

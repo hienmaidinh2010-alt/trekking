@@ -202,3 +202,11 @@ assert.equal(meanFare({id:1,destination_id:2,days:2},[2,3,4].map(id=>({id,destin
 assert.doesNotMatch(read("components/Trips.tsx","utf8"),/<section key=\{i\}><strong>/);
 assert.match(read("components/Explore.tsx","utf8"),/img\.dataset\.retry/);
 assert.match(read("components/Shared.tsx","utf8"),/text\.length\+1\+src\.length<=max/);
+
+{
+ const screen=read("components/Trips.tsx","utf8");
+ assert.match(screen,/\{issue\?<p role="alert">\{issue\}<\/p>:<>\s*<div className="trip" aria-live="polite">Giá dự tính/);
+ assert.ok(screen.includes("d.date&&fits(k.id,d.date)&&!k.average"));
+ assert.ok(!allows("Tối thứ Sáu trong mùa","2026-12-19"));
+ assert.equal(totalCost({...kitCase,price:3200000,qty:{"1r":2},span:2,date:"2026-12-19"}),7260000);
+}

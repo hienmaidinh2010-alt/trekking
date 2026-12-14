@@ -52,3 +52,7 @@ export function overseasMatch(t,country,district,domesticOnly){
  if(!country)return !domesticOnly
  return country===t.country&&(!district||t.region===district)
 }
+
+export function durationForPage(selected, page) {
+  return (page === 2 || page === 3) && Number(selected) > 4 ? "" : selected;
+}

@@ -339,3 +339,12 @@ for (const t of internationalTrips){
   assert.equal(overseasMatch(t,"","",false),true)
  }
 }
+
+{
+  const {durationForPage}=await import("./components/search.mjs");
+  assert.equal(durationForPage("15",1),"15");
+  for(const page of [2,3]){
+    assert.equal(durationForPage("15",page),"");
+    for(const days of ["","1","2","3","4"]) assert.equal(durationForPage(days,page),days);
+  }
+}

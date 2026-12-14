@@ -43,7 +43,7 @@ const db = process.env.NEXT_PUBLIC_SUPABASE_URL
     )
   : null;
 import {tourChoices} from "../components/selection.mjs";
-import {matchesQuery,routeOffers,overseasAreas,overseasMatch} from "../components/search.mjs";
+import {durationForPage,matchesQuery,routeOffers,overseasAreas,overseasMatch} from "../components/search.mjs";
 const regions = Array.from(new Set(trails.map(t=>t.region)));
 type Entry = {
   id: string;
@@ -79,16 +79,18 @@ export default function Home() {
     [rev, V] = useState(0);
   const [recovery, setRecovery] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
-  const [days,setDays]=useState(""), [budget,setBudget]=useState(""), [level,setLevel]=useState(""), [tag,setTag]=useState(""), [initial,plan]=useState(0);
+  const [selectedDays,setDays]=useState(""), [budget,setBudget]=useState(""), [level,setLevel]=useState(""), [tag,setTag]=useState(""), [initial,plan]=useState(0);
   const [activePack,setPack]=useState(0),[origin,setOrigin]=useState(""),[guests,setGuests]=useState(1),[compareIds,setCompare]=useState<number[]>([]);
   const packs=packages(offers);
   const levels=["Dễ","Trung bình","Khó","Rất khó"];
   const origins=["Hà Nội","Sa Pa","Huế","Đà Nẵng","Đà Lạt","TP.HCM"];
   const originPicker=<select aria-label="Nơi khởi hành" value={origin} onChange={e=>setOrigin(e.target.value)}><option value="">Nơi khởi hành</option>{origins.map(n=><option key={n}>{n}</option>)}</select>;
+  const [page,setPage]=useState(0),[tab,T]=useState(0);
+  const days=durationForPage(selectedDays,page);
   const matched=packs.filter(p=>matchesQuery(q,trails[p.destination_id-1],p)&&(!days || p.days===+days) && (!budget || p.quote.price<=+budget) && (!origin||p.departure?.includes(origin)) && (!level || (level==="unknown"?!p.difficulty:p.difficulty===level)) && (!tag || p.tags?.includes(tag)));
   const t = trails[idx],
     admin = user?.app_metadata.role === "admin";
-  const [page,setPage]=useState(0),[tab,T]=useState(0);
+
   const [reviewId,setReviewId]=useState(0),[alerts,setAlerts]=useState(0);
   useEffect(()=>{
     if(!db||!user){setAlerts(0);return}

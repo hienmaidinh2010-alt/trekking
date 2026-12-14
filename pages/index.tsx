@@ -128,7 +128,7 @@ export default function Home() {
   }
   useEffect(()=>{
     function route(){
-      if(location.hash==="#world")history.replaceState(null,"","#explore");
+      if(location.hash==="#world")window.history.replaceState(null,"","#explore");
       const n=sections.findIndex(([s])=>location.hash==="#"+s);
       if(n<0&&location.hash)return;
       dialog.current?.close();setPage(Math.max(0,n));window.scrollTo(0,0)

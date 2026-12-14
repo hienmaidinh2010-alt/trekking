@@ -91,7 +91,7 @@ export function Trips({draft:previousEstimate,back,guests=1,mode,packs,posts,vis
      {supplies.map((s,i)=><div className="gearItem" key={i}><strong>{s.name}</strong>
      {!i&&<p>Người hỗ trợ riêng. Đơn giá mẫu tại Fansipan, chưa xác nhận cho gói này.</p>}
      {i>0&&kitStatus(d,gearNames[i]).included&&<p>Gói đã có mục này. Chỉ nhập nếu cần thêm.</p>}
-     {i>0&&kitStatus(d,gearNames[i]).planned>0&&(kitStatus(d,gearNames[i]).own||kitStatus(d,gearNames[i]).included||kitStatus(d,gearNames[i]).planned>d.people)&&<p role="alert">Có thể tính trùng. Chi phí vẫn tính cả số lượng bạn nhập.</p>
+     {i>0&&kitStatus(d,gearNames[i]).planned>0&&(kitStatus(d,gearNames[i]).own||kitStatus(d,gearNames[i]).included||kitStatus(d,gearNames[i]).planned>d.people)&&<p role="alert">Có thể tính trùng. Chi phí vẫn tính cả số lượng bạn nhập.</p>}
      {["r","b"].map(m=>{const buy=m==="b",unit=buy?s.buy:s.rent,key=i+m,q=d.qty?.[key]||0;if(!unit)return null;
      return <div className="costLine" key={m}><a href={buy||!i?s.url:"https://uptrail.vn/"} target="_blank" rel="noreferrer">{buy?"Mua":"Thuê"} ↗<small>{money(unit)}{buy?"":" / ngày"}</small></a>
      <input aria-label={(buy?"Mua ":"Thuê ")+s.name} type="number" min={0} max={100} placeholder="0" value={q||""} onChange={e=>edit({...d,qty:{...d.qty,[key]:+e.target.value}})}/><b>{money(unit*q*(buy?1:d.span))}</b></div>})}</div>)}

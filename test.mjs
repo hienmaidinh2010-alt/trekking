@@ -56,6 +56,10 @@ for(const t of summits)assert(t.x>8&&t.x<24&&t.y>102&&t.y<110&&t.coordinateSourc
 import {matchesQuery} from "./components/search.mjs";
 const offersForSearch=JSON.parse(read("catalog.json","utf8")).packages;
 const searchIds=q=>offersForSearch.filter(p=>matchesQuery(q,summits.find(t=>t.id===p.destination_id),p)).map(p=>p.id);
+for(const [social,plain] of [["#LeoFansipan","Fansipan"],["#LeoTaChiNhu","Tà Chì Nhù"],["#LeoLaoThan","Lảo Thẩn"],["#DinhBachMocLuongTu","Bạch Mộc Lương Tử"],["#LeoFansipan2N1Đ","Fansipan 2N1Đ"]]){
+ assert(searchIds(plain).length>0);
+ assert.deepEqual(searchIds(social),searchIds(plain),social);
+}
 assert(searchIds("Tà Chì Nhù Nậm Nghiệp").includes(7));
 assert(!searchIds("Tà Chì Nhù Nậm Nghiệp").includes(4));
 assert(searchIds("UPTRAIL ta chi nhu 2n1d").includes(7));

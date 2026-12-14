@@ -24,7 +24,13 @@ export function matchesQuery(query,trail,offer=null){
  const summit=clean(trail.name).replace(/^(?:nui|dinh) /,"");
  const compact=summit.replaceAll(" ","");
  if(search.replaceAll(" ","").includes(compact)){
-  parts.push("nui "+summit,"dinh "+summit,"leo nui "+summit);
+  parts.push("leo "+summit,"nui "+summit,"dinh "+summit,"leo nui "+summit);
+ }
+ if(aliases[trail.id]){
+  for(const prefix of ["leo","leo nui","nui","dinh"]){
+   const alias=prefix+" "+clean(aliases[trail.id]);
+   if(search.split(" ").some(term=>term.length>prefix.replaceAll(" ","").length&&alias.replaceAll(" ","").startsWith(term)))parts.push(alias);
+  }
  }
  if(offer?.departure==="TP.HCM")parts.push("TP Hồ Chí Minh Sài Gòn","TPHCM");
  if(offer?.departure==="Sa Pa")parts.push("Sapa");

@@ -837,3 +837,38 @@ dialog.authTT{width:min(94vw,460px);padding:26px;border:0;max-height:92dvh;box-s
 .prevEdge{left:-17px}.nextEdge{right:-17px}
 .ttBook .turnEdge:hover{background:#aa592d}
 @media(max-width:640px){.ttPass .ttBook{margin-inline:6px}.ttPass .ttBook .memoryPrint img{height:240px}.ttPass .ttBook>div{padding-block:16px}.ttPass .ttBook .turnEdge{top:54%}}
+
+.passportStage{container-type:inline-size;max-width:900px;margin:16px auto}
+.passportStage .pageNav{min-height:50px;gap:4px}
+.passportStage .pageNav button{padding:9px;font-size:12px}
+.passportStage .pageNav small{margin:auto;font-size:12px}
+.passportDesk{position:relative;perspective:1600px;height:480px;margin:12px 10px;isolation:isolate}
+.passportDesk .passportCover{position:absolute;inset:0;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;width:min(100%,344px);height:100%;padding:24px;color:#f4d595;background:linear-gradient(90deg,#082f28,#205448 3%,#0a342d 5%,transparent 8%),radial-gradient(ellipse at 70% 25%,#245e50,#103d35 65%,#092c27);box-shadow:inset -5px 0 #dcca9e,inset -8px 0 #16362f,0 14px 26px #122d2633;border-radius:7px 22px 22px 7px;outline:1px solid #dabb777d;outline-offset:-16px;z-index:6;transform-origin:left center;backface-visibility:hidden;cursor:pointer;transition:transform .85s cubic-bezier(.35,.05,.18,1),visibility 0s .85s}
+.passportCover b{font:600 30px/1.3 "Lora Variable",serif;letter-spacing:2px;text-align:center}
+.passportDesk .passportCover small{color:inherit;font:600 12px "Be Vietnam Pro",sans-serif;letter-spacing:2px}
+.passportCover span{font-size:14px;letter-spacing:0}
+.passportStage[data-open=true] .passportCover{transform:translateX(min(50%,15cqw)) rotateY(-175deg);pointer-events:none;visibility:hidden}
+.passportStage[data-open=false] .passportCover{transition-delay:0s}
+.ttPass .passportDesk .ttBook{margin:0;height:100%;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);animation:spreadBook .65s ease-out;overflow:visible}
+@keyframes spreadBook{from{clip-path:inset(0 30%);opacity:0}to{clip-path:inset(-30px);opacity:1}}
+.ttPass .passportDesk .ttBook>div{overflow:auto;min-height:0;padding:22px clamp(20px,4cqw,38px);gap:10px}
+.passportDesk .ttInk{flex:none}
+.passportDesk .memoryPage p{margin:0;max-height:76px;overflow:auto;touch-action:pan-y}
+.ttPass .passportDesk .ttBook .memoryPrint{flex:1;min-height:0;max-height:328px}
+.ttPass .passportDesk .ttBook .memoryPrint img{width:100%;height:100%;object-fit:contain}
+.passportDesk .memoryTools{flex:none}
+.passportDesk .memoryPage:not(:has(figure)){justify-content:space-evenly}
+@container (max-width:620px){
+.passportDesk{height:536px}
+.ttPass .passportDesk .ttBook{grid-template-columns:100%;grid-template-rows:158px minmax(0,1fr)}
+.ttPass .passportDesk .ttBook>div{padding:12px 22px}
+.passportDesk .ttBook>div:first-of-type{justify-content:center}
+.passportDesk .ttBook>div:first-of-type>small{display:none}
+.passportDesk .ttInk{margin:0;width:128px;padding:6px;transform:rotate(-5deg);border-width:4px}
+.passportDesk .ttInk svg{width:54px;height:22px}
+.passportDesk .ttInk b{font-size:13px}
+.passportDesk .ttInk small,.passportDesk .ttInk span{font-size:10px;letter-spacing:0}
+.passportDesk .memoryPage p{max-height:60px;font-size:14px}
+.passportStage .pageNav button{font-size:11px;padding:7px}
+}
+@media(prefers-reduced-motion:reduce){.passportDesk .passportCover{transition:none}.ttPass .passportDesk .ttBook{animation:none}}

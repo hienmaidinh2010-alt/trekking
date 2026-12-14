@@ -27,18 +27,26 @@ export default function Passport({scope,completed}:{scope:string,completed:{id:s
  const [data,set]=useState<Entry[]>([]),[draft,edit]=useState<Entry|null>(null),[page,go]=useState(""),[busy,B]=useState(false),[notice,N]=useState(""),[ready,R]=useState(false);
  useEffect(()=>{access(scope).then(v=>{set(v);R(true)}).catch(()=>N("Không mở được hộ chiếu. Hãy cho phép lưu dữ liệu trên trình duyệt."))},[scope]);
  const list=[...data,...completed.filter(x=>!data.some(e=>e.id===x.id)).map(x=>({...blank(),...x}))].sort((a,b)=>b.date.localeCompare(a.date));
+ const [opened,setOpened]=useState(false);
+ const book=useRef<HTMLDivElement>(null);
+ const cover=useRef<HTMLButtonElement>(null);
+ function toggleBook(show:boolean){
+  go("");turn(0);setOpened(show);
+  requestAnimationFrame(()=> (show?book.current:cover.current)?.focus({preventScroll:true}));
+ }
  const touch=useRef<[number,number]|null>(null);
  const [direction,turn]=useState(0);
  const pages=bookPages(list);
  const i=page==="blank"?pages.length:Math.max(0,pages.findIndex((x:{key:string})=>x.key===page)),frame=pages[i],v=frame?list[frame.trip]:undefined,peak=trails.find(t=>t.name===v?.name);
  function flip(delta:number){
   const next=i+delta;
+  if(next<0){toggleBook(false);return}
   if(!delta||next<0||next>pages.length)return;
   turn(delta);go(pages[next]?.key??"blank");N("");
  }
  const count=new Set(list.map(x=>x.name.toLowerCase())).size;
  async function update(next:Entry[],id:string,msg:string){
- B(true);try{await access(scope,next);set(next);go(id);edit(null);N(msg)}catch{N("Chưa lưu được. Kiểm tra dung lượng trình duyệt rồi thử lại.")}finally{B(false)}
+ B(true);try{await access(scope,next);set(next);setOpened(true);go(id);edit(null);N(msg)}catch{N("Chưa lưu được. Kiểm tra dung lượng trình duyệt rồi thử lại.")}finally{B(false)}
  }
  const linked=completed.some(x=>x.id===draft?.id);
  return <div className="ttPass">
@@ -66,8 +74,25 @@ export default function Passport({scope,completed}:{scope:string,completed:{id:s
  <div className="albumTT">{draft.extra?.map((src,j)=><button type="button" key={j} disabled={busy} onClick={()=>edit({...draft,extra:draft.extra?.filter((_,n)=>j!==n)})}><img src={src} alt={"Ảnh "+(j+1)}/>Gỡ ảnh {j+1}</button>)}</div>
  <button disabled={busy} className="green">{busy?"Đang xử lý…":"Lưu vào hộ chiếu"}</button> <button type="button" disabled={busy} onClick={()=>{edit(null);N("")}}>Hủy</button>
  {data.some(x=>x.id===draft.id)&&<button type="button" disabled={busy} onClick={()=>{if(confirm("Xóa kỷ niệm và ảnh đã lưu trên thiết bị?"))update(data.filter(x=>x.id!==draft.id),"","Đã xóa kỷ niệm.")}}>{linked?"Xóa ảnh và ghi chú":"Xóa chuyến"}</button>}</form>:
- <>{list.length>0&&<div className="pageNav"><button disabled={!i} onClick={()=>flip(-1)}>← Trước</button><small aria-live="polite">{v?"Trang "+(i+1)+" / "+pages.length:"Trang trống"}</small><button disabled={!v} onClick={()=>flip(1)}>{i===pages.length-1?"Trang trống":"Sau"} →</button></div>}
- <div className="ttBook" tabIndex={0} role="group" aria-label="Hộ chiếu. Vuốt ngang hoặc dùng phím mũi tên để lật trang"
+ <div className="passportStage" data-open={opened}>
+ <div className="pageNav">
+ {opened?<><button type="button" onClick={()=>flip(-1)}>{i?"← Trước":"← Bìa"}</button>
+ <small aria-live="polite">{v?"Trang "+(i+1)+" / "+pages.length:"Trang trống"}</small>
+ {i>0&&<button type="button" onClick={()=>toggleBook(false)}>Về bìa</button>}
+ <button type="button" disabled={!v} onClick={()=>flip(1)}>{i===pages.length-1?"Trang trống":"Sau"} →</button></>:<small>NHẬT KÝ HÀNH TRÌNH</small>}
+ </div>
+ <div className="passportDesk">
+ <button type="button" ref={cover} className="passportCover" tabIndex={opened?-1:0} aria-hidden={opened} aria-label="Mở hộ chiếu trekking" onClick={()=>toggleBook(true)} onKeyDown={e=>{if(e.key==="ArrowRight")toggleBook(true)}}>
+ <small>TREK &amp; TALES</small>
+ <b>HỘ CHIẾU<br/>TREKKING</b>
+ <svg viewBox="0 0 200 150" width="175" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+ <circle cx="100" cy="75" r="69"/><circle cx="100" cy="75" r="63" strokeDasharray="2 4"/>
+ <circle cx="125" cy="49" r="12"/><path d="M14 108 67 49 83 70 101 36 137 88 149 74 186 108Z M51 67l14-4 7 8 5-7 M83 70l12-9 9 7 7-8 15 12 M61 108l22-38 M58 116h84 M80 124h40"/>
+ </svg>
+ <small>VIỆT NAM · {list.length} CHUYẾN</small>
+ <span> Mở hộ chiếu → </span>
+ </button>
+ {opened&&<div ref={book} className="ttBook" tabIndex={0} role="group" aria-label="Hộ chiếu. Vuốt ngang hoặc dùng phím mũi tên để lật trang"
  onKeyDown={e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();flip(e.key==="ArrowLeft"?-1:1)}}}
  onPointerDown={e=>{
   if(!e.isPrimary||e.button!==0||(e.target as Element).closest("a,button"))return;
@@ -97,10 +122,11 @@ export default function Passport({scope,completed}:{scope:string,completed:{id:s
  {v?<button disabled={!ready} onClick={()=>{edit(v);N("")}}>Sửa kỷ niệm</button>:<button disabled={!ready} onClick={()=>edit(blank())}>＋ Ghi chuyến đi</button>}
  {frame?.src&&<a href={frame.src} download={"trek-"+(i+1)+".jpg"}>Tải ảnh ↓</a>}
  </div></div>
- {i>0&&<button type="button" className="turnEdge prevEdge" aria-label="Lật trang trước" onClick={()=>flip(-1)}>‹</button>}
+ <button type="button" className="turnEdge prevEdge" aria-label={i?"Lật trang trước":"Đóng hộ chiếu"} onClick={()=>flip(-1)}>‹</button>
  {v&&<button type="button" className="turnEdge nextEdge" aria-label="Lật trang sau" onClick={()=>flip(1)}>›</button>}
+ </div>}
  </div>
- {list.length>0&&<p>Bấm mép trang, kéo chuột hoặc vuốt ngang để lật từng ảnh.</p>}</>}
+ <p>{opened?"Bấm mép trang, kéo chuột hoặc vuốt ngang để lật từng ảnh.":"Chạm vào bìa để mở trang đầu tiên."}</p></div>}
  <p>Ảnh và dấu tự ghi chỉ lưu trên trình duyệt này {scope==="guest"?"ở chế độ khách":"theo tài khoản"}. Xóa dữ liệu trình duyệt sẽ mất kỷ niệm. Hãy giữ ảnh gốc.</p>
  </div>
 }

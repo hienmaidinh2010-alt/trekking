@@ -303,3 +303,16 @@ for (const t of internationalTrips){
  assert.match(share(7,"2027-01-02"),/Nậm Nghiệp[\s\S]*Ngoài lịch.*phụ phí/)
  assert.match(share(7,""),/Chưa chọn ngày/)
 }
+
+{
+ const {passportPlaces}=await import("./components/book.mjs")
+ const lookup=passportPlaces(summits,internationalTrips)
+ for(const t of internationalTrips){
+  assert.equal(lookup(t.name.replace(/ Trek$/,"")).country,t.country)
+  if(t.alias)assert.equal(lookup(t.alias).key,lookup(t.name).key)
+ }
+ assert.equal(lookup("  everest  base camp ").key,lookup("EBC").key)
+ assert.equal(lookup("fansipan").h,lookup("Fansipan").h)
+ assert.equal(lookup().country,"")
+ assert.equal(lookup("Everest").country,"")
+}

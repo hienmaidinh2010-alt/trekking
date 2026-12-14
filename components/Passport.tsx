@@ -1,7 +1,8 @@
 import world from "../world.json";
-import {bookPages,turnBy} from "./book.mjs";
+import {bookPages,turnBy,passportPlaces} from "./book.mjs";
 import {useState,useEffect,useRef} from "react";
 import trails from "../trails.json";
+const placeFor=passportPlaces(trails,world);
 type Entry={id:string,name:string,date:string,note:string,pic:string,medal:string,extra?:string[]};
 const today=()=>new Date(Date.now()+25200000).toISOString().slice(0,10);
 const blank=():Entry=>({id:"",name:"",date:"",note:"",pic:"",medal:""});
@@ -38,14 +39,14 @@ export default function Passport({scope,completed}:{scope:string,completed:{id:s
  const touch=useRef<[number,number]|null>(null);
  const [direction,turn]=useState(0);
  const pages=bookPages(list);
- const i=page==="blank"?pages.length:Math.max(0,pages.findIndex((x:{key:string})=>x.key===page)),frame=pages[i],v=frame?list[frame.trip]:undefined,peak=trails.find(t=>t.name===v?.name);
+ const i=page==="blank"?pages.length:Math.max(0,pages.findIndex((x:{key:string})=>x.key===page)),frame=pages[i],v=frame?list[frame.trip]:undefined,peak=placeFor(v?.name);
  function flip(delta:number){
   const next=i+delta;
   if(next<0){toggleBook(false);return}
   if(!delta||next<0||next>pages.length)return;
   turn(delta);go(pages[next]?.key??"blank");N("");
  }
- const count=new Set(list.map(x=>x.name.toLowerCase())).size;
+ const count=new Set(list.map(x=>placeFor(x.name).key)).size;
  async function update(next:Entry[],id:string,msg:string){
  B(true);try{await access(scope,next);set(next);setOpened(true);go(id);edit(null);N(msg)}catch{N("Chưa lưu được. Kiểm tra dung lượng trình duyệt rồi thử lại.")}finally{B(false)}
  }
@@ -56,7 +57,7 @@ export default function Passport({scope,completed}:{scope:string,completed:{id:s
  {draft?<form className="trip" onSubmit={e=>{
  e.preventDefault();if(!draft.name.trim()||!draft.date||draft.date>today()||busy)return N("Nhập địa điểm và ngày đã đi.");
  const item={...draft,name:draft.name.trim(),id:draft.id||crypto.randomUUID()};
- if(list.some(x=>x.id!==item.id&&x.date===item.date&&x.name.toLowerCase()===item.name.toLowerCase()))return N("Chuyến này đã có dấu. Mở lại chuyến để thêm ảnh.");
+ if(list.some(x=>x.id!==item.id&&x.date===item.date&&placeFor(x.name).key===placeFor(item.name).key))return N("Chuyến này đã có dấu. Mở lại chuyến để thêm ảnh.");
  update([item,...data.filter(x=>x.id!==item.id)],item.id,"Đã lưu dấu "+item.name+" vào hộ chiếu.")
  }}>
  <h3>{draft.id?"Sửa kỷ niệm":"Ghi lại chuyến đi cũ"}</h3>
@@ -109,7 +110,7 @@ export default function Passport({scope,completed}:{scope:string,completed:{id:s
   }else flip(turnBy(dx,dy))
  }}>
  {direction!==0&&<i key={page} aria-hidden="true" className={direction>0?"leafNext":"leafPrev"} onAnimationEnd={()=>turn(0)}/>}
- <div><small>{peak?"VIỆT NAM":world.find(x=>x.name===v?.name)?.country.toUpperCase()} • TREK TALES</small>
+ <div><small>{peak.country&&peak.country.toUpperCase()+" • "}TREK TALES</small>
  <div className="ttInk" style={{color:["#2b6358","#a84532","#305783"][i%3]}}><small>★ TREKKING ★</small>
  <svg viewBox="0 0 130 52" width="112" fill="none" stroke="currentColor" strokeWidth="3"><path d="M2 48 38 12 55 29 80 3 128 48Z M24 26l14-3 6 6 6-5M62 22l13-4 5 6 8-7 13 6 M28 48l27-19"/></svg>
  <b>{v?.name||"CHỜ ĐÓNG DẤU"}</b>{peak&&peak.h>0&&<small>{peak.h.toLocaleString("vi-VN")} m</small>}

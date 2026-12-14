@@ -252,3 +252,13 @@ assert.equal(timeLines("Về Hà Nội khoảng 23:30.").length,1);
 assert.notEqual(approach(4),approach(7));
 assert.equal(walkingHours({id:26}),"Chưa công bố");
 assert.equal(JSON.parse(read("catalog.json","utf8")).packages.find(p=>p.id===26).difficulty,"Trung bình");
+
+import {cost as worldCost} from "./components/worldCost.mjs";
+const internationalTrips = JSON.parse(read("world.json","utf8"));
+assert.equal(new Set(internationalTrips.map(x=>x.url)).size,internationalTrips.length);
+for(const trip of internationalTrips){
+  assert.ok(trip.days>0 && trip.price>0 && trip.url.startsWith("https://"));
+  const {base,total}=worldCost(trip,100,2,[1000,500],10);
+  assert.equal(base,Math.round(trip.price*(100+trip.tax)));
+  assert.equal(total,Math.round((base+1500)*2.2));
+}

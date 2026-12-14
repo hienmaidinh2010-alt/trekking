@@ -890,3 +890,19 @@ dialog.authTT{width:min(94vw,460px);padding:26px;border:0;max-height:92dvh;box-s
 .tt .costBox textarea{width:100%;font-size:14px;color:#153f36;background:white}
 .tt .costBox .tick{white-space:normal}
 @media(max-width:560px){.routeDaysTT .timeSteps>div{display:grid;gap:2px}.tt .liveCost{font-size:13px}.beginTT{padding:12px}}
+
+.worldSwitch{display:inline-flex;align-items:center;border-radius:30px;padding:5px;background:#e8f0e9;color:#153e34;margin:14px 0}
+.worldSwitch b,.worldSwitch button,.worldTT button{padding:10px 16px;border-radius:26px;font-size:15px;font-weight:600;line-height:1.35;letter-spacing:normal;color:#174436;background:#e8f0e9}
+.worldSwitch b,.worldTT button:hover,.worldSwitch button:hover{background:#174436;color:white}
+.worldTT{padding:12px 0 70px;color:#183e34;line-height:1.55;overflow-wrap:anywhere}
+.worldTT .wfields,.worldTT .wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:16px;margin:20px 0}
+.worldTT .wfields label{display:grid;gap:6px;font-weight:600;min-width:0}
+.worldTT input,.worldTT select{min-width:0;width:100%;background:white;color:#193e34;padding:12px;border-radius:12px;border:1px solid #c5d5cc;font:inherit}
+.worldTT details,.worldTT .wcard{background:white;padding:clamp(16px,2vw,26px);border:1px solid #dde6df;border-radius:20px}
+.worldTT summary{cursor:pointer;font-weight:700}
+.worldTT .wcard{display:flex;flex-direction:column;gap:6px;min-width:0}
+.worldTT .wcard h3{font-size:26px;line-height:1.22;margin:6px 0}
+.worldTT p{margin:14px 0;color:#465d56}
+.worldTT .wtotal{font-size:20px;margin-top:auto;border-top:1px solid #dde6df;padding-top:12px}
+.worldTT .wactions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding-top:10px}
+.worldTT a{color:#145742;text-decoration:underline}

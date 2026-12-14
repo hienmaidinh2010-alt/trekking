@@ -1,3 +1,4 @@
+import World from "../components/World";
 import {Beginner} from "../components/Beginner";
 import {metricText} from "../components/metrics.mjs";
 import {Shared,Attach,attach} from "../components/Shared";
@@ -109,7 +110,7 @@ export default function Home() {
     const k=packs.find(p=>p.id===id);if(!k)return;
     I(k.destination_id-1);open("detail");setPack(id);switchTab(3);setReviewId(id)
   }
-  const sections=[["home","Trang chủ"],["explore","Khám phá"],["atlas","Atlas"],["compare","So sánh"],["plan","Lên lịch"],["community","Cộng đồng"],["journey","Của tôi"],["crew","Ghép đội"]];
+  const sections=[["home","Trang chủ"],["explore","Khám phá"],["atlas","Atlas"],["compare","So sánh"],["plan","Lên lịch"],["community","Cộng đồng"],["journey","Của tôi"],["crew","Ghép đội"],["world","Quốc tế"]];
 
   function go(n:number){
     if(n===0)clear();
@@ -410,13 +411,13 @@ export default function Home() {
       </Head>
 <header className="siteTop"><nav aria-label="Điều hướng chính">
 <button className="brand" onClick={()=>go(0)}><MountainSnow/>Trek & Tales</button>
-<div>{[1,3,7,5,6].map(n=>{const [slug,name]=sections[n];return <a key={slug} href={"#"+slug} aria-current={page===n?"page":undefined} onClick={e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();go(n)}}}>{n===6?"Chuyến của tôi":name}{n===7&&alerts>0&&page!==7&&<b className="badgeTT">{alerts}</b>}</a>})}</div>
+<div>{[1,8,3,7,5,6].map(n=>{const [slug,name]=sections[n];return <a key={slug} href={"#"+slug} aria-current={page===n?"page":undefined} onClick={e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();go(n)}}}>{n===6?"Chuyến của tôi":name}{n===7&&alerts>0&&page!==7&&<b className="badgeTT">{alerts}</b>}</a>})}</div>
 <button className="green" onClick={()=>open("auth")}><UserRound/>{user?"Tài khoản":"Đăng nhập"}</button>
 </nav></header>
 {page===0&&<>
       <section>
         <div className="wrap">
-          <small>TREKKING / VIỆT NAM</small>
+          <div className="worldSwitch"><b>Việt Nam</b><button onClick={()=>go(8)}>Quốc tế ↗</button></div>
           <h1>
             Đi đâu cuối tuần?
             <br />
@@ -552,6 +553,7 @@ export default function Home() {
           ))}
         </div>}
 </>}
+{page===8&&<World home={()=>go(0)}/>}
 {page===7&&<div className="workspaceTT"><Crew book={()=>go(6)} key={user?.id||"guest"} db={db} user={user} login={()=>open("auth")}/></div>}
 {page>=4&&page<=6&&<div className={"workspaceTT p"+page}>
 {(page===6||page===4)&&<div className="tripbar"><button className="green" onClick={()=>go(page===6?4:6)}>{page===6?"Lên kế hoạch":"Chuyến đã lưu"}</button><button onClick={()=>open("diary")}><BookOpen/>Nhật ký riêng</button><button onClick={()=>{clear();O(true);go(1)}}><Heart/>Cung đã lưu ({saved.length})</button></div>}

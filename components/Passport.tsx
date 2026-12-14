@@ -1,3 +1,4 @@
+import world from "../world.json";
 import {bookPages,turnBy} from "./book.mjs";
 import {useState,useEffect,useRef} from "react";
 import trails from "../trails.json";
@@ -60,7 +61,7 @@ export default function Passport({scope,completed}:{scope:string,completed:{id:s
  }}>
  <h3>{draft.id?"Sửa kỷ niệm":"Ghi lại chuyến đi cũ"}</h3>
  <label>Địa điểm<input required readOnly={linked} placeholder="Chọn hoặc tự nhập tên địa điểm" list="summits" maxLength={60} value={draft.name} onChange={e=>edit({...draft,name:e.target.value})}/></label>
- <datalist id="summits">{trails.map(t=><option key={t.id} value={t.name}/>)}</datalist>
+ <datalist id="summits">{trails.map(t=><option key={t.id} value={t.name}/>)}{Array.from(new Set(world.map(x=>x.name))).map(name=><option key={name} value={name}/>)}</datalist>
  <label>Ngày đã đi<input required readOnly={linked} type="date" max={today()} value={draft.date} onChange={e=>edit({...draft,date:e.target.value})}/></label>
  <label>Kỷ niệm<textarea maxLength={500} value={draft.note} onChange={e=>edit({...draft,note:e.target.value})}/></label>
  {(["pic","medal"] as const).map(k=><div key={k}><label>{k==="pic"?"Ảnh kỷ niệm":"Ảnh huy chương"}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={async e=>{
@@ -89,7 +90,7 @@ export default function Passport({scope,completed}:{scope:string,completed:{id:s
  <circle cx="100" cy="75" r="69"/><circle cx="100" cy="75" r="63" strokeDasharray="2 4"/>
  <circle cx="125" cy="49" r="12"/><path d="M14 108 67 49 83 70 101 36 137 88 149 74 186 108Z M51 67l14-4 7 8 5-7 M83 70l12-9 9 7 7-8 15 12 M61 108l22-38 M58 116h84 M80 124h40"/>
  </svg>
- <small>VIỆT NAM · {list.length} CHUYẾN</small>
+ <small>TREK & TALES · {list.length} CHUYẾN</small>
  <span> Mở hộ chiếu → </span>
  </button>
  {opened&&<div ref={book} className="ttBook" tabIndex={0} role="group" aria-label="Hộ chiếu. Vuốt ngang hoặc dùng phím mũi tên để lật trang"
@@ -108,7 +109,7 @@ export default function Passport({scope,completed}:{scope:string,completed:{id:s
   }else flip(turnBy(dx,dy))
  }}>
  {direction!==0&&<i key={page} aria-hidden="true" className={direction>0?"leafNext":"leafPrev"} onAnimationEnd={()=>turn(0)}/>}
- <div><small>VIỆT NAM • TREK TALES</small>
+ <div><small>{peak?"VIỆT NAM":world.find(x=>x.name===v?.name)?.country.toUpperCase()} • TREK TALES</small>
  <div className="ttInk" style={{color:["#2b6358","#a84532","#305783"][i%3]}}><small>★ TREKKING ★</small>
  <svg viewBox="0 0 130 52" width="112" fill="none" stroke="currentColor" strokeWidth="3"><path d="M2 48 38 12 55 29 80 3 128 48Z M24 26l14-3 6 6 6-5M62 22l13-4 5 6 8-7 13 6 M28 48l27-19"/></svg>
  <b>{v?.name||"CHỜ ĐÓNG DẤU"}</b>{peak&&peak.h>0&&<small>{peak.h.toLocaleString("vi-VN")} m</small>}

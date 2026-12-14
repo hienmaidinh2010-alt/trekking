@@ -1,3 +1,4 @@
+import {crewMonths} from "./crewMonths.mjs";
 import {Shared,Attach,attach} from "./Shared";
 import {useEffect,useState,useRef} from "react";
 import type {SupabaseClient,User} from "@supabase/supabase-js";
@@ -29,8 +30,9 @@ export default function Crew({db,user,login,book}:{book:()=>void,db:SupabaseClie
  useEffect(()=>{if(!user)return;refresh();const timer=setInterval(()=>{if(!document.hidden)refresh()},tab===2?7000:20000);return()=>{seq.current++;clearInterval(timer)}},[tab,user?.id]);
  useEffect(()=>{if(log.current)log.current.scrollTop=log.current.scrollHeight},[peer,messages[messages.length-1]?.id,tab]);
  const chats=Array.from(new Set([...messages].reverse().map(m=>m.sender===user?.id?m.recipient:m.sender)));
- const list=people.filter(p=>p.seeking&&p.departure&&p.departure>=today()&&(!filter||p.trail===+filter)&&(!day||p.departure.slice(0,7)===day)).sort((a,b)=>Number(b===me)-Number(a===me)||Number(seen.includes(stamp(a)))-Number(seen.includes(stamp(b)))||a.departure!.localeCompare(b.departure!));
- const months=Array.from(new Set(people.filter(p=>p.seeking&&p.departure&&p.departure>=today()).map(p=>p.departure!.slice(0,7)))).sort();
+ const active=people.filter(p=>p.seeking&&p.departure&&p.departure>=today()&&(!filter||p.trail===+filter))
+ const list=active.filter(p=>!day||p.departure!.slice(0,7)===day).sort((a,b)=>Number(b===me)-Number(a===me)||Number(seen.includes(stamp(a)))-Number(seen.includes(stamp(b)))||a.departure!.localeCompare(b.departure!));
+ const months:string[]=crewMonths(active.map(p=>p.departure!),day)
  const fresh=list.filter(p=>p!==me&&!seen.includes(stamp(p)));
  function mark(){const ids=Array.from(new Set([...seen,...list.map(stamp)]));Seen(ids);try{localStorage.setItem(key,JSON.stringify(ids))}catch{}}
  
@@ -51,7 +53,8 @@ export default function Crew({db,user,login,book}:{book:()=>void,db:SupabaseClie
  <p>Tin chưa xem hiện trước, sau đó xếp theo ngày đi gần nhất. Bạn có thể nhắn tin dù chưa chốt lịch.</p>
 
  <div className="crewFilters"><select aria-label="Chọn cung" value={filter} onChange={e=>F(e.target.value)}><option value="">Tất cả cung đường</option>{trails.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select>
- <select aria-label="Tháng đi" value={day} onChange={e=>D(e.target.value)}><option value="">Tất cả thời gian</option>{months.map(m=><option key={m} value={m}>Tháng {date(m)}</option>)}</select><button className="green" onClick={()=>{switchTo(1);setPublish(true)}}>{me?.seeking?"Sửa tin của tôi":"+ Đăng tin tìm đội"}</button></div>
+ <select aria-label="Tháng đi" value={day} onChange={e=>D(e.target.value)}><option value="">Tất cả thời gian</option>{months.map(m=><option key={m} value={m}>Tháng {date(m)}{day===m&&!list.length?" · Chưa có lời rủ":""}</option>)}</select>
+ {(day||filter)&&<button type="button" onClick={()=>{F("");D("")}}>Xóa bộ lọc</button>}<button className="green" onClick={()=>{switchTo(1);setPublish(true)}}>{me?.seeking?"Sửa tin của tôi":"+ Đăng tin tìm đội"}</button></div>
  {!list.length&&<p>Chưa có ai tìm đội theo lựa chọn này. Bạn có thể đăng lịch của mình trước.</p>}
  <div className="crewFeed">{list.map(p=><div className="crewBox" key={p.id}><div className="noticeTT">{avatar(p)}<b>{p===me?"Tin của bạn · Đang hiển thị":p.nickname+" đang tìm bạn"}</b>{p!==me&&!seen.includes(stamp(p))&&<em>Mới</em>}</div><h3>{trails[p.trail!-1]?.name} · {date(p.departure!)}</h3><p>{p.pace}<Shared body={p.bio||""}/></p>{p===me?<button className="green" onClick={()=>switchTo(1)}>Sửa hoặc ẩn tin</button>:<><button className="green" onClick={()=>chat(p.id)}>Nhắn tin</button><button onClick={()=>{chat(p.id);S("Chào bạn, mình muốn tham gia chuyến "+trails[p.trail!-1].name+" ngày "+date(p.departure!)+". Nhóm còn chỗ không?")}}>Soạn lời xin tham gia →</button></>}</div>)}</div></>}
  {ready&&tab===1&&<form className="crewBox" key={me?.id||"new"} onSubmit={async e=>{

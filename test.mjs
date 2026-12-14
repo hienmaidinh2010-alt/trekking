@@ -316,3 +316,14 @@ for (const t of internationalTrips){
  assert.equal(lookup().country,"")
  assert.equal(lookup("Everest").country,"")
 }
+
+{
+ const {crewMonths}=await import("./components/crewMonths.mjs")
+ const days=choices("Tối thứ Sáu trong mùa","2026-12-14")
+ const selected=days[0].slice(0,7)
+ const remaining=days.filter(d=>!d.startsWith(selected))
+ assert.deepEqual(crewMonths(remaining,selected),crewMonths(days,""))
+ assert.deepEqual(crewMonths([],selected),[selected])
+ assert.deepEqual(crewMonths([],""),[])
+ assert.ok(!crewMonths(remaining,"").includes(selected))
+}

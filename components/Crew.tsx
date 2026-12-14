@@ -1,3 +1,4 @@
+import {crewFields} from "./crewFields.mjs";
 import {crewMonths} from "./crewMonths.mjs";
 import {Shared,Attach,attach} from "./Shared";
 import {useEffect,useState,useRef} from "react";
@@ -19,6 +20,7 @@ export default function Crew({db,user,login,book}:{book:()=>void,db:SupabaseClie
  useEffect(()=>{if(note)banner.current?.scrollIntoView({block:"center"})},[note,tab]);
  const log=useRef<HTMLDivElement>(null),seq=useRef(0);
  const me=people.find(p=>p.id===user?.id),other=people.find(p=>p.id===peer);
+ const fields=crewFields(me?.bio);
  async function refresh(){
   if(!db||!user)return;
   const n=++seq.current;
@@ -76,9 +78,9 @@ export default function Crew({db,user,login,book}:{book:()=>void,db:SupabaseClie
  }catch{N("Chưa xác nhận được kết quả lưu. Hãy kiểm tra kết nối và thử lại.")}finally{B(false)}
  }}>
  <label>Tên hiển thị<input name="nick" maxLength={40} required defaultValue={me?.nickname}/></label>
- <label>Giới thiệu<textarea name="bio" placeholder="Ví dụ, xuất phát Hà Nội, đã có 2 người, tìm thêm 3 bạn, đi tour, dự kiến 2 triệu/người…" maxLength={240} defaultValue={me?.bio?.split("\n")[0]}/></label>
- <label>Lời nhắn tìm đội<textarea name="invite" maxLength={240} defaultValue={me?.bio?.split("\n").slice(1).join("\n")} placeholder="Nhóm còn mấy chỗ, hẹn ở đâu…"/></label>
- <label>Link ảnh hoặc tài liệu chia sẻ<input type="url" name="resource" placeholder="https://…"/></label><p>Tổng tối đa 240 ký tự. Người xem hồ sơ có thể đọc nội dung này. Gửi ảnh riêng trong Tin nhắn.</p>
+ <label>Giới thiệu<textarea name="bio" placeholder="Ví dụ, xuất phát Hà Nội, đã có 2 người, tìm thêm 3 bạn, đi tour, dự kiến 2 triệu/người…" maxLength={240} defaultValue={fields.bio}/></label>
+ <label>Lời nhắn tìm đội<textarea name="invite" maxLength={240} defaultValue={fields.invite} placeholder="Nhóm còn mấy chỗ, hẹn ở đâu…"/></label>
+ <label>Link ảnh hoặc tài liệu chia sẻ<input type="url" name="resource" defaultValue={fields.resource} placeholder="https://…"/></label><p>Tổng tối đa 240 ký tự. Người xem hồ sơ có thể đọc nội dung này. Gửi ảnh riêng trong Tin nhắn.</p>
  <label>Nhịp đi<select name="pace" defaultValue={me?.pace}>{paces.map(s=><option key={s}>{s}</option>)}</select></label>
  <label>Cung muốn đi<select name="trail" defaultValue={me?.trail||filter}><option value="">Chưa chọn</option>{trails.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
  <label>Ngày dự kiến<input type="date" name="date" defaultValue={me?.departure||""}/></label>

@@ -384,3 +384,12 @@ assert.deepEqual(searchIds("leo"),[]);
   for(const date of ["","2027-01-01"]) assert.ok(shareTrip({...p,quote},null,date).split("\n")[0].includes(code));
  }
 }
+
+{
+ const {crewFields}=await import("./components/crewFields.mjs");
+ const {peak_name,tour_url}=offersForSearch[0];
+ assert.deepEqual(crewFields(tour_url),{bio:"",invite:"",resource:tour_url});
+ assert.deepEqual(crewFields(peak_name+"\n"+tour_url),{bio:peak_name,invite:"",resource:tour_url});
+ assert.equal(crewFields(peak_name+" "+tour_url).bio,peak_name+" "+tour_url);
+ assert.equal(crewFields(undefined).resource,"");
+}

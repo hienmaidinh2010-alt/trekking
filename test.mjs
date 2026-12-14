@@ -270,3 +270,11 @@ for (const t of internationalTrips){
  assert.ok(matchWorld(t.country,destination,t));
  assert.ok(!matchWorld("Việt Nam",destination,t));
 }
+
+{
+ const {matchesQuery,routeOffers}=await import("./components/search.mjs")
+ const filtered=internationalTrips.filter(t=>matchesQuery("EBC 15 ngày",{id:0,name:t.name,region:t.country,area:t.region},{...t,tags:t.alias}))
+ const offers=routeOffers(filtered,"Everest Base Camp Trek")
+ assert.equal(offers.length,2)
+ assert.ok(offers.every(t=>t.days===15))
+}

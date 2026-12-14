@@ -43,7 +43,7 @@ const db = process.env.NEXT_PUBLIC_SUPABASE_URL
     )
   : null;
 import {tourChoices} from "../components/selection.mjs";
-import {matchesQuery} from "../components/search.mjs";
+import {matchesQuery,routeOffers} from "../components/search.mjs";
 const regions = Array.from(new Set(trails.map(t=>t.region)));
 type Entry = {
   id: string;
@@ -546,7 +546,7 @@ export default function Home() {
             const height=a?a.h:t!.alt
             const show=()=>{if(a)visit(a.id);else{chooseAbroad(t!.name);open("international")}}
             const price=t?t.priceVnd:p?.quote.price
-            const count=a?offers.length:tripsAbroad.filter(x=>x.name===t!.name).length
+            const count=a?offers.length:routeOffers(foreign,t!.name).length
             return <article key={a?a.id:t!.name}>
               <button className="block w-full text-left" onClick={show}>
                 {a?<Photo trail={a}/>:<TourPhoto name={t!.name}/>}
@@ -588,7 +588,7 @@ export default function Home() {
         >
           <X />
         </button>
-        {panel==="international"&&<><TourPhoto key={abroad} name={abroad}/><World name={abroad} rates={rates} stamp={stamp}/></>}
+        {panel==="international"&&<><TourPhoto key={abroad} name={abroad}/><World offers={routeOffers(foreign,abroad)} name={abroad} rates={rates} stamp={stamp}/></>}
         {["feed","passport","plan"].includes(panel) && <Trips draft={draft} back={({id,day},estimate)=>{const p=packs.find(k=>k.id===id);if(!p)return;I(p.destination_id-1);open("detail");setDraft(estimate);chooseDay(day);setPack(id);setReviewId(id);switchTab(1)}} guests={guests} chosenDay={chosenDay} key={panel+(user?.id||"guest")} scope={user?.id||"guest"} mode={panel} initial={initial} packs={packs} posts={rows} visit={id=>{I(id-1);open("detail")}}/>}
         {panel === "auth" && (
           <>

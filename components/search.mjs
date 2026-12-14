@@ -34,3 +34,7 @@ export function matchesQuery(query,trail,offer=null){
  if(!terms.length)return !!offer;
  return terms.every(w=>words.some(part=>part.split(" ").some(token=>token.startsWith(w))||part.replaceAll(" ","").startsWith(w)));
 }
+
+export function routeOffers(filtered,name){
+ return filtered.filter(t=>t.name===name)
+}

@@ -20,12 +20,12 @@ export function useRates(){
  },[])
  return {rates,stamp}
 }
-export default function World({name,rates,stamp}:{name:string,rates:Record<string,number>,stamp:string}){
+export default function World({offers,name,rates,stamp}:{offers:typeof trips,name:string,rates:Record<string,number>,stamp:string}){
  const [people,P]=useState("1"),[reserve,R]=useState("10")
  const [extra,E]=useState(extras.map(()=>""))
  const n=positive(people)||1
- const rows=trips.map(t=>({...t,...cost(t,rates[t.currency],n,extra.map(positive),positive(reserve))}))
- .filter(t=>t.name===name)
+ const rows=offers.map(t=>({...t,...cost(t,rates[t.currency],n,extra.map(positive),positive(reserve))}))
+
  .sort((a,b)=>Number(n<a.min||n>a.max)-Number(n<b.min||n>b.max)||a.total-b.total)
  return <div className="worldTT">
  <h2>{name.replace(/ Trek$/,"")}</h2>

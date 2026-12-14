@@ -244,3 +244,11 @@ import {kitStatus,starterKit,shortlist} from "./components/budget.mjs";
  assert.equal(shortlist([easy],"Hà Nội",2,4000000,6,"Săn mây").length,0);
  assert.equal(shortlist([easy],"Hà Nội",2,3500000,8,"Săn mây").length,0);
 }
+
+import {timeLines,approach,walkingHours} from "./components/metrics.mjs";
+assert.deepEqual(timeLines("Khoảng 01:00 tới Hà Nội."),[["Khoảng 01:00","tới Hà Nội."]]);
+assert.deepEqual(timeLines("08:00–08:30 đón ở Huế. Khoảng 17:30 về Huế."),[["08:00–08:30","đón ở Huế."],["Khoảng 17:30","về Huế."]]);
+assert.equal(timeLines("Về Hà Nội khoảng 23:30.").length,1);
+assert.notEqual(approach(4),approach(7));
+assert.equal(walkingHours({id:26}),"Chưa công bố");
+assert.equal(JSON.parse(read("catalog.json","utf8")).packages.find(p=>p.id===26).difficulty,"Trung bình");

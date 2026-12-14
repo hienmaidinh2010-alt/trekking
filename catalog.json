@@ -636,15 +636,15 @@
       "price_vnd": 3300000,
       "price_basis": "Trọn gói",
       "km": 17,
-      "notes": null,
+      "notes": "Gồm xe, hướng dẫn viên, 6 bữa, nước, lán nghỉ, hỗ trợ mang đồ và bảo hiểm. Chưa gồm chi cá nhân và VAT.",
       "list_vnd": null,
       "promo": null,
       "tour_url": "https://mamtravel.vn/tour/trekking-ta-chi-nhu/",
       "link_checked": "Đã mở",
-      "difficulty": null,
+      "difficulty": "Trung bình",
       "tags": null,
       "tour_area": null,
-      "schedule": "Tối thứ 6 hằng tuần"
+      "schedule": "Tối thứ Sáu hằng tuần"
     },
     {
       "id": 27,

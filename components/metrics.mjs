@@ -10,3 +10,16 @@ export function metricText(p,key,unit){
  const prefix=p[key]!=null?"":key==="gain"&&[19,20].includes(p.id)?"≥ ":"≈ ";
  return prefix+val.toLocaleString("vi-VN")+unit;
 }
+
+export function approach(id){
+ return ({4:"Trạm Tấu · Mỏ Chì",7:"Ngọc Chiến · Nậm Nghiệp",26:"Trạm Tấu"})[id]||"";
+}
+export function walkingHours(p){
+ return p.id===26?"Chưa công bố":metricText(p,"hours"," giờ");
+}
+export function timeLines(step){
+ return step.split(/(?<=[.,;])\s+(?=(?:[Kk]hoảng )?\d{2}:\d{2})/).map(line=>{
+  const m=line.match(/^((?:[Kk]hoảng )?\d\d:\d\d(?:[–-]\d\d:\d\d)?)\s+(.+)$/);
+  return m?[m[1],m[2]]:["",line];
+ });
+}

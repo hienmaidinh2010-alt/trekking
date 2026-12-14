@@ -73,7 +73,7 @@ export const gearNames=["","Gậy trekking","Giày trekking","Balo","Áo gió","
 export function kitStatus(d,name){
  const i=gearNames.indexOf(name);
  const planned=i>0?(d.qty?.[i+"r"]||0)+(d.qty?.[i+"b"]||0):0;
- const included=(d.pack===34&&i===1)||([23,34].includes(d.pack)&&name==="Nước uống");
+ const included=(d.pack===34&&i===1)||([23,26,34].includes(d.pack)&&name==="Nước uống");
  const own=d.items.includes(name);
  return {planned,included,own,covered:own||included||(planned>=d.people&&d.people>0)};
 }

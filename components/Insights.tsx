@@ -1,3 +1,4 @@
+import {approach,walkingHours} from "./metrics.mjs";
 import {metricText} from "./metrics.mjs";
 import {EstimateSource} from "./Field";
 import {Itinerary} from "./Itinerary";
@@ -37,11 +38,12 @@ export function Insights({rating,ids,setIds,guests,G,showOffer,list,packs,visit,
  {valid.length>1&&<b>Chênh lệch giá tham khảo {money(delta)} / nhóm</b>}
  </div>
  <p>{selected.length>1&&!same?"Các gói khác cung. ":""}Tạm tính theo giá công bố. Kiểm tra VAT và phụ phí từng gói. Gói không đủ số khách được loại khỏi phép tính.</p>
+ {selected.some(p=>p.destination_id===7)&&<p><b>Tà Chì Nhù có nhiều lối lên.</b> Độ cao đỉnh giống nhau nhưng số km, tổng leo và số đêm tùy tuyến. ≈ là số ước tính. Giờ đến lán tính cả nghỉ dọc đường.</p>}
  <div className="pair multiTT">{selected.map((p,i)=><div key={p.id}>
  {selected.length>2&&<button onClick={()=>setIds(ids.filter(id=>id!==p.id))}>Bỏ gói ×</button>}
  <select aria-label={"Tour "+(i+1)} value={p.id} onChange={e=>change(i,+e.target.value)}>{rows.map(r=><option disabled={selected.includes(r)&&r!==p} value={r.id} key={r.id}>{packageName(r)} · {money(r.quote.price)}</option>)}</select>
  <button className="pairPhoto" onClick={()=>showOffer(p.id)}><Photo trail={peak(p)} key={p.id}/><b>{p.peak_name} <ArrowUpRight/></b></button>
- <dl>{[["Nhà tour",p.operator],["Dịch vụ",rating(p.id)],["Giá mỗi người",(p.price_basis==="Giá từ"?"Từ ":"")+money(p.quote.price)],["Tạm tính cả nhóm",eligible(p)?money(guests*p.quote.price):"Tối thiểu 5 khách"],["Thời gian",p.days?p.days+" ngày"+(p.nights?" "+p.nights+" đêm":""):null],["Điểm đi",p.departure],["Đỉnh",peak(p).h+" m"],["Quãng đường",metricText(p,"km"," km")],["Tổng leo lên",metricText(p,"gain"," m")],["Mỗi ngày",metricText(p,"hours"," giờ")],["Độ khó",p.difficulty],["Lịch",p.schedule],["Điều kiện và dịch vụ",p.notes],["Giá ghi nhận",p.quote.day.split("-").reverse().join("/")]].map(([name,v])=><div key={name}><dt>{name}</dt><dd>{v||"Chưa rõ"}</dd></div>)}</dl>
+ <dl>{[["Nhà tour",p.operator],...(selected.some(x=>x.destination_id===7)?[["Hướng lên",approach(p.id)||"Xem lịch trình"]]:[]),["Điểm dịch vụ",rating(p.id)],["Giá mỗi người",(p.price_basis==="Giá từ"?"Từ ":"")+money(p.quote.price)],["Tạm tính cả nhóm",eligible(p)?money(guests*p.quote.price):"Tối thiểu 5 khách"],["Thời gian",p.days?p.days+" ngày"+(p.nights?" "+p.nights+" đêm":""):null],["Điểm đi",p.departure],["Đỉnh",peak(p).h+" m"],["Quãng đường",metricText(p,"km"," km")],["Tổng leo lên",metricText(p,"gain"," m")],["Đi bộ/ngày",walkingHours(p)],["Độ khó",p.difficulty],["Lịch",p.schedule],["Ghi chú",[4,7].includes(p.id)?"Xem lịch trình theo tuyến":p.notes],["Giá ghi nhận",p.quote.day.split("-").reverse().join("/")]].map(([name,v])=><div key={name}><dt>{name}</dt><dd>{v||"Chưa rõ"}</dd></div>)}</dl>
  <EstimateSource p={p}/><details className="routeFoldTT"><summary>Lịch trình từng ngày</summary><Itinerary p={p}/></details>
  <div className="opinionsTT"><b>{comments(p.id).length} nhận xét về gói này</b>{comments(p.id).slice(0,2).map((x,j)=><p key={j}>{x}</p>)}<button onClick={()=>review(p.id)}>Đọc và viết nhận xét →</button></div>
  <button className="green" disabled={!eligible(p)} onClick={()=>choose(p.id,guests)}>{eligible(p)?"Chọn gói và dự toán":"Chưa đủ 5 khách"}</button></div>)}

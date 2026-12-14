@@ -282,3 +282,15 @@ for (const t of internationalTrips){
  assert.equal(offers.length,2)
  assert.ok(offers.every(t=>t.days===15))
 }
+
+{
+ const {estimateIssue,cost}=await import("./components/worldCost.mjs")
+ for(const n of ["","0","-1","2.5"])assert.ok(estimateIssue(n,"10",[]))
+ assert.ok(estimateIssue("2","-1",[]))
+ assert.ok(estimateIssue("2","10",["-100"]))
+ assert.equal(estimateIssue("2","7.5",["","0"]),"")
+ const t=internationalTrips.find(x=>x.min===2&&x.max===3)
+ const result=cost(t,6105263/t.price,2,[],7.5)
+ assert.equal(result.buffer,915789)
+ assert.equal(result.total,13126315)
+}

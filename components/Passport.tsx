@@ -1,3 +1,4 @@
+import {bookPages,turnBy} from "./book.mjs";
 import {useState,useEffect,useRef} from "react";
 import trails from "../trails.json";
 type Entry={id:string,name:string,date:string,note:string,pic:string,medal:string,extra?:string[]};
@@ -28,11 +29,12 @@ export default function Passport({scope,completed}:{scope:string,completed:{id:s
  const list=[...data,...completed.filter(x=>!data.some(e=>e.id===x.id)).map(x=>({...blank(),...x}))].sort((a,b)=>b.date.localeCompare(a.date));
  const touch=useRef<[number,number]|null>(null);
  const [direction,turn]=useState(0);
- const i=page==="blank"?list.length:Math.max(0,list.findIndex(e=>e.id===page)),v=list[i],peak=trails.find(t=>t.name===v?.name);
+ const pages=bookPages(list);
+ const i=page==="blank"?pages.length:Math.max(0,pages.findIndex((x:{key:string})=>x.key===page)),frame=pages[i],v=frame?list[frame.trip]:undefined,peak=trails.find(t=>t.name===v?.name);
  function flip(delta:number){
   const next=i+delta;
-  if(next<0||next>list.length)return;
-  turn(delta);go(list[next]?.id??"blank");N("");
+  if(!delta||next<0||next>pages.length)return;
+  turn(delta);go(pages[next]?.key??"blank");N("");
  }
  const count=new Set(list.map(x=>x.name.toLowerCase())).size;
  async function update(next:Entry[],id:string,msg:string){
@@ -64,11 +66,22 @@ export default function Passport({scope,completed}:{scope:string,completed:{id:s
  <div className="albumTT">{draft.extra?.map((src,j)=><button type="button" key={j} disabled={busy} onClick={()=>edit({...draft,extra:draft.extra?.filter((_,n)=>j!==n)})}><img src={src} alt={"Ảnh "+(j+1)}/>Gỡ ảnh {j+1}</button>)}</div>
  <button disabled={busy} className="green">{busy?"Đang xử lý…":"Lưu vào hộ chiếu"}</button> <button type="button" disabled={busy} onClick={()=>{edit(null);N("")}}>Hủy</button>
  {data.some(x=>x.id===draft.id)&&<button type="button" disabled={busy} onClick={()=>{if(confirm("Xóa kỷ niệm và ảnh đã lưu trên thiết bị?"))update(data.filter(x=>x.id!==draft.id),"","Đã xóa kỷ niệm.")}}>{linked?"Xóa ảnh và ghi chú":"Xóa chuyến"}</button>}</form>:
- <>{list.length>0&&<div className="pageNav"><button disabled={!i} onClick={()=>flip(-1)}>← Trước</button><small aria-live="polite">{v?"Chuyến "+(i+1)+" / "+list.length:"Trang trống"}</small><button disabled={!v} onClick={()=>flip(1)}>{i===list.length-1?"Trang trống":"Sau"} →</button></div>}
+ <>{list.length>0&&<div className="pageNav"><button disabled={!i} onClick={()=>flip(-1)}>← Trước</button><small aria-live="polite">{v?"Trang "+(i+1)+" / "+pages.length:"Trang trống"}</small><button disabled={!v} onClick={()=>flip(1)}>{i===pages.length-1?"Trang trống":"Sau"} →</button></div>}
  <div className="ttBook" tabIndex={0} role="group" aria-label="Hộ chiếu. Vuốt ngang hoặc dùng phím mũi tên để lật trang"
  onKeyDown={e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();flip(e.key==="ArrowLeft"?-1:1)}}}
- onTouchStart={e=>{touch.current=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null}}
- onTouchEnd={e=>{const start=touch.current;touch.current=null;if(!start)return;const end=e.changedTouches[0],dx=end.clientX-start[0];if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(end.clientY-start[1])*1.5)flip(dx<0?1:-1)}}>
+ onPointerDown={e=>{
+  if(!e.isPrimary||e.button!==0||(e.target as Element).closest("a,button"))return;
+  e.currentTarget.setPointerCapture(e.pointerId);touch.current=[e.clientX,e.clientY]
+ }}
+ onPointerCancel={()=>{touch.current=null}}
+ onPointerUp={e=>{
+  const start=touch.current;if(!start||!e.isPrimary)return;touch.current=null;
+  const dx=e.clientX-start[0],dy=e.clientY-start[1];
+  if(Math.abs(dx)+Math.abs(dy)<8){
+   const rect=e.currentTarget.getBoundingClientRect();
+   flip(e.clientX<rect.left+rect.width/2?-1:1)
+  }else flip(turnBy(dx,dy))
+ }}>
  {direction!==0&&<i key={page} aria-hidden="true" className={direction>0?"leafNext":"leafPrev"} onAnimationEnd={()=>turn(0)}/>}
  <div><small>VIỆT NAM • TREK TALES</small>
  <div className="ttInk" style={{color:["#2b6358","#a84532","#305783"][i%3]}}><small>★ TREKKING ★</small>
@@ -76,13 +89,18 @@ export default function Passport({scope,completed}:{scope:string,completed:{id:s
  <b>{v?.name||"CHỜ ĐÓNG DẤU"}</b>{peak&&peak.h>0&&<small>{peak.h.toLocaleString("vi-VN")} m</small>}
  <span>{v?v.date.split("-").reverse().join("/"):"DD / MM / YYYY"}</span></div>
  <small>HỘ CHIẾU TREKKING</small></div>
- <div><small>KỶ NIỆM • {String(i+1).padStart(2,"0")}</small>
- <div className="ttPrints">{(["pic","medal"] as const).map(k=><figure key={k}>{v?.[k]?<img src={v[k]} alt={k==="pic"?"Kỷ niệm":"Huy chương"}/>:<svg viewBox="0 0 80 70" width="70" stroke="#987345" fill="none" strokeWidth="2"><path d={k==="pic"?"M5 9h70v52H5Z M6 54l20-23 17 16 9-10 22 19 M55 23a6 6 0 1 0 .1 0":"M15 3h15l13 21 M65 3H50L36 24 M40 23a21 21 0 1 0 .1 0 M40 31l4 8 9 1-7 7 1 9-7-5-8 5 2-9-7-7 9-1Z"}/></svg>}<figcaption>{k==="pic"?"Ảnh chuyến đi":"Huy chương"}</figcaption></figure>)}</div>
- <p>{v?.note||(v?"Thêm ảnh và ghi chú cho chuyến đi này.":"Từng đi trek rồi? Thêm địa điểm và ngày đi để nhận dấu đầu tiên.")}</p>
- {!v&&<button disabled={!ready} onClick={()=>edit(blank())}>＋ Ghi chuyến đi</button>}
- {v&&<button disabled={!ready} onClick={()=>{edit(v);N("")}}>Thêm ảnh / Sửa kỷ niệm</button>}</div></div>
- {!!v?.extra?.length&&<div className="albumTT">{v.extra.map((src,j)=><a key={j} href={src} download={"trek-"+j+".jpg"}><img src={src} alt={"Ảnh chuyến đi "+(j+1)}/>Tải ảnh {j+1}</a>)}</div>}
- {list.length>0&&<p>Vuốt ngang hoặc dùng phím ← → để lật trang.</p>}</>}
+ <div className="memoryPage">
+ <small>{frame?.src?(frame.medal?"HUY CHƯƠNG":"KỶ NIỆM")+" · "+(frame.index+1)+" / "+frame.count:v?"NHẬT KÝ":"TRANG MỚI"}</small>
+ {frame?.src&&<figure className="memoryPrint"><img draggable={false} src={frame.src} alt={(frame.medal?"Huy chương":"Kỷ niệm")+" · "+v?.name}/></figure>}
+ {v?.note?<p>{v.note}</p>:!frame?.src&&<p>{v?"Lưu lại khoảnh khắc đáng nhớ của chuyến đi.":"Ghi lại một chuyến đi để nhận dấu mới."}</p>}
+ <div className="memoryTools">
+ {v?<button disabled={!ready} onClick={()=>{edit(v);N("")}}>Sửa kỷ niệm</button>:<button disabled={!ready} onClick={()=>edit(blank())}>＋ Ghi chuyến đi</button>}
+ {frame?.src&&<a href={frame.src} download={"trek-"+(i+1)+".jpg"}>Tải ảnh ↓</a>}
+ </div></div>
+ {i>0&&<button type="button" className="turnEdge prevEdge" aria-label="Lật trang trước" onClick={()=>flip(-1)}>‹</button>}
+ {v&&<button type="button" className="turnEdge nextEdge" aria-label="Lật trang sau" onClick={()=>flip(1)}>›</button>}
+ </div>
+ {list.length>0&&<p>Bấm mép trang, kéo chuột hoặc vuốt ngang để lật từng ảnh.</p>}</>}
  <p>Ảnh và dấu tự ghi chỉ lưu trên trình duyệt này {scope==="guest"?"ở chế độ khách":"theo tài khoản"}. Xóa dữ liệu trình duyệt sẽ mất kỷ niệm. Hãy giữ ảnh gốc.</p>
  </div>
 }

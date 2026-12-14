@@ -220,3 +220,12 @@ for(const pack of JSON.parse(read("catalog.json","utf8")).packages){
   else {assert.ok(m.ref.url.startsWith("https://"));assert.match(metricText({...pack,metrics:m},key,""),/^[≈≥]/)}
  }
 }
+
+import {bookPages,turnBy} from "./components/book.mjs";
+const fivePhotos=bookPages([{id:"one",extra:["1","2","3","4","5"]}]);
+assert.deepEqual(fivePhotos.map(p=>p.src),["1","2","3","4","5"]);
+assert.equal(new Set(fivePhotos.map(p=>p.key)).size,5);
+assert.equal(bookPages([{id:"one"}]).length,1);
+assert.equal(bookPages([]).length,0);
+assert.equal(bookPages([{id:"one",pic:"a",extra:["b"],medal:"c"}])[2].medal,true);
+assert.deepEqual([turnBy(-80,3),turnBy(100,6),turnBy(43,120),turnBy(3,2)],[1,-1,0,0]);

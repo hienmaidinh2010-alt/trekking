@@ -824,3 +824,16 @@ dialog.authTT{width:min(94vw,460px);padding:26px;border:0;max-height:92dvh;box-s
 .pageNav button:disabled{opacity:.45}
 .pageNav small{color:#164637;letter-spacing:0}
 @media(prefers-reduced-motion:reduce){.ttBook>.leafNext,.ttBook>.leafPrev{display:none}}
+
+.ttPass .ttBook{user-select:none;cursor:grab;isolation:isolate}
+.ttPass .ttBook:active{cursor:grabbing}
+.ttPass .ttBook>div{min-width:0;padding-inline:clamp(22px,4vw,48px)}
+.ttBook .memoryPage{gap:15px}
+.ttBook .memoryPrint{width:100%;margin:0;padding:8px;background:white;box-sizing:border-box;box-shadow:0 5px 15px #51381626;transform:rotate(1deg)}
+.ttBook .memoryPrint img{display:block;width:100%;height:clamp(200px,30vw,360px);object-fit:contain;background:#f7f4eb;pointer-events:none}
+.ttBook .memoryTools{display:flex;gap:16px;justify-content:center;align-items:center;flex-wrap:wrap;font-size:14px;color:#184b40}
+.ttBook .memoryTools a{color:inherit;text-decoration:underline}
+.ttPass .ttBook .turnEdge{position:absolute;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:38px;height:54px;padding:0;border:2px solid #fff9e9;border-radius:24px;font:30px/1 sans-serif;text-decoration:none;color:white;background:#17463c;box-shadow:0 3px 10px #162d2330;z-index:4;cursor:pointer}
+.prevEdge{left:-17px}.nextEdge{right:-17px}
+.ttBook .turnEdge:hover{background:#aa592d}
+@media(max-width:640px){.ttPass .ttBook{margin-inline:6px}.ttPass .ttBook .memoryPrint img{height:240px}.ttPass .ttBook>div{padding-block:16px}.ttPass .ttBook .turnEdge{top:54%}}

@@ -187,3 +187,7 @@ for(const chosen of summits){
  assert.equal(pins.find(t=>t.area===chosen.area),chosen);
  assert.deepEqual(pins.map(t=>t.area),[...new Set(ordered.map(t=>t.area))]);
 }
+
+import {authReturn} from "./components/authReturn.mjs";
+assert.equal(authReturn("https://hienmaidinh2010-alt.github.io","/trekking"),"https://hienmaidinh2010-alt.github.io/trekking/");
+assert.equal(authReturn("http://localhost:3000"),"http://localhost:3000/");

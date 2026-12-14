@@ -51,9 +51,9 @@ export function Compare({list,packs,visit}:{list:Trail[],packs:Pack[],visit:(id:
  const [cost,C]=useState(true);
  const rows=list.map(t=>({t,v:cost?packs.find(p=>p.destination_id===t.id)!.quote.price:t.h})).sort((a,b)=>cost?a.v-b.v:b.v-a.v);
  const max=Math.max(...rows.map(r=>r.v));
- return <div className="compareTT"><div className="locationsTT"><button aria-pressed={cost} onClick={()=>C(true)}>Giá thấp nhất</button><button aria-pressed={!cost} onClick={()=>C(false)}>Độ cao đỉnh</button></div>
+ return <div className="compareTT" data-metric={cost?"price":"height"}><div className="locationsTT"><button aria-pressed={cost} onClick={()=>C(true)}>Giá thấp nhất</button><button aria-pressed={!cost} onClick={()=>C(false)}>Độ cao đỉnh</button></div>
  <p>{cost?"Giá tham khảo mỗi người trong các gói phù hợp. Dịch vụ và điểm đón có thể khác nhau.":"Độ cao so với mực nước biển, không phải tổng độ cao phải leo."}</p>
- {rows.map(({t,v})=><button className="barTT" key={t.id} onClick={()=>visit(t.id)}><b>{t.name}</b><div><i style={{width:v/max*100+"%"}}/></div><b>{cost?money(v):v.toLocaleString('vi-VN')+" m"}</b></button>)}</div>
+ {rows.map(({t,v},index)=><button className="barTT rankTrail" key={t.id} onClick={()=>visit(t.id)}><span className="rankPhoto"><Photo trail={t}/><span>{index+1}</span></span><b>{t.name}<small>{cost?t.h.toLocaleString("vi-VN")+" m":money(packs.find(p=>p.destination_id===t.id)!.quote.price)}</small></b><div><i style={{width:v/max*100+"%"}}/></div><b>{cost?money(v):v.toLocaleString('vi-VN')+" m"}</b></button>)}</div>
 }
 export function TourPicker({initialDay,active,S,options,history,go,review}:{initialDay:string,active:number,S:(id:number)=>void,review:(id:number)=>void,options:Pack[],history:typeof prices,go:(id:number,day:string)=>void}){
 

@@ -1,3 +1,4 @@
+import {authReturn} from "./authReturn.mjs";
 import { useState, type FormEvent } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 type Mode = "login" | "register" | "forgot" | "reset";
@@ -63,6 +64,7 @@ export default function Access({
     const password = String(
       new FormData(e.currentTarget).get("password") || "",
     );
+    const redirectTo = authReturn(location.origin, process.env.NEXT_PUBLIC_BASE_PATH);
     const args = { email: email.trim(), password };
     wait(true);
     say("");
@@ -73,9 +75,9 @@ export default function Access({
           ? db.auth.updateUser({ password })
           : forgot
             ? db.auth.resetPasswordForEmail(args.email, {
-                redirectTo: location.origin + location.pathname,
+                redirectTo,
               })
-            : db.auth.signUp(args));
+            : db.auth.signUp({ ...args, options: { emailRedirectTo: redirectTo } }));
       if (error) {
         say(describeError(error));
         return;

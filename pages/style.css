@@ -749,3 +749,20 @@ dialog.authTT{width:min(94vw,460px);padding:26px;border:0;max-height:92dvh;box-s
 .routeDaysTT li strong{font-variant-numeric:tabular-nums;color:#164e42}
 .routeDaysTT small{display:block;color:#445d56;font-size:14px;border-top:1px solid #cfdfd8;padding-top:12px}
 .routeDaysTT small a{text-decoration:underline;color:#155642}
+
+.compareTT .rankTrail{grid-template-columns:84px minmax(150px,1fr) 2fr 120px;align-items:center;padding:12px 8px;gap:16px;color:#163e34}
+.rankPhoto{position:relative}
+.rankPhoto img{display:block;width:100%;height:56px;object-fit:cover;border-radius:12px}
+.rankPhoto span{position:absolute;bottom:-3px;left:-6px;background:#164939;color:white;border:2px solid white;font:600 12px/22px sans-serif;text-align:center;width:26px;border-radius:50%}
+.rankTrail b small{display:block;font-size:12px;font-weight:400;color:#52675f;margin-top:4px}
+.compareTT .rankTrail>div{grid-area:auto;height:8px}
+.rankTrail i{background:linear-gradient(90deg,#1c6654,#67aa86)}
+[data-metric=height] .rankTrail i{background:linear-gradient(90deg,#9c522c,#efa954)}
+.rankTrail:is(:hover,:focus-visible){background:#f1f6ef;border-radius:14px}
+@media(max-width:760px){
+.compareTT .rankTrail{grid-template-columns:56px 1fr auto;gap:6px 10px;padding:12px 4px;font-size:12px}
+.rankPhoto{grid-row:1/3}
+.compareTT .rankTrail>div{grid-area:2/2/3/4;height:6px}
+.rankTrail b:last-child{grid-area:1/3;white-space:nowrap}
+.rankTrail b small{font-size:11px}
+}

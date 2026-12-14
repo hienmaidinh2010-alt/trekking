@@ -399,6 +399,7 @@ export default function Home() {
   return (
     <>
       <Head>
+        <link rel="icon" type="image/svg+xml" href={(process.env.NEXT_PUBLIC_BASE_PATH || "") + "/trek-mark.svg"} />
         <title>{sections[page][1]} · Trek & Tales</title>
         <meta name="viewport" content="width=device-width,initial-scale=1" />
       </Head>

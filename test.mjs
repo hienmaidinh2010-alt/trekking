@@ -393,3 +393,11 @@ assert.deepEqual(searchIds("leo"),[]);
  assert.equal(crewFields(peak_name+" "+tour_url).bio,peak_name+" "+tour_url);
  assert.equal(crewFields(undefined).resource,"");
 }
+
+{
+ const {crewBody,crewFields}=await import("./components/crewFields.mjs");
+ const {peak_name,operator,tour_url}=offersForSearch[0];
+ for(const bio of ["",operator])for(const invite of ["",peak_name,peak_name+"\n"+operator])for(const resource of ["",tour_url]){
+  assert.deepEqual(crewFields(crewBody(bio,invite,resource)),{bio,invite,resource});
+ }
+}

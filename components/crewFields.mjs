@@ -5,3 +5,9 @@ export function crewFields(body){
  const resource=/^https:\/\/\S+$/.test(last)?lines.pop():"";
  return {bio:lines.shift()||"",invite:lines.join("\n"),resource};
 }
+
+// Keep the first line for the introduction even when only an invitation is entered.
+export function crewBody(bio,invite,resource){
+ const text=invite?bio+"\n"+invite:bio;
+ return [text,resource].filter(Boolean).join("\n");
+}

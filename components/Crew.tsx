@@ -1,4 +1,4 @@
-import {crewFields} from "./crewFields.mjs";
+import {crewFields,crewBody} from "./crewFields.mjs";
 import {crewMonths} from "./crewMonths.mjs";
 import {Shared,Attach,attach} from "./Shared";
 import {useEffect,useState,useRef} from "react";
@@ -62,7 +62,7 @@ export default function Crew({db,user,login,book}:{book:()=>void,db:SupabaseClie
  {ready&&tab===1&&<form className="crewBox" key={me?.id||"new"} onSubmit={async e=>{
  e.preventDefault();if(!db||busy)return;
  const f=new FormData(e.currentTarget),val=(k:string)=>String(f.get(k)||"").trim();
- const p={id:user.id,nickname:val("nick"),bio:[val("bio"),val("invite"),val("resource")].filter(Boolean).join("\n"),pace:val("pace"),trail:+val("trail")||null,departure:val("date")||null,seeking:f.has("seek")};
+ const p={id:user.id,nickname:val("nick"),bio:crewBody(val("bio"),val("invite"),val("resource")),pace:val("pace"),trail:+val("trail")||null,departure:val("date")||null,seeking:f.has("seek")};
  if(p.bio.length>240)return N("Giới thiệu, lời nhắn và link tối đa 240 ký tự.");
  if(val("resource")&&!/^https:\/\//.test(val("resource")))return N("Dùng đường dẫn https://");
  if(!p.nickname)return N("Nhập tên hiển thị.");

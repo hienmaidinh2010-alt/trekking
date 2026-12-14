@@ -1,3 +1,4 @@
+import {Beginner} from "../components/Beginner";
 import {metricText} from "../components/metrics.mjs";
 import {Shared,Attach,attach} from "../components/Shared";
 import type {EstimateDraft} from "../components/Trips";
@@ -449,6 +450,7 @@ export default function Home() {
  <button onClick={()=>{setLevel("Dễ");go(1)}}>Lần đầu đi trek <b>Cung 2/5 →</b></button>
  <button onClick={()=>{setDays("1");setBudget("2000000");go(1)}}>Đi về trong ngày <b>Đến 2 triệu →</b></button>
  <button onClick={()=>go(7)}>Đi một mình <b>Tìm bạn đồng hành →</b></button></div>
+ <Beginner packs={packs} origin={origin} setOrigin={setOrigin} origins={origins} pick={p=>{clear();visit(p.destination_id);setPack(p.id);setReviewId(p.id);switchTab(1)}}/>
  <div className="finderTT"><button onClick={()=>go(2)}>Tìm trên bản đồ</button><button onClick={()=>{setTag("Săn mây");go(1)}}>Săn mây</button><button onClick={()=>go(3)}>So sánh giá tour</button></div>
  <div className="storyHead"><small>VIỆT NAM / {new Set(packs.map(p=>p.operator)).size} NHÀ TOUR · {trails.length} CUNG · {packs.length} GÓI TOUR</small><h2>Ba miền, ba điểm đến</h2></div>
  <div className="featureTT">{[1,18,21].map(id=>{const a=trails[id-1];return <button key={id} onClick={()=>visit(id)}><Photo trail={a}/><div><b>{a.name}</b>{a.area} · {a.h} m<ArrowUpRight/></div></button>})}</div>
@@ -612,6 +614,7 @@ export default function Home() {
             <div className="introTT"><div>{selectedPack?.tags||t.area}{score(t.id)}</div>
             <button className="green" onClick={()=>switchTab(1)}>{options.length?"Xem lịch trình từng ngày":"Thông tin tour"} <ArrowRight/></button></div>
             {selectedPack&&<Specs p={selectedPack}/>}
+            {packs.filter(p=>p.destination_id===t.id).length>options.length&&<button className="reviewCTA" onClick={()=>{const all=packs.filter(p=>p.destination_id===t.id);clear();setCompare(tourChoices(all,activePack));dialog.current?.close();go(3)}}>Bỏ bộ lọc và so sánh {packs.filter(p=>p.destination_id===t.id).length} gói cùng cung →</button>}
             {options.length>1&&<button className="reviewCTA" onClick={()=>compareTrail(t.id)}>So sánh {Math.min(options.length,5)} gói tại {t.name} →</button>}
             <Field id={t.id}/>
             <Outlook id={t.id} key={t.id} cached={async()=>{

@@ -229,3 +229,18 @@ assert.equal(bookPages([{id:"one"}]).length,1);
 assert.equal(bookPages([]).length,0);
 assert.equal(bookPages([{id:"one",pic:"a",extra:["b"],medal:"c"}])[2].medal,true);
 assert.deepEqual([turnBy(-80,3),turnBy(100,6),turnBy(43,120),turnBy(3,2)],[1,-1,0,0]);
+
+import {kitStatus,starterKit,shortlist} from "./components/budget.mjs";
+{
+ const trip={people:2,items:[],pack:5,qty:{"1r":2,"2r":2},price:3200000,span:2,extra:0,porter:0,gear:0,reserve:10};
+ assert.equal(totalCost(trip),7920000);
+ assert.ok(kitStatus(trip,"Giày trekking").covered);
+ assert.ok(!kitStatus({...trip,people:3},"Giày trekking").covered);
+ assert.deepEqual(starterKit(trip),{...trip.qty,"3r":2});
+ assert.deepEqual(starterKit({...trip,pack:34,qty:{},items:["Giày trekking"]}),{"3r":2});
+ assert.deepEqual(starterKit({...trip,qty:starterKit(trip)}),starterKit(trip));
+ const easy={difficulty:"Dễ",days:2,departure:"Hà Nội",tags:"Săn mây",metrics:{hours:7.5,gain:965},quote:{price:3200000},destination_id:13};
+ assert.equal(shortlist([easy],"Hà Nội",2,4000000,8,"Săn mây").length,1);
+ assert.equal(shortlist([easy],"Hà Nội",2,4000000,6,"Săn mây").length,0);
+ assert.equal(shortlist([easy],"Hà Nội",2,3500000,8,"Săn mây").length,0);
+}

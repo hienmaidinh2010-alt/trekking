@@ -872,3 +872,21 @@ dialog.authTT{width:min(94vw,460px);padding:26px;border:0;max-height:92dvh;box-s
 .passportStage .pageNav button{font-size:11px;padding:7px}
 }
 @media(prefers-reduced-motion:reduce){.passportDesk .passportCover{transition:none}.ttPass .passportDesk .ttBook{animation:none}}
+
+.beginTT{background:#f1f6ef;color:#174639;border:1px solid #ccded5;border-radius:18px;margin:16px auto;padding:18px;max-width:1100px}
+.beginTT summary,.packageInfo summary{cursor:pointer;font-weight:700}
+.quizGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:10px;margin:15px 0}
+.quizGrid label{font-size:13px;font-weight:600}
+.quizGrid select{display:block;background:white;color:#173d35;border:1px solid #cdded5;padding:10px;border-radius:12px;margin-top:6px;width:100%}
+.beginTT button{display:block;width:100%;margin-top:10px;text-align:left;padding:14px;background:white;color:#174639;border-radius:12px;line-height:1.65}
+.beginTT button b{display:block}
+.beginTT p,.packageInfo{font-size:14px;line-height:1.6}
+.packageInfo{margin:12px 0;padding:12px;background:#fff;border-radius:10px}
+.packageInfo a{text-decoration:underline}
+.routeDaysTT .timeSteps>div{display:flex;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px solid #e0e9e5}
+.routeDaysTT .timeSteps strong{flex:none}
+.tt .liveCost{position:sticky;top:0;z-index:3;background:#134a3b;color:white;border-radius:15px;display:flex;gap:4px 14px;flex-wrap:wrap;justify-content:space-between;padding:12px;margin:12px 0;font-size:15px}
+.tt .liveCost small{color:#e5f6ea;letter-spacing:0;display:block;width:100%;font-weight:400}
+.tt .costBox textarea{width:100%;font-size:14px;color:#153f36;background:white}
+.tt .costBox .tick{white-space:normal}
+@media(max-width:560px){.routeDaysTT .timeSteps>div{display:grid;gap:2px}.tt .liveCost{font-size:13px}.beginTT{padding:12px}}

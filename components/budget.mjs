@@ -68,3 +68,26 @@ export function meanFare(pack,packs,current){
  const values=packs.filter(p=>p.destination_id===pack.destination_id&&p.days===pack.days&&p.id!==pack.id).map(p=>current.get(p.tour_url)?.price).filter(n=>n>0&&Number.isFinite(n));
  return values.length?Math.round(values.reduce((x,y)=>x+y,0)/values.length):0;
 }
+
+export const gearNames=["","Gậy trekking","Giày trekking","Balo","Áo gió","Túi ngủ"];
+export function kitStatus(d,name){
+ const i=gearNames.indexOf(name);
+ const planned=i>0?(d.qty?.[i+"r"]||0)+(d.qty?.[i+"b"]||0):0;
+ const included=(d.pack===34&&i===1)||([23,34].includes(d.pack)&&name==="Nước uống");
+ const own=d.items.includes(name);
+ return {planned,included,own,covered:own||included||(planned>=d.people&&d.people>0)};
+}
+export function starterKit(d){
+ const qty={...d.qty};
+ for(const i of [1,2,3]){
+  const s=kitStatus(d,gearNames[i]);
+  if(!s.covered&&d.people>s.planned)qty[i+"r"]=(qty[i+"r"]||0)+d.people-s.planned;
+ }
+ return qty;
+}
+export function shortlist(packs,origin,days,budget,hours,tag){
+ const used=new Set();
+ return packs.filter(p=>p.difficulty==="Dễ"&&(!origin||p.departure?.includes(origin))&&(!days||p.days===+days)&&(!budget||Math.round(p.quote.price*1.1)<=+budget)&&p.metrics.hours<=+hours&&(!tag||p.tags?.includes(tag)))
+ .sort((a,b)=>a.metrics.hours-b.metrics.hours||a.metrics.gain-b.metrics.gain||a.quote.price-b.quote.price)
+ .filter(p=>!used.has(p.destination_id)&&used.add(p.destination_id)).slice(0,3);
+}

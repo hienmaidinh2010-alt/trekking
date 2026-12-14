@@ -327,3 +327,15 @@ for (const t of internationalTrips){
  assert.deepEqual(crewMonths([],""),[])
  assert.ok(!crewMonths(remaining,"").includes(selected))
 }
+
+{
+ const {overseasAreas,overseasMatch}=await import("./components/search.mjs")
+ const areas=overseasAreas(internationalTrips,"Nepal")
+ assert.ok(areas.includes("Kathmandu")&&!areas.includes("Kashmir"))
+ for(const t of internationalTrips){
+  assert.equal(overseasMatch(t,"Nepal","",true),t.country==="Nepal")
+  assert.equal(overseasMatch(t,"Nepal","Kathmandu",true),t.country==="Nepal"&&t.region==="Kathmandu")
+  assert.equal(overseasMatch(t,"","",true),false)
+  assert.equal(overseasMatch(t,"","",false),true)
+ }
+}

@@ -43,7 +43,7 @@ const db = process.env.NEXT_PUBLIC_SUPABASE_URL
     )
   : null;
 import {tourChoices} from "../components/selection.mjs";
-import {matchesQuery,routeOffers} from "../components/search.mjs";
+import {matchesQuery,routeOffers,overseasAreas,overseasMatch} from "../components/search.mjs";
 const regions = Array.from(new Set(trails.map(t=>t.region)));
 type Entry = {
   id: string;
@@ -152,7 +152,7 @@ export default function Home() {
     dialog.current?.scrollTo(0, 0);
   }
 
-  function clear() {setCountry("");
+  function clear() {setCountry("");setDistrict("");
     setOrigin("");setCompare([]);setGuests(1);setDays("");setBudget("");setLevel("");setTag("");
     Q("");
     A(""); setRegion("");
@@ -233,8 +233,11 @@ export default function Home() {
   }
   const [country,setCountry]=useState(""),[abroad,chooseAbroad]=useState("")
   const {rates,stamp}=useRates()
-  const foreign=page!==1||only||region||area||tag||origin?[]:tripsAbroad.map(t=>({...t,priceVnd:Math.round(t.price*rates[t.currency]*(1+t.tax/100))}))
-   .filter(t=>(!country||country===t.country)&&(!days||+days===t.days)&&(!budget||t.priceVnd<=+budget)
+  const [district,setDistrict]=useState("")
+  const overseas=page===1&&!!country&&country!=="Việt Nam"
+  const districts:string[]=overseasAreas(tripsAbroad,country)
+  const foreign=page!==1?[]:tripsAbroad.map(t=>({...t,priceVnd:Math.round(t.price*rates[t.currency]*(1+t.tax/100))}))
+   .filter(t=>overseasMatch(t,country,district,Boolean(only||region||area||tag||origin))&&(!days||+days===t.days)&&(!budget||t.priceVnd<=+budget)
    &&(!high||!!t.alt&&((high==="up")===(t.alt>=3000)))
    &&(!level||(level==="unknown"?!t.grade:gradeVN(t.grade)===level||level==="Khó"&&t.grade==="Moderate to Difficult"||level==="Trung bình"&&t.grade==="Easy to Moderate"))
    &&matchesQuery(q,{name:t.name,region:t.country,area:t.region,id:0},{...t,tags:t.alias+" quốc tế "+(t.country==="Ấn Độ"?"India":"")}))
@@ -483,10 +486,11 @@ export default function Home() {
 <div className="filterTT">
 <div className="flex flex-wrap items-center justify-between gap-4">
 <input aria-label="Tìm cung, tuyến đường hoặc nhà tour" placeholder="Tên cung, quốc gia, nhà tour…" value={q} onChange={e=>Q(e.target.value)}/>
-<button aria-pressed={only} onClick={()=>O(!only)}><Heart fill={only?"currentColor":"none"}/> Yêu thích ({saved.length})</button>
+{!overseas&&<button aria-pressed={only} onClick={()=>O(!only)}><Heart fill={only?"currentColor":"none"}/> Yêu thích ({saved.length})</button>}
           <div className="flex flex-wrap gap-2 items-center">
             <SlidersHorizontal size={17} />
-{page===1&&<select aria-label="Quốc gia" value={country} onChange={e=>{setCountry(e.target.value);A("");setRegion("");setOrigin("");setTag("")}}><option value="">Tất cả quốc gia</option>{["Việt Nam",...Array.from(new Set(tripsAbroad.map(t=>t.country)))].map(x=><option key={x}>{x}</option>)}</select>}
+{page===1&&<select aria-label="Quốc gia" value={country} onChange={e=>{setCountry(e.target.value);setDistrict("");O(false);A("");setRegion("");setOrigin("");setTag("")}}><option value="">Tất cả quốc gia</option>{["Việt Nam",...Array.from(new Set(tripsAbroad.map(t=>t.country)))].map(x=><option key={x}>{x}</option>)}</select>}
+{overseas?(districts.length>0&&<select aria-label="Khu vực" value={district} onChange={e=>setDistrict(e.target.value)}><option value="">Tất cả khu vực</option>{districts.map(x=><option key={x}>{x}</option>)}</select>):<>
 <select aria-label="Vùng" value={region} onChange={e=>{setRegion(e.target.value);A("")}}><option value="">Vùng tại Việt Nam</option>{regions.map(r=><option key={r}>{r}</option>)}</select>
             <select
               aria-label="Khu vực"
@@ -497,7 +501,7 @@ export default function Home() {
               {Array.from(new Set(trails.filter(t=>!region||t.region===region).map(t=>t.area))).map((a) => (
                 <option key={a}>{a}</option>
               ))}
-            </select>
+            </select></>}
             <select
               aria-label="Độ cao"
               value={high}
@@ -510,10 +514,10 @@ export default function Home() {
           </div>
         </div>
         <div className="tripfilters">
-          {originPicker}<select aria-label="Thời lượng" value={days} onChange={e=>setDays(e.target.value)}><option value="">Số ngày</option>{Array.from({length:page===1?20:4},(_,i)=>i+1).map(d=><option key={d} value={d}>{d} ngày</option>)}</select>
+          {!overseas&&originPicker}<select aria-label="Thời lượng" value={days} onChange={e=>setDays(e.target.value)}><option value="">Số ngày</option>{Array.from({length:page===1?20:4},(_,i)=>i+1).map(d=><option key={d} value={d}>{d} ngày</option>)}</select>
           <select aria-label="Ngân sách" value={budget} onChange={e=>setBudget(e.target.value)}><option value="">Giá mỗi người</option>{[2,3,4,5,10,15,20,30,50].map(n=><option key={n} value={n*1000000}>Đến {n} triệu</option>)}</select>
           <select aria-label="Độ khó" value={level} onChange={e=>setLevel(e.target.value)}><option value="">Độ khó</option>{levels.map(l=><option key={l}>{l}</option>)}<option value="unknown">Chưa xếp loại</option></select>
-          <select aria-label="Trải nghiệm" value={tag} onChange={e=>setTag(e.target.value)}><option value="">Trải nghiệm</option>{["Săn mây","Ngắm hoa","Khám phá","Thử thách","Chinh phục","Mạo hiểm","Thong dong","Chữa lành"].map(x=><option key={x}>{x}</option>)}</select>
+          {!overseas&&<select aria-label="Trải nghiệm" value={tag} onChange={e=>setTag(e.target.value)}><option value="">Trải nghiệm</option>{["Săn mây","Ngắm hoa","Khám phá","Thử thách","Chinh phục","Mạo hiểm","Thong dong","Chữa lành"].map(x=><option key={x}>{x}</option>)}</select>}
           <button onClick={clear}>Xóa bộ lọc</button>
         </div>
 </div>
@@ -524,16 +528,17 @@ export default function Home() {
           <p role="status">
             {page===3||origin||days||budget||level||tag?"Chưa tìm thấy gói khớp tất cả điều kiện.":"Chưa có điểm đến phù hợp."} </p>
           <div className="finderTT">
+          {overseas&&district&&<button onClick={()=>setDistrict("")}>Bỏ khu vực</button>}
           {q&&<button onClick={()=>Q("")}>Bỏ từ khóa</button>}
-          {only&&<button onClick={()=>O(false)}>Tìm ngoài mục yêu thích</button>}
+          {!overseas&&only&&<button onClick={()=>O(false)}>Tìm ngoài mục yêu thích</button>}
           {level&&<button onClick={()=>setLevel("")}>Bỏ độ khó</button>}
           {days&&<button onClick={()=>setDays("")}>Bỏ số ngày</button>}
           {budget&&<button onClick={()=>setBudget("")}>Bỏ giới hạn giá</button>}
-          {tag&&<button onClick={()=>setTag("")}>Bỏ trải nghiệm</button>}
+          {!overseas&&tag&&<button onClick={()=>setTag("")}>Bỏ trải nghiệm</button>}
           {high&&<button onClick={()=>H("")}>Bỏ độ cao</button>}
-          {origin&&<button onClick={()=>setOrigin("")}>Bỏ điểm đón</button>}
-          {area&&<button onClick={()=>A("")}>Bỏ khu vực</button>}
-          {region&&<button onClick={()=>{A("");setRegion("")}}>Tìm toàn quốc</button>}
+          {!overseas&&origin&&<button onClick={()=>setOrigin("")}>Bỏ điểm đón</button>}
+          {!overseas&&area&&<button onClick={()=>A("")}>Bỏ khu vực</button>}
+          {!overseas&&region&&<button onClick={()=>{A("");setRegion("")}}>Tìm toàn quốc</button>}
           <button onClick={clear}>Xem tất cả</button></div>
           </>
         )}

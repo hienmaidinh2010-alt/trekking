@@ -44,3 +44,11 @@ export function matchesQuery(query,trail,offer=null){
 export function routeOffers(filtered,name){
  return filtered.filter(t=>t.name===name)
 }
+
+export function overseasAreas(offers,country){
+ return [...new Set(offers.filter(t=>t.country===country&&t.region).map(t=>t.region))].sort()
+}
+export function overseasMatch(t,country,district,domesticOnly){
+ if(!country)return !domesticOnly
+ return country===t.country&&(!district||t.region===district)
+}

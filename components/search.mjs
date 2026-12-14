@@ -1,4 +1,4 @@
-const aliases = {1:"Phan Xi Păng Fan Si Pan",2:"Pu Si Lung",3:"Pu Ta Leng",4:"Bạch Mộc Lương Tử Kỳ Quan San",8:"Pơ Ma Lung",14:"Sa Mu U Bò",20:"Langbiang",23:"Thiên Cấm Sơn"};
+const aliases = {1:"Phan Xi Păng|Fan Si Pan",2:"Pu Si Lung",3:"Pu Ta Leng",4:"Bạch Mộc Lương Tử|Kỳ Quan San",8:"Pơ Ma Lung",14:"Sa Mu U Bò",20:"Langbiang",23:"Thiên Cấm Sơn"};
 const clean = s => String(s??"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replaceAll("đ","d").replace(/[^a-z0-9]+/g," ").trim();
 export function matchesQuery(query,trail,offer=null){
  // Separate common social tags and attached durations before applying filters.
@@ -26,9 +26,11 @@ export function matchesQuery(query,trail,offer=null){
  if(search.replaceAll(" ","").includes(compact)){
   parts.push("leo "+summit,"nui "+summit,"dinh "+summit,"leo nui "+summit);
  }
- if(aliases[trail.id]){
+ for(const name of aliases[trail.id]?.split("|")??[]){
+  const normalized=clean(name);
+  if(search.replaceAll(" ","").includes(normalized.replaceAll(" ","")))parts.push("leo nui "+normalized,"dinh "+normalized);
   for(const prefix of ["leo","leo nui","nui","dinh"]){
-   const alias=prefix+" "+clean(aliases[trail.id]);
+   const alias=prefix+" "+normalized;
    if(search.split(" ").some(term=>term.length>prefix.replaceAll(" ","").length&&alias.replaceAll(" ","").startsWith(term)))parts.push(alias);
   }
  }

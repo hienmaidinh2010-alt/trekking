@@ -348,3 +348,9 @@ for (const t of internationalTrips){
     for(const days of ["","1","2","3","4"]) assert.equal(durationForPage(days,page),days);
   }
 }
+
+for(const prefix of ["leo","núi","đỉnh","leo núi"]){
+ assert.deepEqual(searchIds(prefix+" Bạch Mộc Lương Tử"),searchIds("Ky Quan San"));
+ assert.deepEqual(searchIds(prefix+" Phan Xi Păng"),searchIds("Fansipan"));
+}
+assert.deepEqual(searchIds("leo"),[]);

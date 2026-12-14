@@ -86,7 +86,7 @@ assert.equal(choices("Cuối tuần","2026-12-12")[0],"2026-12-13");
 assert(!allows(null,"2027-02-29"));
 assert.equal(choices(null,"2026-12-31")[0],"2027-01-01");
 
-import {compareSelection,tourChoices,packageName} from "./components/selection.mjs";
+import {compareSelection,tourChoices,packageName,comparisonFare} from "./components/selection.mjs";
 const fanOffers=offersForSearch.filter(p=>p.destination_id===1);
 const fanIds=tourChoices(fanOffers,21);
 assert.equal(fanIds[0],21);
@@ -354,3 +354,11 @@ for(const prefix of ["leo","núi","đỉnh","leo núi"]){
  assert.deepEqual(searchIds(prefix+" Phan Xi Păng"),searchIds("Fansipan"));
 }
 assert.deepEqual(searchIds("leo"),[]);
+
+{
+ const fares=JSON.parse(read("prices.json","utf8"));
+ for(const p of offersForSearch.filter(p=>p.destination_id===1)){
+  const quote=fares.find(o=>o.url===p.tour_url);
+  assert.equal(comparisonFare({...p,quote},3,String),(p.price_basis==="Giá từ"?"Từ ":"")+String(quote.price*3));
+ }
+}

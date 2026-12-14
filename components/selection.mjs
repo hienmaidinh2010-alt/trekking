@@ -21,3 +21,7 @@ export function tourChoices(rows,preferred){
 export function packageName(p){
  return Array.from(new Set([p.peak_name,p.operator,...p.quote.tour.split("·")].map(v=>v.trim()).filter(Boolean))).join(" · ");
 }
+
+export function comparisonFare(pack, guests, money){
+ return (pack.price_basis==="Giá từ"?"Từ ":"")+money(pack.quote.price*guests);
+}

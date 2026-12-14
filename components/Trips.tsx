@@ -1,3 +1,4 @@
+import {shareTrip} from "./shareTrip.mjs";
 import {gearNames,kitStatus,starterKit} from "./budget.mjs";
 import refs from "../routeRefs.json";
 import {metrics} from "./metrics.mjs";
@@ -107,7 +108,7 @@ export function Trips({draft:previousEstimate,back,guests=1,mode,packs,posts,vis
      {d.price!==k.quote.price && <button type="button" onClick={()=>edit({...d,price:k.quote.price})}>Dùng giá mới {money(k.quote.price)}</button>}</div>
      <p>{k.id===29?"Chưa gồm VAT, tiền tip và chi riêng. ":""}Dự toán chưa giữ chỗ. Xác nhận giá, dịch vụ và ngày khởi hành khi đặt với nhà tour.</p>
      {d.date&&fits(k.id,d.date)&&!k.average&&d.date>=today()&&d.date<="2099-12-31"&&!issue&&d.price===k.quote.price?<a className="green bookTT" href={k.tour_url} target="_blank" rel="noreferrer">Đặt tại {k.operator} ↗</a>:<p>{k.average?"Liên hệ nhà tour để xác nhận giá trước khi đặt.":"Chọn ngày đi, số khách và giá hiện hành để mở liên kết đặt tour."}</p>}</>}
-     {!issue&&<details className="costBox"><summary>Chia sẻ dự toán với nhóm</summary><textarea aria-label="Nội dung chia sẻ" readOnly onFocus={e=>e.target.select()} value={[k.peak_name+" · "+k.operator+" · "+k.departure,d.date?d.date.split("-").reverse().join("/"):"Chưa chọn ngày",d.people+" người · "+money(amount(d))+" · "+money(Math.round(amount(d)/d.people))+"/người",...["Tour","Đi lại & chi khác","Porter","Đồ khác","Thuê","Mua","Dự phòng"].map((n,i)=>n+" "+money(parts[i])),"Dự tính, chưa xác nhận chỗ. "+k.tour_url].join("\n")} rows={7}/><p>Chạm vào nội dung để chọn và sao chép.</p></details>}
+     {!issue&&<details className="costBox"><summary>Chia sẻ dự toán với nhóm</summary><textarea aria-label="Nội dung chia sẻ" readOnly onFocus={e=>e.target.select()} value={[shareTrip(k,routeFor(k),d.date),d.people+" người · "+money(amount(d))+" · "+money(Math.round(amount(d)/d.people))+"/người",...["Tour","Đi lại & chi khác","Porter","Đồ khác","Thuê","Mua","Dự phòng"].map((n,i)=>n+" "+money(parts[i])),"Dự tính, chưa xác nhận chỗ. "+k.tour_url].join("\n")} rows={7}/><p>Chạm vào nội dung để chọn và sao chép.</p></details>}
      <p>Lưu trên trình duyệt này {scope==="guest"?"ở chế độ khách":"theo tài khoản"}.</p>
      <button className="green" disabled={!loaded||!!issue||!!d.date&&!fits(k.id,d.date)}>Lưu kế hoạch</button><button type="button" onClick={()=>{if(back&&!plans.some(p=>p.id===d.id))back(returnPreview(k.id,d.date,today()),d);else edit(null)}}>{back&&!plans.some(p=>p.id===d.id)?"Quay lại tour này":"Quay lại"}</button><p role="alert">{error}</p></form></div>
  }

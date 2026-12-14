@@ -294,3 +294,12 @@ for (const t of internationalTrips){
  assert.equal(result.buffer,915789)
  assert.equal(result.total,13126315)
 }
+
+{
+ const {shareTrip}=await import("./components/shareTrip.mjs")
+ const share=(id,date)=>shareTrip(offersForSearch.find(p=>p.id===id),routesTT.find(r=>r.id===id),date)
+ assert.match(share(4,"2027-01-01"),/Mỏ Chì.*\n.*01\/01\/2027\n.*04\/01\/2027/)
+ assert.doesNotMatch(share(4,"2027-01-01"),/Ngoài lịch/)
+ assert.match(share(7,"2027-01-02"),/Nậm Nghiệp[\s\S]*Ngoài lịch.*phụ phí/)
+ assert.match(share(7,""),/Chưa chọn ngày/)
+}

@@ -370,3 +370,13 @@ assert.deepEqual(searchIds("leo"),[]);
  assert.equal(fareBasis(offersForSearch.find(p=>p.id===25)),"");
  assert.equal(fareBasis({...fan,average:true}),"Ước tính theo giá trung bình");
 }
+
+{
+ const {shareTrip}=await import("./components/shareTrip.mjs");
+ const prices=JSON.parse(read("prices.json","utf8"));
+ for(const [id,code] of [[17,"FSPVN000"],[21,"FSPVN002"]]){
+  const p=offersForSearch.find(o=>o.id===id);
+  const quote=prices.find(o=>o.url===p.tour_url);
+  for(const date of ["","2027-01-01"]) assert.ok(shareTrip({...p,quote},null,date).split("\n")[0].includes(code));
+ }
+}

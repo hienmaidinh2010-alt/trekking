@@ -766,3 +766,27 @@ dialog.authTT{width:min(94vw,460px);padding:26px;border:0;max-height:92dvh;box-s
 .rankTrail b:last-child{grid-area:1/3;white-space:nowrap}
 .rankTrail b small{font-size:11px}
 }
+
+.oauthTT,.costBox,.legTabs{margin:14px 0}
+.oauthTT{display:grid;gap:8px;text-align:center}
+.oauthTT button,.legTabs button{background:white;color:#174639;border:1px solid #ccdbd2;padding:10px;border-radius:12px;font-weight:600}
+.oauthTT b{color:#1766ce;font-size:18px;margin-right:8px}
+.legTabs{display:flex;gap:6px;flex-wrap:wrap}
+.legTabs button{flex:1 0 82px;font-size:13px}
+.legTabs button[aria-pressed=true]{background:#154c3d;color:white}
+.routeDaysTT .legTabs small,.costLine small{display:block;color:inherit;font-size:12px}
+.routeDaysTT ol{margin:8px 0}
+.routeDaysTT ol li:last-child{background:white;padding:14px;border-radius:12px;font-size:15px}
+.routeDaysTT li:last-child:before{display:none}
+.costBox{padding:14px;border:1px solid #d2e2da;border-radius:16px;background:#f7faf7;color:#163d33}
+.costBox summary{cursor:pointer;font-weight:700}
+.costBox section{padding:12px 0;border-top:1px solid #d2e2da}
+.costLine{display:grid;grid-template-columns:1fr 65px 1fr;align-items:center;gap:6px;font-size:13px;margin-top:6px}
+.costLine a{color:#146650;text-decoration:underline}
+.tt .costLine input{margin:0;min-width:0;padding:8px;width:100%;background:white;color:#133f35}
+.costLine b{text-align:right;overflow-wrap:anywhere}
+.budgetViz>div:nth-child(6) i,.budgetViz>div:first-child i:nth-child(5){background:#248a91}
+.budgetViz>div:nth-child(7) i,.budgetViz>div:first-child i:nth-child(6){background:#98554b}
+.budgetViz>div:nth-child(8) i,.budgetViz>div:first-child i:nth-child(7){background:#dda32d}
+.tt .depart{padding:12px;font-size:14px}
+.tt .depart .dates button{padding:8px 4px;font-size:13px}

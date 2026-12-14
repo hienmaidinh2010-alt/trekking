@@ -191,3 +191,10 @@ for(const chosen of summits){
 import {authReturn} from "./components/authReturn.mjs";
 assert.equal(authReturn("https://hienmaidinh2010-alt.github.io","/trekking"),"https://hienmaidinh2010-alt.github.io/trekking/");
 assert.equal(authReturn("http://localhost:3000"),"http://localhost:3000/");
+
+import {meanFare} from "./components/budget.mjs";
+const kitCase={people:2,price:1000000,extra:0,porter:0,gear:0,span:3,qty:{"1r":2,"2b":1},reserve:10};
+assert.equal(totalCost(kitCase),3628900);
+assert.equal(totalCost({...kitCase,span:1,reserve:0}),3099000);
+assert.ok(budgetError({...kitCase,qty:{"1r":-1}}));
+assert.equal(meanFare({id:1,destination_id:2,days:2},[2,3,4].map(id=>({id,destination_id:2,days:id===4?3:2,tour_url:String(id)})),new Map([["2",{price:100}],["3",{price:200}],["4",{price:500}]])),150);

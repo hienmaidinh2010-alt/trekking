@@ -58,6 +58,21 @@ export default function Access({
   const login = mode === "login",
     reset = mode === "reset",
     forgot = mode === "forgot";
+  async function social(provider:"google"|"facebook"){
+    if(busy)return;
+    wait(true);say("");
+    try{
+      const response=await fetch(process.env.NEXT_PUBLIC_SUPABASE_URL+"/auth/v1/settings",{headers:{apikey:process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!}});
+      if(!response.ok)throw Error();
+      if(!(await response.json()).external?.[provider]){
+        say((provider==="google"?"Google":"Facebook")+" chưa được bật. Bạn có thể dùng địa chỉ Gmail ở ô email bên dưới.");
+        return;
+      }
+      const {error}=await db.auth.signInWithOAuth({provider,options:{redirectTo:authReturn(location.origin,process.env.NEXT_PUBLIC_BASE_PATH)}});
+      if(error)say(describeError(error));
+    }catch{say("Chưa kết nối được. Hãy thử lại hoặc dùng email.")}
+    finally{wait(false)}
+  }
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
@@ -102,6 +117,7 @@ export default function Access({
     <form className="access" onSubmit={submit}>
       <div className="authHero" style={{backgroundImage:"linear-gradient(15deg,#082f28ed,transparent),url("+(process.env.NEXT_PUBLIC_BASE_PATH||"")+"/hero.webp)"}}><small>TREK & TALES</small><h2>{login?"Mừng bạn trở lại":forgot||reset?"Khôi phục tài khoản":"Cùng nhau lên đường"}</h2></div>
       {!forgot&&!reset&&<div className="authSwitch">{(["login","register"] as const).map(k=><button type="button" key={k} disabled={busy} aria-pressed={mode===k} onClick={()=>switchTo(k)}>{titles[k]}</button>)}</div>}
+      {!forgot&&!reset&&<div className="oauthTT">{(["google","facebook"] as const).map(p=><button key={p} disabled={busy} type="button" onClick={()=>social(p)}><b>{p==="google"?"G":"f"}</b> Tiếp tục với {p==="google"?"Google (Gmail)":"Facebook"}</button>)}<small>Hoặc dùng email và mật khẩu</small></div>}
       <h2 className="sr-only">
         {forgot ? "Quên mật khẩu" : reset ? "Đặt lại mật khẩu" : titles[mode]}
       </h2>

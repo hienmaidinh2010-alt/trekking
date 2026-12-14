@@ -1,4 +1,6 @@
-import World from "../components/World";
+import tripsAbroad from "../world.json";
+import photos from "../tourImages.json";
+import World,{useRates,gradeVN} from "../components/World";
 import {Beginner} from "../components/Beginner";
 import {metricText} from "../components/metrics.mjs";
 import {Shared,Attach,attach} from "../components/Shared";
@@ -52,6 +54,13 @@ type Entry = {
   stars: number;
   created: string;
 };
+function TourPhoto({name}:{name:string}){
+ const [failed,setFailed]=useState(false)
+ const url=(photos as Record<string,string>)[name]
+ const fallback=(process.env.NEXT_PUBLIC_BASE_PATH||"")+"/"+(tripsAbroad.findIndex(t=>t.name===name)%6)+".webp"
+ return <div style={{position:"relative"}}><img loading="lazy" alt={url&&!failed?name:"Ảnh minh họa trekking"} referrerPolicy="no-referrer" src={url&&!failed?url:fallback} onError={()=>setFailed(true)}/>
+ <div className="photoSourceTT">{url&&!failed?"Ảnh nhà tour":"Ảnh minh họa"}</div></div>
+}
 export default function Home() {
   const [q, Q] = useState(""),
     [region, setRegion] = useState(""), [area, A] = useState(""),
@@ -110,7 +119,7 @@ export default function Home() {
     const k=packs.find(p=>p.id===id);if(!k)return;
     I(k.destination_id-1);open("detail");setPack(id);switchTab(3);setReviewId(id)
   }
-  const sections=[["home","Trang chủ"],["explore","Khám phá"],["atlas","Atlas"],["compare","So sánh"],["plan","Lên lịch"],["community","Cộng đồng"],["journey","Của tôi"],["crew","Ghép đội"],["world","Quốc tế"]];
+  const sections=[["home","Trang chủ"],["explore","Khám phá"],["atlas","Atlas"],["compare","So sánh"],["plan","Lên lịch"],["community","Cộng đồng"],["journey","Của tôi"],["crew","Ghép đội"]];
 
   function go(n:number){
     if(n===0)clear();
@@ -119,6 +128,7 @@ export default function Home() {
   }
   useEffect(()=>{
     function route(){
+      if(location.hash==="#world")history.replaceState(null,"","#explore");
       const n=sections.findIndex(([s])=>location.hash==="#"+s);
       if(n<0&&location.hash)return;
       dialog.current?.close();setPage(Math.max(0,n));window.scrollTo(0,0)
@@ -142,7 +152,7 @@ export default function Home() {
     dialog.current?.scrollTo(0, 0);
   }
 
-  function clear() {
+  function clear() {setCountry("");
     setOrigin("");setCompare([]);setGuests(1);setDays("");setBudget("");setLevel("");setTag("");
     Q("");
     A(""); setRegion("");
@@ -221,9 +231,18 @@ export default function Home() {
     if (error) alert("Không thể lưu. Vui lòng thử lại.");
     else S(next);
   }
+  const [country,setCountry]=useState(""),[abroad,chooseAbroad]=useState("")
+  const {rates,stamp}=useRates()
+  const foreign=page!==1||only||region||area||tag||origin?[]:tripsAbroad.map(t=>({...t,priceVnd:Math.round(t.price*rates[t.currency]*(1+t.tax/100))}))
+   .filter(t=>(!country||country===t.country)&&(!days||+days===t.days)&&(!budget||t.priceVnd<=+budget)
+   &&(!high||!!t.alt&&((high==="up")===(t.alt>=3000)))
+   &&(!level||(level==="unknown"?!t.grade:gradeVN(t.grade)===level||level==="Khó"&&t.grade==="Moderate to Difficult"||level==="Trung bình"&&t.grade==="Easy to Moderate"))
+   &&matchesQuery(q,{name:t.name,region:t.country,area:t.region,id:0},{...t,tags:t.alias+" quốc tế "+(t.country==="Ấn Độ"?"India":"")}))
+   .sort((a,b)=>a.priceVnd-b.priceVnd)
+  const featured=foreign.filter((t,i)=>foreign.findIndex(x=>x.name===t.name)===i)
   const visible = trails.filter(
     (a) =>
-      (!region || region===a.region) && ((page!==3 && !origin && !days && !budget && !level && !tag) || matched.some(p=>p.destination_id===a.id)) && (!only || saved.includes(a.id)) &&
+      (page!==1||!country||country==="Việt Nam") && (!region || region===a.region) && ((page!==3 && !origin && !days && !budget && !level && !tag) || matched.some(p=>p.destination_id===a.id)) && (!only || saved.includes(a.id)) &&
       (!area || a.area === area) &&
       (!high || (high === "up") === a.h >= 3000) &&
       ((!packs.some(p=>p.destination_id===a.id)&&matchesQuery(q,a))||matched.some(p=>p.destination_id===a.id)),
@@ -411,15 +430,15 @@ export default function Home() {
       </Head>
 <header className="siteTop"><nav aria-label="Điều hướng chính">
 <button className="brand" onClick={()=>go(0)}><MountainSnow/>Trek & Tales</button>
-<div>{[1,8,3,7,5,6].map(n=>{const [slug,name]=sections[n];return <a key={slug} href={"#"+slug} aria-current={page===n?"page":undefined} onClick={e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();go(n)}}}>{n===6?"Chuyến của tôi":name}{n===7&&alerts>0&&page!==7&&<b className="badgeTT">{alerts}</b>}</a>})}</div>
+<div>{[1,3,7,5,6].map(n=>{const [slug,name]=sections[n];return <a key={slug} href={"#"+slug} aria-current={page===n?"page":undefined} onClick={e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();go(n)}}}>{n===6?"Chuyến của tôi":name}{n===7&&alerts>0&&page!==7&&<b className="badgeTT">{alerts}</b>}</a>})}</div>
 <button className="green" onClick={()=>open("auth")}><UserRound/>{user?"Tài khoản":"Đăng nhập"}</button>
 </nav></header>
 {page===0&&<>
       <section>
         <div className="wrap">
-          <div className="worldSwitch"><b>Việt Nam</b><button onClick={()=>go(8)}>Quốc tế ↗</button></div>
+          <small>TREKKING · VIỆT NAM & QUỐC TẾ</small>
           <h1>
-            Đi đâu cuối tuần?
+            Bạn muốn đi đâu?
             <br />
             <em>Tìm cung vừa sức.</em>
           </h1>
@@ -434,7 +453,7 @@ export default function Home() {
             <Search />
             <input
               aria-label="Tìm cung"
-              placeholder="Tên cung, khu vực hoặc nhà tour"
+              placeholder="Tên cung, quốc gia hoặc nhà tour"
               value={q}
               onChange={(e) => Q(e.target.value)}
             />
@@ -460,14 +479,15 @@ export default function Home() {
 {page>=1&&page<=3&&<>
 <div className="storyHead"><small>TREK & TALES / {sections[page][1].toUpperCase()}</small>
 <h2>{["","Bạn muốn đi đâu?","Khám phá Việt Nam trên bản đồ","So sánh hành trình"][page]}</h2>
-<p>{visible.length} cung · {matched.filter(p=>visible.some(v=>v.id===p.destination_id)).length} gói phù hợp</p>{page===3&&<p>Chỉ so sánh các điểm đã có gói tour và giá.</p>}</div>
+<p>{visible.length+featured.length} cung · {matched.filter(p=>visible.some(v=>v.id===p.destination_id)).length+foreign.length} gói phù hợp</p>{page===3&&<p>Chỉ so sánh các điểm đã có gói tour và giá.</p>}</div>
 <div className="filterTT">
 <div className="flex flex-wrap items-center justify-between gap-4">
-<input aria-label="Tìm cung, tuyến đường hoặc nhà tour" placeholder="Tên cung, tuyến đường, nhà tour…" value={q} onChange={e=>Q(e.target.value)}/>
+<input aria-label="Tìm cung, tuyến đường hoặc nhà tour" placeholder="Tên cung, quốc gia, nhà tour…" value={q} onChange={e=>Q(e.target.value)}/>
 <button aria-pressed={only} onClick={()=>O(!only)}><Heart fill={only?"currentColor":"none"}/> Yêu thích ({saved.length})</button>
           <div className="flex flex-wrap gap-2 items-center">
             <SlidersHorizontal size={17} />
-<select aria-label="Vùng" value={region} onChange={e=>{setRegion(e.target.value);A("")}}><option value="">Toàn Việt Nam</option>{regions.map(r=><option key={r}>{r}</option>)}</select>
+{page===1&&<select aria-label="Quốc gia" value={country} onChange={e=>{setCountry(e.target.value);A("");setRegion("");setOrigin("");setTag("")}}><option value="">Tất cả quốc gia</option>{["Việt Nam",...Array.from(new Set(tripsAbroad.map(t=>t.country)))].map(x=><option key={x}>{x}</option>)}</select>}
+<select aria-label="Vùng" value={region} onChange={e=>{setRegion(e.target.value);A("")}}><option value="">Vùng tại Việt Nam</option>{regions.map(r=><option key={r}>{r}</option>)}</select>
             <select
               aria-label="Khu vực"
               value={area}
@@ -490,17 +510,17 @@ export default function Home() {
           </div>
         </div>
         <div className="tripfilters">
-          {originPicker}<select aria-label="Thời lượng" value={days} onChange={e=>setDays(e.target.value)}><option value="">Số ngày</option>{[1,2,3,4].map(d=><option key={d} value={d}>{d} ngày</option>)}</select>
-          <select aria-label="Ngân sách" value={budget} onChange={e=>setBudget(e.target.value)}><option value="">Giá mỗi người</option>{[2,3,4,5].map(n=><option key={n} value={n*1000000}>Đến {n} triệu</option>)}</select>
+          {originPicker}<select aria-label="Thời lượng" value={days} onChange={e=>setDays(e.target.value)}><option value="">Số ngày</option>{Array.from({length:page===1?20:4},(_,i)=>i+1).map(d=><option key={d} value={d}>{d} ngày</option>)}</select>
+          <select aria-label="Ngân sách" value={budget} onChange={e=>setBudget(e.target.value)}><option value="">Giá mỗi người</option>{[2,3,4,5,10,15,20,30,50].map(n=><option key={n} value={n*1000000}>Đến {n} triệu</option>)}</select>
           <select aria-label="Độ khó" value={level} onChange={e=>setLevel(e.target.value)}><option value="">Độ khó</option>{levels.map(l=><option key={l}>{l}</option>)}<option value="unknown">Chưa xếp loại</option></select>
           <select aria-label="Trải nghiệm" value={tag} onChange={e=>setTag(e.target.value)}><option value="">Trải nghiệm</option>{["Săn mây","Ngắm hoa","Khám phá","Thử thách","Chinh phục","Mạo hiểm","Thong dong","Chữa lành"].map(x=><option key={x}>{x}</option>)}</select>
           <button onClick={clear}>Xóa bộ lọc</button>
         </div>
 </div>
-<div className="finderTT">{page!==3&&<><button aria-pressed={page===1} onClick={()=>go(1)}>Danh sách</button><button aria-pressed={page===2} onClick={()=>go(2)}>Bản đồ</button></>}<details><summary>Chọn độ khó thế nào?</summary><p>Quy đổi theo nhà tour · Dễ (2/5), Trung bình (3/5), Khó (4/5 hoặc trung bình đến khó), Rất khó (5/5). Chưa xếp loại nghĩa là thiếu dữ liệu. Xem cả thời gian đi và tổng leo lên trước khi chọn.</p></details></div>
+<div className="finderTT">{page!==3&&<><button aria-pressed={page===1} onClick={()=>go(1)}>Danh sách</button><button aria-pressed={page===2} onClick={()=>go(2)}>Bản đồ Việt Nam</button></>}<details><summary>Chọn độ khó thế nào?</summary><p>Quy đổi theo nhà tour · Dễ (2/5), Trung bình (3/5), Khó (4/5 hoặc trung bình đến khó), Rất khó (5/5). Chưa xếp loại nghĩa là thiếu dữ liệu. Xem cả thời gian đi và tổng leo lên trước khi chọn.</p></details></div>
 {page===2&&visible.length>0&&<><Globe key={region+area} list={visible} packs={matched} visit={visit}/><button className="green moreTT" onClick={()=>go(3)}>So sánh các cung đang lọc <ArrowRight/></button></>}
 {page===3&&visible.length>0&&<Insights rating={serviceStars} ids={compareIds} setIds={setCompare} guests={guests} G={setGuests} showOffer={id=>{const p=packs.find(k=>k.id===id);if(p){visit(p.destination_id);setPack(id);setReviewId(id);switchTab(1)}}} comments={id=>rows.filter(e=>["review","comment"].includes(e.kind)&&e.trail===packs.find(p=>p.id===id)?.destination_id&&e.body.startsWith(label(id))).map(e=>e.body.slice(label(id).length).split("data:image/webp;")[0])} review={review} choose={(id,people)=>{setDraft(undefined);setGuests(people);chooseDay("");setPack(id);const k=packs.find(p=>p.id===id)!;I(k.destination_id-1);plan(id);open("plan")}} list={visible} packs={matched} visit={visit}/>}
-        {!visible.length && (<>
+        {!visible.length && !featured.length && (<>
           <p role="status">
             {page===3||origin||days||budget||level||tag?"Chưa tìm thấy gói khớp tất cả điều kiện.":"Chưa có điểm đến phù hợp."} </p>
           <div className="finderTT">
@@ -518,42 +538,37 @@ export default function Home() {
           </>
         )}
         {page===1&&<div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((a) => (
-            <article key={a.id}>
-              <button
-                className="block w-full text-left"
-                onClick={() => {
-                  I(a.id - 1);
-                  open("detail");
-                }}
-              >
-                <Photo trail={a}/>
+          {[...visible.map((a,i)=>({local:a,foreign:null,order:i*2})),...featured.map((t,i)=>({local:null,foreign:t,order:i*2+1}))].sort((x,y)=>x.order-y.order).map(row=>{
+            const a=row.local,t=row.foreign
+            const offers=a?matched.filter(p=>p.destination_id===a.id).sort((x,y)=>x.quote.price-y.quote.price):[]
+            const p=offers[0]
+            const name=a?a.name:t!.name.replace(/ Trek$/,"")
+            const height=a?a.h:t!.alt
+            const show=()=>{if(a)visit(a.id);else{chooseAbroad(t!.name);open("international")}}
+            const price=t?t.priceVnd:p?.quote.price
+            const count=a?offers.length:tripsAbroad.filter(x=>x.name===t!.name).length
+            return <article key={a?a.id:t!.name}>
+              <button className="block w-full text-left" onClick={show}>
+                {a?<Photo trail={a}/>:<TourPhoto name={t!.name}/>}
                 <div className="p-5">
-                  <h3>
-                    {a.name}
-                    <ArrowUpRight />
-                  </h3>
-                  <span>
-                    <MapPin />
-                    {a.region} · {a.area} ·
-                    <MountainSnow />
-                    {a.h.toLocaleString("vi-VN")} m
-                  </span>
-                  {matched.filter(p=>p.destination_id===a.id).slice(0,1).map(p=><div className="quote" key={p.id}>
-                  <div>{p.operator} · {p.departure||"Hỏi điểm đón"}</div>
-                  <div>{[p.days && p.days+" ngày"+(p.nights?" "+p.nights+" đêm":""),p.difficulty||"Chưa xếp độ khó",metricText(p,"km"," km"),p.tags?.split(" · ")[0]].filter(Boolean).join(" · ")}</div>
-                  <b>Từ {p.quote.price.toLocaleString("vi-VN")} ₫/người</b>
-                  {p.id===30?<div>Áp dụng từ 5 khách · Đã gồm VAT</div>:p.id===29?<div>Chưa gồm VAT</div>:null}</div>)}
-                  {!packs.some(p=>p.destination_id===a.id)&&<div className="quote">Điểm tham khảo · Chưa có giá tour</div>}{score(a.id)}
+                  <h3>{name}<ArrowUpRight/></h3>
+                  <span><MapPin/>{a?"Việt Nam · "+a.area:[t!.country,t!.region].filter(Boolean).join(" · ")}
+                  {height?<><MountainSnow/>{height.toLocaleString("vi-VN")} m</>:null}</span>
+                  {price?<div className="quote">
+                  <div>{t?t.operator:p.operator} · {count} gói</div>
+                  <div>{[t?t.days+" ngày":p.days&&p.days+" ngày"+(p.nights?" "+p.nights+" đêm":""),t?t.km?t.km+" km":"Chưa rõ quãng đường":metricText(p,"km"," km"),t?gradeVN(t.grade):p.difficulty||"Chưa xếp độ khó"].filter(Boolean).join(" · ")}</div>
+                  <b>Từ {price.toLocaleString("vi-VN")} ₫/người</b>
+                  {t?<div>{t.price.toLocaleString("vi-VN")} {t.currency}{t.tax?" + 5% GST":""}{t.min>1?" · Nhóm 2–3 khách":""}</div>:<div>{p.departure||"Hỏi điểm đón"}{p.id===30?" · Từ 5 khách · Đã gồm VAT":p.id===29?" · Chưa gồm VAT":""}</div>}</div>:<div className="quote">Điểm tham khảo · Chưa có giá tour</div>}
+                  {a&&score(a.id)}
                 </div>
               </button>
-              {matched.filter(p=>p.destination_id===a.id).length>1&&<button className="compareLink" onClick={()=>compareTrail(a.id)}>So sánh các gói →</button>}
-              {cardFav(a.id)}
+              {count>1&&<button className="compareLink" onClick={()=>a?compareTrail(a.id):show()}>So sánh các gói →</button>}
+              {a&&cardFav(a.id)}
             </article>
-          ))}
+          })}
         </div>}
 </>}
-{page===8&&<World home={()=>go(0)}/>}
+
 {page===7&&<div className="workspaceTT"><Crew book={()=>go(6)} key={user?.id||"guest"} db={db} user={user} login={()=>open("auth")}/></div>}
 {page>=4&&page<=6&&<div className={"workspaceTT p"+page}>
 {(page===6||page===4)&&<div className="tripbar"><button className="green" onClick={()=>go(page===6?4:6)}>{page===6?"Lên kế hoạch":"Chuyến đã lưu"}</button><button onClick={()=>open("diary")}><BookOpen/>Nhật ký riêng</button><button onClick={()=>{clear();O(true);go(1)}}><Heart/>Cung đã lưu ({saved.length})</button></div>}
@@ -565,7 +580,7 @@ export default function Home() {
           · UpTrail · Viettrekking · Yêu thích khi chưa đăng nhập được lưu trên thiết bị.
         </footer>
       </main>
-      <dialog className={panel==="detail"?"detailTT":panel==="auth"?"authTT":""} ref={dialog} onClose={() => P("")}>
+      <dialog className={panel==="detail"||panel==="international"?"detailTT":panel==="auth"?"authTT":""} ref={dialog} onClose={() => P("")}>
         <button
           aria-label="Đóng"
           className="close"
@@ -573,6 +588,7 @@ export default function Home() {
         >
           <X />
         </button>
+        {panel==="international"&&<><TourPhoto key={abroad} name={abroad}/><World name={abroad} rates={rates} stamp={stamp}/></>}
         {["feed","passport","plan"].includes(panel) && <Trips draft={draft} back={({id,day},estimate)=>{const p=packs.find(k=>k.id===id);if(!p)return;I(p.destination_id-1);open("detail");setDraft(estimate);chooseDay(day);setPack(id);setReviewId(id);switchTab(1)}} guests={guests} chosenDay={chosenDay} key={panel+(user?.id||"guest")} scope={user?.id||"guest"} mode={panel} initial={initial} packs={packs} posts={rows} visit={id=>{I(id-1);open("detail")}}/>}
         {panel === "auth" && (
           <>

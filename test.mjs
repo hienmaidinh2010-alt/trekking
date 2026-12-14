@@ -262,3 +262,11 @@ for(const trip of internationalTrips){
   assert.equal(base,Math.round(trip.price*(100+trip.tax)));
   assert.equal(total,Math.round((base+1500)*2.2));
 }
+
+for (const t of internationalTrips){
+ const {matchesQuery:matchWorld}=await import("./components/search.mjs");
+ const destination={id:0,name:t.name,region:t.country,area:t.region};
+ assert.ok(matchWorld(t.alias||t.name,destination,{...t,tags:t.alias}));
+ assert.ok(matchWorld(t.country,destination,t));
+ assert.ok(!matchWorld("Việt Nam",destination,t));
+}

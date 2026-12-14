@@ -19,7 +19,7 @@ export function matchesQuery(query,trail,offer=null){
  if(!valid)return false;
  if(!search)return !!offer;
  if(!trail)return false;
- const parts=[trail.name,offer?.tour_area||trail.area,trail.region,aliases[trail.id]];
+ const parts=[trail.name,offer?.tour_area||trail.area,trail.region,trail.id>0?"Việt Nam":"",aliases[trail.id]];
  // Keep the place name intact when a hashtag includes a mountain prefix.
  const summit=clean(trail.name).replace(/^(?:nui|dinh) /,"");
  const compact=summit.replaceAll(" ","");

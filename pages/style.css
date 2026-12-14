@@ -906,3 +906,8 @@ dialog.authTT{width:min(94vw,460px);padding:26px;border:0;max-height:92dvh;box-s
 .worldTT .wtotal{font-size:20px;margin-top:auto;border-top:1px solid #dde6df;padding-top:12px}
 .worldTT .wactions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding-top:10px}
 .worldTT a{color:#145742;text-decoration:underline}
+
+.photoSourceTT{position:absolute;bottom:10px;left:12px;background:#102f28de;color:white;border-radius:9px;padding:4px 9px;font-size:12px;line-height:1.5;letter-spacing:normal}
+.detailTT>div:has(>.photoSourceTT) img{width:100%;height:clamp(160px,27vh,320px);object-fit:cover}
+.detailTT .worldTT{padding:22px}
+article .p-5>span{flex-wrap:wrap}

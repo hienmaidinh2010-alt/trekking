@@ -37,6 +37,9 @@ export function matchesQuery(query,trail,offer=null){
  if(offer?.departure==="TP.HCM")parts.push("TP Hồ Chí Minh Sài Gòn","TPHCM");
  if(offer?.departure==="Sa Pa")parts.push("Sapa");
  if(offer)parts.push(offer.operator,offer.quote?.tour,offer.departure,offer.tags,offer.operator==="Fansipan Vietnam"?offer.notes?.split(" · ")[0]:offer.notes?.startsWith("Độ cao")?"":offer.notes,offer.days==null?"":offer.days+" ngày",offer.nights==null?"":offer.nights+" đêm");
+ // Social posts also put the activity after the route abbreviation.
+ const alias=clean(offer?.alias);
+ if(alias)parts.push(alias,alias+"trek",alias+"trekking",alias+"tour");
  const words=parts.map(clean).filter(Boolean);
  const terms=search.split(" ").filter(w=>!["tour","trekking","trek"].includes(w));
  if(!terms.length)return !!offer;

@@ -401,3 +401,14 @@ assert.deepEqual(searchIds("leo"),[]);
   assert.deepEqual(crewFields(crewBody(bio,invite,resource)),{bio,invite,resource});
  }
 }
+
+{
+ const findTrips=q=>internationalTrips.filter(t=>matchesQuery(q,{id:0,name:t.name,region:t.country,area:t.region},{...t,tags:t.alias+" quốc tế"}));
+ for(const alias of ["ABC","EBC","ACT"]){
+  const expected=internationalTrips.filter(t=>t.alias===alias);
+  assert.ok(expected.length);
+  for(const suffix of ["Trek","Trekking","Tour"])assert.deepEqual(findTrips("#"+alias+suffix),expected);
+  for(const t of expected)assert.deepEqual(findTrips("#"+alias+"Trek"+t.days+"N"),expected.filter(x=>x.days===t.days));
+ }
+ assert.deepEqual(findTrips("#EBCTrek India"),[]);
+}
